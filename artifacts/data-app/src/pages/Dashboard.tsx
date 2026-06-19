@@ -394,7 +394,7 @@ export default function Dashboard() {
         {activeTab === "overview" && (
           <>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <KpiCard label="Total Target"  value={`AED ${fmt(overallKPIs.totalTarget)}`} sub="June 2026" />
+              <KpiCard label="Total Target"  value={`AED ${fmt(overallKPIs.totalTarget)}`} sub={reportDate.replace(/\s+\d+,?/, "")} />
               <KpiCard label="MTD Sales"     value={`AED ${fmt(overallKPIs.totalMTD)}`}    sub={`as of ${reportDate}`} accent="text-blue-600 dark:text-blue-400" />
               <KpiCard label="% Achieved"    value={`${overallKPIs.achievementPct.toFixed(1)}%`} sub={`vs. ${timeGonePct}% time gone`} accent={pctColor(overallKPIs.achievementPct)} />
               <KpiCard label="Balance to Go" value={`AED ${fmt(overallKPIs.totalTarget - overallKPIs.totalMTD)}`} sub={`in ${daysRemaining} days remaining`} accent="text-amber-600 dark:text-amber-400" />
@@ -750,7 +750,7 @@ export default function Dashboard() {
         {activeTab === "accounts" && (
           <>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <KpiCard label="Total KA Target" value={`AED ${fmt(keyAccountsData.reduce((s,d) => s+d.target,0))}`} sub="June 2026" />
+              <KpiCard label="Total KA Target" value={`AED ${fmt(keyAccountsData.reduce((s,d) => s+d.target,0))}`} sub={reportDate.replace(/\s+\d+,?/, "")} />
               <KpiCard label="Total KA MTD"    value={`AED ${fmt(keyAccountsData.reduce((s,d) => s+d.mtd,0))}`}    sub={reportDate} accent="text-blue-600 dark:text-blue-400" />
               <KpiCard label="Best Performer"  value={[...keyAccountsData].sort((a,b) => b.pct-a.pct)[0]?.manager ?? "—"} sub={`${[...keyAccountsData].sort((a,b) => b.pct-a.pct)[0]?.pct.toFixed(1)}% achieved`} accent="text-emerald-600 dark:text-emerald-400" />
               <KpiCard label="Needs Attention" value={[...keyAccountsData].sort((a,b) => a.pct-b.pct)[0]?.manager ?? "—"} sub={`${[...keyAccountsData].sort((a,b) => a.pct-b.pct)[0]?.pct.toFixed(1)}% achieved`} accent="text-red-600 dark:text-red-400" />

@@ -118,6 +118,58 @@ export function validateWorkbook(wb: XLSX.WorkBook): void {
   }
 }
 
+// ── Date helpers ──────────────────────────────────────────────────────────────
+const DATE_FMT: Intl.DateTimeFormatOptions = { month: "long", day: "numeric", year: "numeric" };
+
+function fmtDate(d: Date): string {
+  return d.toLocaleDateString("en-US", DATE_FMT);
+}
+
+/** Try to parse a date from the Excel file name (e.g. "June 15, 2026" or "15 June 2026"). */
+function dateFromFilename(name: string): Date | null {
+  const pats = [
+    /\b((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*\.?\s+\d{1,2},?\s+\d{4})\b/i,
+    /\b(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*\.?\s+\d{4})\b/i,
+  ];
+  for (const pat of pats) {
+    const m = name.match(pat);
+    if (m) {
+      const d = new Date(m[1].replace(",", ""));
+      if (!isNaN(d.getTime())) return d;
+    }
+  }
+  return null;
+}
+
+/** Try to find a cell labeled "AS OF", "DATE:", "REPORT DATE" and return the adjacent date value. */
+function labeledDateInSheet(rows: unknown[][]): Date | null {
+  const labels = ["AS OF", "DATE", "REPORT DATE", "DATED"];
+  for (let r = 0; r < Math.min(rows.length, 20); r++) {
+    const row = rows[r] as unknown[];
+    if (!row) continue;
+    for (let c = 0; c < row.length; c++) {
+      if (typeof row[c] === "string" && labels.some(l => row[c]!.toString().toUpperCase().includes(l))) {
+        // Check next few cells in same row for a date value
+        for (let k = c + 1; k < Math.min(row.length, c + 6); k++) {
+          const v = row[k];
+          if (v instanceof Date && !isNaN(v.getTime())) return v;
+          // Also accept strings that look like a date
+          if (typeof v === "string") {
+            const parsed = new Date(v);
+            if (!isNaN(parsed.getTime()) && parsed.getFullYear() > 2000) return parsed;
+          }
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/** Days in a given month (month is 0-indexed). */
+function daysInMonth(year: number, month: number): number {
+  return new Date(year, month + 1, 0).getDate();
+}
+
 // ══════════════════════════════════════════════════════════════════════════════
 export async function parseExcelFile(file: File): Promise<ParsedData> {
   const ab = await file.arrayBuffer();
@@ -125,26 +177,63 @@ export async function parseExcelFile(file: File): Promise<ParsedData> {
 
   validateWorkbook(wb);
 
-  let reportDate  = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-  let timeGonePct = 56.7;
-  let daysGone    = 17;
-  const daysTotal = 30;
+  // ── 1. Determine report date — three attempts in priority order ─────────────
+  //   A) Look for a cell labeled "AS OF" / "DATE" in any sheet
+  //   B) Parse the date from the file name (e.g. "June 15, 2026")
+  //   C) First plain Date cell found in the first 6 rows of any sheet
+  let resolvedDate: Date | null = null;
 
-  // ── 1. Report date (first Date cell in first 6 rows of any sheet) ─────────
-  outer1:
-  for (const sname of wb.SheetNames) {
-    const rows = toRows(wb.Sheets[sname]);
-    for (let r = 0; r < Math.min(rows.length, 6); r++) {
-      for (const cell of (rows[r] as unknown[])) {
-        if (cell instanceof Date && !isNaN(cell.getTime())) {
-          reportDate = cell.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-          break outer1;
+  // A) Labeled date
+  if (!resolvedDate) {
+    for (const sname of wb.SheetNames) {
+      const rows = toRows(wb.Sheets[sname]);
+      resolvedDate = labeledDateInSheet(rows);
+      if (resolvedDate) break;
+    }
+  }
+
+  // B) Filename
+  if (!resolvedDate) {
+    resolvedDate = dateFromFilename(file.name);
+  }
+
+  // C) First Date cell — but skip cells with day-of-month > 28 when we already
+  //    have a candidate from something else, and skip cells in the first row
+  //    (often merged title rows that contain irrelevant dates)
+  if (!resolvedDate) {
+    outer1:
+    for (const sname of wb.SheetNames) {
+      const rows = toRows(wb.Sheets[sname]);
+      for (let r = 1; r < Math.min(rows.length, 6); r++) {   // skip row 0 (title)
+        for (const cell of (rows[r] as unknown[])) {
+          if (cell instanceof Date && !isNaN(cell.getTime()) && cell.getFullYear() > 2000) {
+            resolvedDate = cell;
+            break outer1;
+          }
         }
       }
     }
   }
 
-  // ── 2. Time-gone % (look for "TIME GONE" label, read next numeric cell) ───
+  const reportDate = resolvedDate ? fmtDate(resolvedDate) : fmtDate(new Date());
+
+  // ── 2. Days gone / time gone — derive from the report date when possible ───
+  let daysGone: number;
+  let daysTotal: number;
+  let timeGonePct: number;
+
+  if (resolvedDate) {
+    daysGone  = resolvedDate.getDate();             // day-of-month = days elapsed
+    daysTotal = daysInMonth(resolvedDate.getFullYear(), resolvedDate.getMonth());
+    timeGonePct = Math.round((daysGone / daysTotal) * 1000) / 10;
+  } else {
+    daysGone    = 17;
+    daysTotal   = 30;
+    timeGonePct = 56.7;
+  }
+
+  // ── 2b. Override time-gone if the sheet has an explicit "TIME GONE" label ──
+  //  (Some files store a corrected % that accounts for weekends / working days)
   outerTG:
   for (const sname of wb.SheetNames) {
     const rows = toRows(wb.Sheets[sname]);
