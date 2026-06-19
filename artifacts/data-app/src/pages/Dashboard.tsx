@@ -1,10 +1,11 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useCallback } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ResponsiveContainer, RadialBarChart, RadialBar, Cell,
   ComposedChart, Line, PieChart, Pie,
 } from "recharts";
 import { useData } from "@/context/DataContext";
+import { exportToPDF } from "@/utils/exportPDF";
 
 const COLORS = {
   blue:   "hsl(211 100% 47%)",
@@ -107,8 +108,10 @@ export default function Dashboard() {
   } = data;
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const mainRef      = useRef<HTMLElement>(null);
 
-  const [activeTab, setActiveTab] = useState<Tab>("overview");
+  const [activeTab,  setActiveTab]  = useState<Tab>("overview");
+  const [exporting,  setExporting]  = useState(false);
   const [execFilter, setExecFilter] = useState("All");
 
   // Brand tab
@@ -192,6 +195,24 @@ export default function Dashboard() {
     { id: "drr",         label: "Daily Run Rate" },
   ];
 
+  const tabLabel = tabs.find(t => t.id === activeTab)?.label ?? "";
+
+  const handleExportPDF = useCallback(async () => {
+    if (!mainRef.current || exporting) return;
+    setExporting(true);
+    try {
+      const slug = activeTab.replace(/[^a-z0-9]/gi, "-");
+      const dateSlug = reportDate.replace(/[^a-z0-9]/gi, "-");
+      await exportToPDF(mainRef.current, {
+        filename: `sales-dashboard-${slug}-${dateSlug}.pdf`,
+        reportDate,
+        tabLabel,
+      });
+    } finally {
+      setExporting(false);
+    }
+  }, [exporting, activeTab, reportDate, tabLabel]);
+
   return (
     <div className="min-h-screen bg-background">
       {/* ── Header ─────────────────────────────────────────────────────────── */}
@@ -218,6 +239,16 @@ export default function Dashboard() {
                 ✕ Clear file
               </button>
             )}
+            <button
+              onClick={handleExportPDF}
+              disabled={exporting}
+              className="px-4 py-1.5 rounded-md border border-border bg-card text-foreground text-xs font-medium hover:bg-muted transition-colors disabled:opacity-50 flex items-center gap-1.5"
+            >
+              {exporting
+                ? <><span className="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" /> Exporting…</>
+                : "⬇ Export PDF"
+              }
+            </button>
             <button
               onClick={() => fileInputRef.current?.click()}
               disabled={loading}
@@ -266,7 +297,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <main className="max-w-[1400px] mx-auto px-6 py-6 space-y-6">
+      <main ref={mainRef} className="max-w-[1400px] mx-auto px-6 py-6 space-y-6">
 
         {/* ════════════════════════════════════════════ OVERVIEW ══ */}
         {activeTab === "overview" && (
