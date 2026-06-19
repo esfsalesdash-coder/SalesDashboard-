@@ -1,21 +1,10 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ResponsiveContainer, RadialBarChart, RadialBar, Cell,
-  ComposedChart, Line, PieChart, Pie
+  ComposedChart, Line, PieChart, Pie,
 } from "recharts";
-import {
-  supervisorData,
-  supervisorBrandSplit,
-  keyAccountsData,
-  brandData,
-  salesExecData,
-  overallKPIs,
-  reportDate,
-  timeGonePct,
-  daysGone,
-  daysTotal,
-} from "@/data/salesData";
+import { useData } from "@/context/DataContext";
 
 const COLORS = {
   blue:   "hsl(211 100% 47%)",
@@ -23,7 +12,6 @@ const COLORS = {
   green:  "hsl(130 100% 28%)",
   red:    "hsl(0 91% 34%)",
   amber:  "hsl(38 92% 50%)",
-  teal:   "hsl(174 72% 40%)",
   slate:  "hsl(215 16% 47%)",
 };
 
@@ -56,29 +44,25 @@ function pctBarColor(pct: number) {
   return COLORS.red;
 }
 
-interface TooltipProps {
+interface TipProps {
   active?: boolean;
   payload?: Array<{ name: string; value: number; color: string }>;
   label?: string;
 }
 
-function CustomTooltip({ active, payload, label }: TooltipProps) {
+function CustomTooltip({ active, payload, label }: TipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-card border border-border rounded-lg px-3 py-2 text-sm shadow-lg">
+    <div className="bg-card border border-border rounded-lg px-3 py-2 text-sm shadow-lg z-50">
       <p className="font-semibold text-foreground mb-1">{label}</p>
       {payload.map((p, i) => (
-        <p key={i} style={{ color: p.color }}>
-          {p.name}: {fmt(p.value)}
-        </p>
+        <p key={i} style={{ color: p.color }}>{p.name}: {fmt(p.value)}</p>
       ))}
     </div>
   );
 }
 
-function KpiCard({ label, value, sub, accent }: {
-  label: string; value: string; sub?: string; accent?: string;
-}) {
+function KpiCard({ label, value, sub, accent }: { label: string; value: string; sub?: string; accent?: string }) {
   return (
     <div className="bg-card border border-border rounded-xl p-4 flex flex-col gap-1">
       <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{label}</span>
@@ -88,120 +72,189 @@ function KpiCard({ label, value, sub, accent }: {
   );
 }
 
-type Tab = "overview" | "supervisors" | "brands" | "accounts";
+type Tab = "overview" | "supervisors" | "brands" | "accounts" | "drr";
 type BrandSort = "mtd" | "target" | "pct" | "brand";
 
+// ─── Status badge ─────────────────────────────────────────────────────────────
+function StatusBadge({ status }: { status: "ahead" | "on-track" | "behind" | "critical" }) {
+  const map = {
+    ahead:    "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+    "on-track": "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
+    behind:   "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+    critical: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+  };
+  const label = { ahead: "Ahead", "on-track": "On Track", behind: "Behind", critical: "Critical" };
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${map[status]}`}>
+      {label[status]}
+    </span>
+  );
+}
+
+function drrStatus(projectedPct: number): "ahead" | "on-track" | "behind" | "critical" {
+  if (projectedPct >= 100) return "ahead";
+  if (projectedPct >= 85)  return "on-track";
+  if (projectedPct >= 65)  return "behind";
+  return "critical";
+}
+
 export default function Dashboard() {
+  const { data, fileName, loading, error, loadFile, clearFile } = useData();
+  const {
+    reportDate, timeGonePct, daysGone, daysTotal,
+    overallKPIs, supervisorData, supervisorBrandSplit,
+    keyAccountsData, brandData, salesExecData,
+  } = data;
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const [activeTab, setActiveTab] = useState<Tab>("overview");
-  const [execFilter, setExecFilter] = useState<string>("All");
+  const [execFilter, setExecFilter] = useState("All");
 
-  // Brand tab state
-  const [brandSearch, setBrandSearch] = useState("");
+  // Brand tab
+  const [brandSearch, setBrandSearch]     = useState("");
   const [brandSupplier, setBrandSupplier] = useState("All");
-  const [brandSort, setBrandSort] = useState<BrandSort>("mtd");
-  const [brandFilter, setBrandFilter] = useState<"all" | "targeted" | "above" | "below">("all");
-  const [brandPage, setBrandPage] = useState(0);
-  const BRAND_PAGE_SIZE = 20;
-
-  const supervisors = [...new Set(salesExecData.map(d => d.supervisor))];
+  const [brandSort, setBrandSort]         = useState<BrandSort>("mtd");
+  const [brandFilter, setBrandFilter]     = useState<"all" | "targeted" | "above" | "below">("all");
+  const [brandPage, setBrandPage]         = useState(0);
+  const PAGE = 20;
 
   const allSuppliers = useMemo(() =>
-    ["All", ...Array.from(new Set(brandData.map(b => b.supplier))).sort()],
-    []
-  );
+    ["All", ...Array.from(new Set(brandData.map(b => b.supplier))).sort()], [brandData]);
 
   const filteredBrands = useMemo(() => {
-    let result = [...brandData];
+    let r = [...brandData];
     if (brandSearch.trim()) {
       const q = brandSearch.toLowerCase();
-      result = result.filter(b =>
-        b.brand.toLowerCase().includes(q) || b.supplier.toLowerCase().includes(q)
-      );
+      r = r.filter(b => b.brand.toLowerCase().includes(q) || b.supplier.toLowerCase().includes(q));
     }
-    if (brandSupplier !== "All") {
-      result = result.filter(b => b.supplier === brandSupplier);
-    }
-    if (brandFilter === "targeted") result = result.filter(b => b.target > 0);
-    if (brandFilter === "above")    result = result.filter(b => b.pct !== null && b.pct >= 70);
-    if (brandFilter === "below")    result = result.filter(b => b.pct !== null && b.pct < 50 && b.pct >= 0);
-
-    result.sort((a, b) => {
+    if (brandSupplier !== "All") r = r.filter(b => b.supplier === brandSupplier);
+    if (brandFilter === "targeted") r = r.filter(b => b.target > 0);
+    if (brandFilter === "above")    r = r.filter(b => b.pct !== null && b.pct >= 70);
+    if (brandFilter === "below")    r = r.filter(b => b.pct !== null && b.pct < 50 && b.pct >= 0);
+    r.sort((a, b) => {
       if (brandSort === "brand")  return a.brand.localeCompare(b.brand);
       if (brandSort === "target") return b.target - a.target;
       if (brandSort === "pct")    return (b.pct ?? -999) - (a.pct ?? -999);
-      return b.mtd - a.mtd; // default: mtd
+      return b.mtd - a.mtd;
     });
-    return result;
-  }, [brandSearch, brandSupplier, brandSort, brandFilter]);
+    return r;
+  }, [brandData, brandSearch, brandSupplier, brandSort, brandFilter]);
 
-  const pagedBrands = filteredBrands.slice(brandPage * BRAND_PAGE_SIZE, (brandPage + 1) * BRAND_PAGE_SIZE);
-  const totalPages = Math.ceil(filteredBrands.length / BRAND_PAGE_SIZE);
+  const pagedBrands  = filteredBrands.slice(brandPage * PAGE, (brandPage + 1) * PAGE);
+  const totalBrandPages = Math.ceil(filteredBrands.length / PAGE);
 
-  // Top 15 by MTD for the chart (only positive MTD, with target)
+  // DRR computations
+  const daysRemaining = daysTotal - daysGone;
+  const drrRows = useMemo(() => supervisorData.map(sv => {
+    const dailyActual  = daysGone > 0 ? sv.mtd / daysGone : 0;
+    const projected    = dailyActual * daysTotal;
+    const projectedPct = sv.target > 0 ? (projected / sv.target) * 100 : 0;
+    const requiredDaily = daysRemaining > 0 ? (sv.target - sv.mtd) / daysRemaining : 0;
+    const gapVsRequired = dailyActual - requiredDaily;
+    return {
+      ...sv,
+      dailyActual: Math.round(dailyActual),
+      projected: Math.round(projected),
+      projectedPct: Math.round(projectedPct * 10) / 10,
+      requiredDaily: Math.round(requiredDaily),
+      gapVsRequired: Math.round(gapVsRequired),
+      status: drrStatus(projectedPct),
+    };
+  }), [supervisorData, daysGone, daysTotal, daysRemaining]);
+
+  const overallDailyActual  = daysGone > 0 ? overallKPIs.totalMTD / daysGone : 0;
+  const overallProjected    = overallDailyActual * daysTotal;
+  const overallProjectedPct = overallKPIs.totalTarget > 0 ? (overallProjected / overallKPIs.totalTarget) * 100 : 0;
+  const overallRequiredDaily = daysRemaining > 0 ? (overallKPIs.totalTarget - overallKPIs.totalMTD) / daysRemaining : 0;
+
+  // Top 15 chart brands
   const chartBrands = useMemo(() =>
-    [...brandData]
-      .filter(b => b.target > 0 && b.mtd > 0)
-      .sort((a, b) => b.mtd - a.mtd)
-      .slice(0, 15),
-    []
-  );
+    [...brandData].filter(b => b.target > 0 && b.mtd > 0).sort((a, b) => b.mtd - a.mtd).slice(0, 15), [brandData]);
 
-  // Achievement scatter (brands with target + valid pct, capped at 200%)
   const achievementBrands = useMemo(() =>
-    [...brandData]
-      .filter(b => b.target > 0 && b.pct !== null && b.pct >= 0 && b.pct <= 200)
-      .sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0))
-      .slice(0, 30),
-    []
-  );
+    [...brandData].filter(b => b.target > 0 && b.pct !== null && b.pct >= 0 && b.pct <= 200)
+      .sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0)).slice(0, 30), [brandData]);
 
-  const filteredExecs = execFilter === "All"
-    ? salesExecData
-    : salesExecData.filter(d => d.supervisor === execFilter);
+  const supervisors = [...new Set(salesExecData.map(d => d.supervisor))];
+  const filteredExecs = execFilter === "All" ? salesExecData : salesExecData.filter(d => d.supervisor === execFilter);
 
-  const achievedMTD = overallKPIs.totalMTD;
+  const brandsWithTarget  = brandData.filter(b => b.target > 0);
+  const brandsOnTrack     = brandsWithTarget.filter(b => b.pct !== null && b.pct >= 70).length;
+  const brandsBehind      = brandsWithTarget.filter(b => b.pct !== null && b.pct < 50 && b.pct >= 0).length;
+  const brandsOverTarget  = brandsWithTarget.filter(b => b.pct !== null && b.pct > 100).length;
+
   const tabs: { id: Tab; label: string }[] = [
     { id: "overview",    label: "Overview" },
     { id: "supervisors", label: "Supervisor Detail" },
     { id: "brands",      label: "Brand Performance" },
     { id: "accounts",    label: "Key Accounts" },
+    { id: "drr",         label: "Daily Run Rate" },
   ];
-
-  // Brand summary stats
-  const brandsWithTarget = brandData.filter(b => b.target > 0);
-  const brandsOnTrack   = brandsWithTarget.filter(b => b.pct !== null && b.pct >= 70).length;
-  const brandsBehind    = brandsWithTarget.filter(b => b.pct !== null && b.pct < 50 && b.pct >= 0).length;
-  const brandsOverTarget = brandsWithTarget.filter(b => b.pct !== null && b.pct > 100).length;
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
+      {/* ── Header ─────────────────────────────────────────────────────────── */}
       <header className="border-b border-border bg-card px-6 py-4">
-        <div className="max-w-[1400px] mx-auto flex items-center justify-between">
+        <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-4 flex-wrap">
           <div>
             <h1 className="text-xl font-bold text-foreground tracking-tight">Sales vs. Target Dashboard</h1>
-            <p className="text-sm text-muted-foreground mt-0.5">Retail Performance · {reportDate}</p>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              Retail Performance · {reportDate}
+              {fileName && <span className="ml-2 text-xs text-primary">· {fileName}</span>}
+            </p>
           </div>
-          <div className="flex items-center gap-3">
+
+          {/* File upload controls */}
+          <div className="flex items-center gap-3 flex-wrap">
+            {error && (
+              <p className="text-xs text-red-600 max-w-xs">{error}</p>
+            )}
+            {fileName && (
+              <button
+                onClick={clearFile}
+                className="px-3 py-1.5 rounded-md border border-border text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                ✕ Clear file
+              </button>
+            )}
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              disabled={loading}
+              className="px-4 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+            >
+              {loading ? "Parsing…" : "📂 Load Excel File"}
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".xlsx,.xls"
+              className="hidden"
+              onChange={e => {
+                const file = e.target.files?.[0];
+                if (file) loadFile(file);
+                e.target.value = "";
+              }}
+            />
             <div className="text-right">
               <p className="text-xs text-muted-foreground">Time Gone</p>
               <p className="text-sm font-semibold text-foreground">{timeGonePct}%</p>
             </div>
-            <div className="h-8 w-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center">
+            <div className="h-8 w-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
               <span className="text-xs font-bold text-primary">{daysGone}/{daysTotal}</span>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Tabs */}
+      {/* ── Tabs ───────────────────────────────────────────────────────────── */}
       <div className="border-b border-border bg-card">
-        <div className="max-w-[1400px] mx-auto px-6 flex gap-1">
+        <div className="max-w-[1400px] mx-auto px-6 flex gap-1 overflow-x-auto">
           {tabs.map(t => (
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === t.id
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground"
@@ -215,28 +268,25 @@ export default function Dashboard() {
 
       <main className="max-w-[1400px] mx-auto px-6 py-6 space-y-6">
 
-        {/* ─── OVERVIEW TAB ─── */}
+        {/* ════════════════════════════════════════════ OVERVIEW ══ */}
         {activeTab === "overview" && (
           <>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <KpiCard label="Total Target"  value={`AED ${fmt(overallKPIs.totalTarget)}`} sub="June 2026" />
-              <KpiCard label="MTD Sales"     value={`AED ${fmt(achievedMTD)}`} sub={`as of ${reportDate}`} accent="text-blue-600 dark:text-blue-400" />
+              <KpiCard label="MTD Sales"     value={`AED ${fmt(overallKPIs.totalMTD)}`}    sub={`as of ${reportDate}`} accent="text-blue-600 dark:text-blue-400" />
               <KpiCard label="% Achieved"    value={`${overallKPIs.achievementPct.toFixed(1)}%`} sub={`vs. ${timeGonePct}% time gone`} accent={pctColor(overallKPIs.achievementPct)} />
-              <KpiCard label="Balance to Go" value={`AED ${fmt(overallKPIs.totalTarget - achievedMTD)}`} sub={`in ${daysTotal - daysGone} days remaining`} accent="text-amber-600 dark:text-amber-400" />
+              <KpiCard label="Balance to Go" value={`AED ${fmt(overallKPIs.totalTarget - overallKPIs.totalMTD)}`} sub={`in ${daysRemaining} days remaining`} accent="text-amber-600 dark:text-amber-400" />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              {/* Donut gauge */}
               <div className="bg-card border border-border rounded-xl p-4 flex flex-col items-center justify-center">
                 <h2 className="text-sm font-semibold text-muted-foreground mb-2 self-start">Overall Achievement</h2>
                 <div className="relative flex items-center justify-center" style={{ height: 180, width: "100%" }}>
                   <svg width="180" height="180" viewBox="0 0 180 180" className="absolute">
                     <circle cx="90" cy="90" r="70" fill="none" stroke="hsl(214 32% 88%)" strokeWidth="18" />
-                    <circle
-                      cx="90" cy="90" r="70" fill="none" stroke={COLORS.blue} strokeWidth="18"
-                      strokeDasharray={`${2 * Math.PI * 70 * overallKPIs.achievementPct / 100} ${2 * Math.PI * 70}`}
-                      strokeLinecap="round" transform="rotate(-90 90 90)"
-                    />
+                    <circle cx="90" cy="90" r="70" fill="none" stroke={COLORS.blue} strokeWidth="18"
+                      strokeDasharray={`${2 * Math.PI * 70 * Math.min(overallKPIs.achievementPct, 100) / 100} ${2 * Math.PI * 70}`}
+                      strokeLinecap="round" transform="rotate(-90 90 90)" />
                   </svg>
                   <div className="flex flex-col items-center justify-center z-10">
                     <span className="text-3xl font-bold text-foreground">{overallKPIs.achievementPct.toFixed(1)}%</span>
@@ -246,16 +296,15 @@ export default function Dashboard() {
                 <div className="grid grid-cols-2 gap-3 w-full mt-2">
                   <div className="bg-muted rounded-lg p-2 text-center">
                     <p className="text-xs text-muted-foreground">MTD Sales</p>
-                    <p className="text-sm font-bold text-foreground">AED {fmt(achievedMTD)}</p>
+                    <p className="text-sm font-bold">AED {fmt(overallKPIs.totalMTD)}</p>
                   </div>
                   <div className="bg-muted rounded-lg p-2 text-center">
                     <p className="text-xs text-muted-foreground">Balance</p>
-                    <p className="text-sm font-bold text-amber-600">AED {fmt(overallKPIs.totalTarget - achievedMTD)}</p>
+                    <p className="text-sm font-bold text-amber-600">AED {fmt(overallKPIs.totalTarget - overallKPIs.totalMTD)}</p>
                   </div>
                 </div>
               </div>
 
-              {/* Supervisor bar */}
               <div className="lg:col-span-2 bg-card border border-border rounded-xl p-4">
                 <h2 className="text-sm font-semibold text-foreground mb-3">Supervisor: Target vs MTD Sales</h2>
                 <ResponsiveContainer width="100%" height={220}>
@@ -272,7 +321,6 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* Achievement % ranking */}
             <div className="bg-card border border-border rounded-xl p-5">
               <h2 className="text-sm font-semibold text-foreground mb-4">Achievement % by Supervisor</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -294,7 +342,6 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* Brand split + Key Accounts */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="bg-card border border-border rounded-xl p-4">
                 <h2 className="text-sm font-semibold text-foreground mb-3">Indomie vs Other Brands — MTD Sales</h2>
@@ -327,8 +374,7 @@ export default function Dashboard() {
                         <div className={`h-full rounded-full ${pctBg(ka.pct)}`} style={{ width: `${Math.min(ka.pct,100)}%` }} />
                       </div>
                       <div className="flex justify-between text-xs text-muted-foreground">
-                        <span>MTD: AED {fmt(ka.mtd)}</span>
-                        <span>Tgt: AED {fmt(ka.target)}</span>
+                        <span>MTD: AED {fmt(ka.mtd)}</span><span>Tgt: AED {fmt(ka.target)}</span>
                       </div>
                     </div>
                   ))}
@@ -338,7 +384,7 @@ export default function Dashboard() {
           </>
         )}
 
-        {/* ─── SUPERVISOR DETAIL TAB ─── */}
+        {/* ════════════════════════════════════ SUPERVISOR DETAIL ══ */}
         {activeTab === "supervisors" && (
           <>
             <div className="bg-card border border-border rounded-xl overflow-hidden">
@@ -361,8 +407,8 @@ export default function Dashboard() {
                     {[...supervisorData].sort((a,b) => b.pct - a.pct).map((sv, i) => (
                       <tr key={sv.name} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
                         <td className="px-5 py-3 font-medium text-foreground">{sv.name}</td>
-                        <td className="px-5 py-3 text-right text-foreground">AED {fmtFull(sv.target)}</td>
-                        <td className="px-5 py-3 text-right text-foreground">AED {fmtFull(sv.mtd)}</td>
+                        <td className="px-5 py-3 text-right">AED {fmtFull(sv.target)}</td>
+                        <td className="px-5 py-3 text-right">AED {fmtFull(sv.mtd)}</td>
                         <td className="px-5 py-3 text-right text-amber-600">AED {fmtFull(sv.target - sv.mtd)}</td>
                         <td className={`px-5 py-3 text-right font-bold ${pctColor(sv.pct)}`}>{sv.pct.toFixed(1)}%</td>
                         <td className="px-5 py-3">
@@ -375,7 +421,7 @@ export default function Dashboard() {
                   </tbody>
                   <tfoot className="border-t border-border">
                     <tr className="bg-muted/50 font-semibold">
-                      <td className="px-5 py-3 text-foreground">Total</td>
+                      <td className="px-5 py-3">Total</td>
                       <td className="px-5 py-3 text-right">AED {fmtFull(supervisorData.reduce((s,d) => s+d.target,0))}</td>
                       <td className="px-5 py-3 text-right text-blue-600">AED {fmtFull(supervisorData.reduce((s,d) => s+d.mtd,0))}</td>
                       <td className="px-5 py-3 text-right text-amber-600">AED {fmtFull(supervisorData.reduce((s,d) => s+(d.target-d.mtd),0))}</td>
@@ -407,63 +453,62 @@ export default function Dashboard() {
               <p className="text-xs text-muted-foreground mt-2">Green = on/above pace · Amber = below pace · Red = significantly behind</p>
             </div>
 
-            <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-border flex items-center justify-between flex-wrap gap-3">
-                <h2 className="text-sm font-semibold text-foreground">Sales Executive Drill-Down</h2>
-                <div className="flex gap-2 flex-wrap">
-                  {["All", ...supervisors].map(s => (
-                    <button key={s} onClick={() => setExecFilter(s)}
-                      className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${execFilter === s ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
-                      {s}
-                    </button>
-                  ))}
+            {salesExecData.length > 0 && (
+              <div className="bg-card border border-border rounded-xl overflow-hidden">
+                <div className="px-5 py-4 border-b border-border flex items-center justify-between flex-wrap gap-3">
+                  <h2 className="text-sm font-semibold text-foreground">Sales Executive Drill-Down</h2>
+                  <div className="flex gap-2 flex-wrap">
+                    {["All", ...supervisors].map(s => (
+                      <button key={s} onClick={() => setExecFilter(s)}
+                        className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${execFilter === s ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="bg-muted/50">
+                        <th className="text-left px-5 py-3 font-medium text-muted-foreground">Sales Executive</th>
+                        <th className="text-left px-5 py-3 font-medium text-muted-foreground">Supervisor</th>
+                        <th className="text-right px-5 py-3 font-medium text-muted-foreground">Target</th>
+                        <th className="text-right px-5 py-3 font-medium text-muted-foreground">MTD Sales</th>
+                        <th className="text-right px-5 py-3 font-medium text-muted-foreground">% Achieved</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[...filteredExecs].sort((a,b) => b.pct - a.pct).map((ex, i) => (
+                        <tr key={i} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
+                          <td className="px-5 py-3 font-medium text-foreground">{ex.name}</td>
+                          <td className="px-5 py-3 text-muted-foreground">{ex.supervisor}</td>
+                          <td className="px-5 py-3 text-right">AED {fmtFull(ex.target)}</td>
+                          <td className={`px-5 py-3 text-right font-medium ${ex.mtd < 0 ? "text-red-600" : ""}`}>AED {fmtFull(ex.mtd)}</td>
+                          <td className={`px-5 py-3 text-right font-bold ${pctColor(ex.pct)}`}>{ex.pct.toFixed(1)}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-muted/50">
-                      <th className="text-left px-5 py-3 font-medium text-muted-foreground">Sales Executive</th>
-                      <th className="text-left px-5 py-3 font-medium text-muted-foreground">Supervisor</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground">Target</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground">MTD Sales</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground">% Achieved</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[...filteredExecs].sort((a,b) => b.pct - a.pct).map((ex, i) => (
-                      <tr key={i} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
-                        <td className="px-5 py-3 font-medium text-foreground">{ex.name}</td>
-                        <td className="px-5 py-3 text-muted-foreground">{ex.supervisor}</td>
-                        <td className="px-5 py-3 text-right">AED {fmtFull(ex.target)}</td>
-                        <td className={`px-5 py-3 text-right font-medium ${ex.mtd < 0 ? "text-red-600" : "text-foreground"}`}>AED {fmtFull(ex.mtd)}</td>
-                        <td className={`px-5 py-3 text-right font-bold ${pctColor(ex.pct)}`}>{ex.pct.toFixed(1)}%</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            )}
           </>
         )}
 
-        {/* ─── BRAND PERFORMANCE TAB ─── */}
+        {/* ════════════════════════════════════ BRAND PERFORMANCE ══ */}
         {activeTab === "brands" && (
           <>
-            {/* Brand KPI cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <KpiCard label="Total Brands" value={`${brandData.length}`} sub="across all suppliers" />
-              <KpiCard label="With Target" value={`${brandsWithTarget.length}`} sub="have monthly targets" accent="text-foreground" />
-              <KpiCard label="On Track (≥70%)" value={`${brandsOnTrack}`} sub={`of ${brandsWithTarget.length} targeted brands`} accent="text-emerald-600 dark:text-emerald-400" />
-              <KpiCard label="Behind (<50%)" value={`${brandsBehind}`} sub={`${brandsOverTarget} brands over 100%`} accent="text-red-600 dark:text-red-400" />
+              <KpiCard label="Total Brands"    value={`${brandData.length}`}       sub="across all suppliers" />
+              <KpiCard label="With Target"     value={`${brandsWithTarget.length}`} sub="have monthly targets" />
+              <KpiCard label="On Track (≥70%)" value={`${brandsOnTrack}`}           sub={`of ${brandsWithTarget.length} targeted`} accent="text-emerald-600 dark:text-emerald-400" />
+              <KpiCard label="Behind (<50%)"   value={`${brandsBehind}`}            sub={`${brandsOverTarget} brands over 100%`}   accent="text-red-600 dark:text-red-400" />
             </div>
 
-            {/* Charts */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {/* Top 15 by MTD */}
               <div className="bg-card border border-border rounded-xl p-4">
                 <h2 className="text-sm font-semibold text-foreground mb-1">Top 15 Brands by MTD Sales</h2>
-                <p className="text-xs text-muted-foreground mb-3">Brands with target, sorted by MTD AED</p>
+                <p className="text-xs text-muted-foreground mb-3">Brands with targets · sorted by AED MTD</p>
                 <ResponsiveContainer width="100%" height={340}>
                   <BarChart data={chartBrands} layout="vertical" barSize={14}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
@@ -471,76 +516,54 @@ export default function Dashboard() {
                     <YAxis type="category" dataKey="brand" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} width={90} />
                     <Tooltip content={<CustomTooltip />} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="target" name="Target"    fill={COLORS.slate} radius={[0,0,0,0]} />
-                    <Bar dataKey="mtd"    name="MTD Sales" fill={COLORS.blue}  radius={[0,3,3,0]} />
+                    <Bar dataKey="target" name="Target"    fill={COLORS.slate} />
+                    <Bar dataKey="mtd"    name="MTD Sales" fill={COLORS.blue} radius={[0,3,3,0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
 
-              {/* Achievement % top 30 */}
               <div className="bg-card border border-border rounded-xl p-4">
                 <h2 className="text-sm font-semibold text-foreground mb-1">Achievement % — Top 30 Brands</h2>
-                <p className="text-xs text-muted-foreground mb-3">Capped at 200% · sorted descending</p>
+                <p className="text-xs text-muted-foreground mb-3">Capped at 200% · color-coded by status</p>
                 <ResponsiveContainer width="100%" height={340}>
                   <BarChart data={achievementBrands} layout="vertical" barSize={9}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
-                    <XAxis type="number" unit="%" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} domain={[0, 200]} />
+                    <XAxis type="number" unit="%" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} domain={[0,200]} />
                     <YAxis type="category" dataKey="brand" tick={{ fontSize: 9 }} tickLine={false} axisLine={false} width={90} />
                     <Tooltip formatter={(val: number) => [`${val.toFixed(1)}%`, "% Achieved"]} />
                     <Bar dataKey="pct" name="% Achieved" radius={[0,3,3,0]}>
-                      {achievementBrands.map(entry => (
-                        <Cell key={entry.brand} fill={pctBarColor(entry.pct ?? 0)} />
-                      ))}
+                      {achievementBrands.map(e => <Cell key={e.brand} fill={pctBarColor(e.pct ?? 0)} />)}
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </div>
 
-            {/* Filters + Search */}
+            {/* Full table with search/filter */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
               <div className="px-5 py-4 border-b border-border">
                 <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
                   <div>
                     <h2 className="text-sm font-semibold text-foreground">All Brands — Complete Detail</h2>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Showing {filteredBrands.length} of {brandData.length} brands
-                    </p>
+                    <p className="text-xs text-muted-foreground mt-0.5">Showing {filteredBrands.length} of {brandData.length} brands</p>
                   </div>
                   <div className="flex flex-wrap gap-2 items-center">
-                    {/* Search */}
-                    <input
-                      type="text"
-                      placeholder="Search brand or supplier…"
-                      value={brandSearch}
+                    <input type="text" placeholder="Search brand or supplier…" value={brandSearch}
                       onChange={e => { setBrandSearch(e.target.value); setBrandPage(0); }}
-                      className="px-3 py-1.5 rounded-md border border-border bg-background text-sm w-52 focus:outline-none focus:ring-1 focus:ring-primary"
-                    />
-                    {/* Supplier filter */}
-                    <select
-                      value={brandSupplier}
-                      onChange={e => { setBrandSupplier(e.target.value); setBrandPage(0); }}
-                      className="px-3 py-1.5 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-                    >
+                      className="px-3 py-1.5 rounded-md border border-border bg-background text-sm w-52 focus:outline-none focus:ring-1 focus:ring-primary" />
+                    <select value={brandSupplier} onChange={e => { setBrandSupplier(e.target.value); setBrandPage(0); }}
+                      className="px-3 py-1.5 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-1 focus:ring-primary">
                       {allSuppliers.map(s => <option key={s} value={s}>{s}</option>)}
                     </select>
-                    {/* Quick filter */}
-                    <select
-                      value={brandFilter}
-                      onChange={e => { setBrandFilter(e.target.value as typeof brandFilter); setBrandPage(0); }}
-                      className="px-3 py-1.5 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-                    >
+                    <select value={brandFilter} onChange={e => { setBrandFilter(e.target.value as typeof brandFilter); setBrandPage(0); }}
+                      className="px-3 py-1.5 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-1 focus:ring-primary">
                       <option value="all">All brands</option>
                       <option value="targeted">With target only</option>
                       <option value="above">On track (≥70%)</option>
                       <option value="below">Behind (&lt;50%)</option>
                     </select>
-                    {/* Sort */}
-                    <select
-                      value={brandSort}
-                      onChange={e => { setBrandSort(e.target.value as BrandSort); setBrandPage(0); }}
-                      className="px-3 py-1.5 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-                    >
+                    <select value={brandSort} onChange={e => { setBrandSort(e.target.value as BrandSort); setBrandPage(0); }}
+                      className="px-3 py-1.5 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-1 focus:ring-primary">
                       <option value="mtd">Sort: MTD Sales</option>
                       <option value="target">Sort: Target</option>
                       <option value="pct">Sort: % Achieved</option>
@@ -549,7 +572,6 @@ export default function Dashboard() {
                   </div>
                 </div>
               </div>
-
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
@@ -559,7 +581,7 @@ export default function Dashboard() {
                       <th className="text-right px-4 py-3 font-medium text-muted-foreground">Target</th>
                       <th className="text-right px-4 py-3 font-medium text-muted-foreground">MTD Sales</th>
                       <th className="text-right px-4 py-3 font-medium text-muted-foreground">% Achieved</th>
-                      <th className="px-4 py-3 font-medium text-muted-foreground w-32">Progress</th>
+                      <th className="px-4 py-3 font-medium text-muted-foreground w-28">Progress</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -567,59 +589,34 @@ export default function Dashboard() {
                       <tr key={`${br.supplier}-${br.brand}`} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
                         <td className="px-4 py-2.5 font-medium text-foreground">{br.brand}</td>
                         <td className="px-4 py-2.5 text-muted-foreground text-xs">{br.supplier}</td>
-                        <td className="px-4 py-2.5 text-right text-foreground text-xs">
-                          {br.target > 0 ? `AED ${fmtFull(br.target)}` : "—"}
-                        </td>
-                        <td className={`px-4 py-2.5 text-right font-medium text-xs ${br.mtd < 0 ? "text-red-600" : "text-foreground"}`}>
-                          AED {fmtFull(br.mtd)}
-                        </td>
+                        <td className="px-4 py-2.5 text-right text-xs">{br.target > 0 ? `AED ${fmtFull(br.target)}` : "—"}</td>
+                        <td className={`px-4 py-2.5 text-right font-medium text-xs ${br.mtd < 0 ? "text-red-600" : ""}`}>AED {fmtFull(br.mtd)}</td>
                         <td className={`px-4 py-2.5 text-right font-bold text-xs ${br.pct !== null ? pctColor(br.pct) : "text-muted-foreground"}`}>
                           {br.pct !== null && br.target > 0 ? `${br.pct.toFixed(1)}%` : "—"}
                         </td>
                         <td className="px-4 py-2.5">
                           {br.pct !== null && br.target > 0 && br.pct >= 0 && (
                             <div className="h-2 bg-muted rounded-full overflow-hidden">
-                              <div
-                                className="h-full rounded-full transition-all"
-                                style={{ width: `${Math.min(br.pct, 100)}%`, backgroundColor: pctBarColor(br.pct) }}
-                              />
+                              <div className="h-full rounded-full" style={{ width: `${Math.min(br.pct,100)}%`, backgroundColor: pctBarColor(br.pct) }} />
                             </div>
                           )}
                         </td>
                       </tr>
                     ))}
                     {pagedBrands.length === 0 && (
-                      <tr>
-                        <td colSpan={6} className="px-5 py-8 text-center text-muted-foreground text-sm">
-                          No brands match your filters.
-                        </td>
-                      </tr>
+                      <tr><td colSpan={6} className="px-5 py-8 text-center text-muted-foreground text-sm">No brands match your filters.</td></tr>
                     )}
                   </tbody>
                 </table>
               </div>
-
-              {/* Pagination */}
-              {totalPages > 1 && (
+              {totalBrandPages > 1 && (
                 <div className="px-5 py-3 border-t border-border flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">
-                    Page {brandPage + 1} of {totalPages} · {filteredBrands.length} brands
-                  </span>
+                  <span className="text-xs text-muted-foreground">Page {brandPage + 1} of {totalBrandPages} · {filteredBrands.length} brands</span>
                   <div className="flex gap-2">
-                    <button
-                      onClick={() => setBrandPage(p => Math.max(0, p - 1))}
-                      disabled={brandPage === 0}
-                      className="px-3 py-1 rounded-md text-xs font-medium bg-muted text-muted-foreground disabled:opacity-40 hover:text-foreground transition-colors"
-                    >
-                      ← Previous
-                    </button>
-                    <button
-                      onClick={() => setBrandPage(p => Math.min(totalPages - 1, p + 1))}
-                      disabled={brandPage >= totalPages - 1}
-                      className="px-3 py-1 rounded-md text-xs font-medium bg-muted text-muted-foreground disabled:opacity-40 hover:text-foreground transition-colors"
-                    >
-                      Next →
-                    </button>
+                    <button onClick={() => setBrandPage(p => Math.max(0,p-1))} disabled={brandPage === 0}
+                      className="px-3 py-1 rounded-md text-xs font-medium bg-muted text-muted-foreground disabled:opacity-40">← Prev</button>
+                    <button onClick={() => setBrandPage(p => Math.min(totalBrandPages-1,p+1))} disabled={brandPage >= totalBrandPages-1}
+                      className="px-3 py-1 rounded-md text-xs font-medium bg-muted text-muted-foreground disabled:opacity-40">Next →</button>
                   </div>
                 </div>
               )}
@@ -627,24 +624,14 @@ export default function Dashboard() {
           </>
         )}
 
-        {/* ─── KEY ACCOUNTS TAB ─── */}
+        {/* ════════════════════════════════════════ KEY ACCOUNTS ══ */}
         {activeTab === "accounts" && (
           <>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <KpiCard label="Total KA Target" value={`AED ${fmt(keyAccountsData.reduce((s,d) => s+d.target,0))}`} sub="June 2026" />
-              <KpiCard label="Total KA MTD"    value={`AED ${fmt(keyAccountsData.reduce((s,d) => s+d.mtd,0))}`} sub={reportDate} accent="text-blue-600 dark:text-blue-400" />
-              <KpiCard
-                label="Best Performer"
-                value={[...keyAccountsData].sort((a,b) => b.pct-a.pct)[0].manager}
-                sub={`${[...keyAccountsData].sort((a,b) => b.pct-a.pct)[0].pct.toFixed(1)}% achieved`}
-                accent="text-emerald-600 dark:text-emerald-400"
-              />
-              <KpiCard
-                label="Needs Attention"
-                value={[...keyAccountsData].sort((a,b) => a.pct-b.pct)[0].manager}
-                sub={`${[...keyAccountsData].sort((a,b) => a.pct-b.pct)[0].pct.toFixed(1)}% achieved`}
-                accent="text-red-600 dark:text-red-400"
-              />
+              <KpiCard label="Total KA MTD"    value={`AED ${fmt(keyAccountsData.reduce((s,d) => s+d.mtd,0))}`}    sub={reportDate} accent="text-blue-600 dark:text-blue-400" />
+              <KpiCard label="Best Performer"  value={[...keyAccountsData].sort((a,b) => b.pct-a.pct)[0]?.manager ?? "—"} sub={`${[...keyAccountsData].sort((a,b) => b.pct-a.pct)[0]?.pct.toFixed(1)}% achieved`} accent="text-emerald-600 dark:text-emerald-400" />
+              <KpiCard label="Needs Attention" value={[...keyAccountsData].sort((a,b) => a.pct-b.pct)[0]?.manager ?? "—"} sub={`${[...keyAccountsData].sort((a,b) => a.pct-b.pct)[0]?.pct.toFixed(1)}% achieved`} accent="text-red-600 dark:text-red-400" />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -668,14 +655,13 @@ export default function Dashboard() {
                 <ResponsiveContainer width="100%" height={260}>
                   <RadialBarChart
                     data={[...keyAccountsData].sort((a,b) => b.pct-a.pct).map(d => ({
-                      ...d,
-                      fill: d.pct >= 70 ? COLORS.green : d.pct >= 50 ? COLORS.blue : d.pct >= 35 ? COLORS.amber : COLORS.red
+                      ...d, fill: d.pct >= 70 ? COLORS.green : d.pct >= 50 ? COLORS.blue : d.pct >= 35 ? COLORS.amber : COLORS.red
                     }))}
                     cx="50%" cy="50%" innerRadius={30} outerRadius={100} startAngle={180} endAngle={0} barSize={14}
                   >
                     <RadialBar dataKey="pct" label={{ position: "insideStart", fill: "#fff", fontSize: 10 }} />
-                    <Legend formatter={(_v, entry: any) => entry.payload.manager} wrapperStyle={{ fontSize: 11 }} />
-                    <Tooltip formatter={(val: number, _n: string, entry: any) => [`${val.toFixed(1)}%`, entry.payload.manager]} />
+                    <Legend formatter={(_v, e: any) => e.payload.manager} wrapperStyle={{ fontSize: 11 }} />
+                    <Tooltip formatter={(val: number, _n: string, e: any) => [`${val.toFixed(1)}%`, e.payload.manager]} />
                   </RadialBarChart>
                 </ResponsiveContainer>
               </div>
@@ -715,9 +701,7 @@ export default function Dashboard() {
                       <td className="px-5 py-3 text-right">AED {fmtFull(keyAccountsData.reduce((s,d) => s+d.target,0))}</td>
                       <td className="px-5 py-3 text-right text-blue-600">AED {fmtFull(keyAccountsData.reduce((s,d) => s+d.mtd,0))}</td>
                       <td className="px-5 py-3 text-right text-amber-600">AED {fmtFull(keyAccountsData.reduce((s,d) => s+(d.target-d.mtd),0))}</td>
-                      <td className={`px-5 py-3 text-right font-bold ${pctColor(
-                        keyAccountsData.reduce((s,d) => s+d.mtd,0) / keyAccountsData.reduce((s,d) => s+d.target,0) * 100
-                      )}`}>
+                      <td className={`px-5 py-3 text-right font-bold ${pctColor(keyAccountsData.reduce((s,d) => s+d.mtd,0) / keyAccountsData.reduce((s,d) => s+d.target,0) * 100)}`}>
                         {(keyAccountsData.reduce((s,d) => s+d.mtd,0) / keyAccountsData.reduce((s,d) => s+d.target,0) * 100).toFixed(1)}%
                       </td>
                     </tr>
@@ -727,11 +711,133 @@ export default function Dashboard() {
             </div>
           </>
         )}
+
+        {/* ════════════════════════════════════════ DAILY RUN RATE ══ */}
+        {activeTab === "drr" && (
+          <>
+            {/* Overall DRR KPIs */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <KpiCard label="Actual Daily Rate"   value={`AED ${fmt(overallDailyActual)}`}  sub={`avg over ${daysGone} days`} />
+              <KpiCard label="Required Daily Rate"  value={`AED ${fmt(overallRequiredDaily)}`} sub={`to hit target in ${daysRemaining} days`} accent={overallDailyActual >= overallRequiredDaily ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"} />
+              <KpiCard label="Projected Month-End"  value={`AED ${fmt(overallProjected)}`}    sub={`${overallProjectedPct.toFixed(1)}% of target`} accent={pctColor(overallProjectedPct)} />
+              <KpiCard
+                label="Run Rate Gap"
+                value={`${overallDailyActual >= overallRequiredDaily ? "+" : ""}AED ${fmt(overallDailyActual - overallRequiredDaily)}/day`}
+                sub={overallDailyActual >= overallRequiredDaily ? "Ahead of required pace" : "Need to accelerate"}
+                accent={overallDailyActual >= overallRequiredDaily ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}
+              />
+            </div>
+
+            {/* Projected vs Target chart */}
+            <div className="bg-card border border-border rounded-xl p-4">
+              <h2 className="text-sm font-semibold text-foreground mb-1">Projected Month-End vs Target by Supervisor</h2>
+              <p className="text-xs text-muted-foreground mb-3">Based on current daily run rate × {daysTotal} days</p>
+              <ResponsiveContainer width="100%" height={260}>
+                <BarChart data={[...drrRows].sort((a,b) => b.projectedPct - a.projectedPct)} barSize={14} barGap={2}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+                  <YAxis tickFormatter={fmt} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={52} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Bar dataKey="target"    name="Target"         fill={COLORS.slate} radius={[3,3,0,0]} />
+                  <Bar dataKey="projected" name="Projected EOM"  radius={[3,3,0,0]}>
+                    {[...drrRows].sort((a,b) => b.projectedPct - a.projectedPct).map(e => (
+                      <Cell key={e.name} fill={e.projectedPct >= 100 ? COLORS.green : e.projectedPct >= 85 ? COLORS.blue : e.projectedPct >= 65 ? COLORS.amber : COLORS.red} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Actual vs Required daily rate */}
+            <div className="bg-card border border-border rounded-xl p-4">
+              <h2 className="text-sm font-semibold text-foreground mb-1">Actual Daily Rate vs Required Daily Rate</h2>
+              <p className="text-xs text-muted-foreground mb-3">Required = (Target − MTD) ÷ days remaining</p>
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={[...drrRows].sort((a,b) => b.dailyActual - a.dailyActual)} barSize={14} barGap={2}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+                  <YAxis tickFormatter={fmt} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={52} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Bar dataKey="dailyActual"   name="Actual Daily Rate"   fill={COLORS.blue}  radius={[3,3,0,0]} />
+                  <Bar dataKey="requiredDaily" name="Required Daily Rate" fill={COLORS.amber} radius={[3,3,0,0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* DRR detail table */}
+            <div className="bg-card border border-border rounded-xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-border">
+                <h2 className="text-sm font-semibold text-foreground">Daily Run Rate Detail by Supervisor</h2>
+                <p className="text-xs text-muted-foreground mt-0.5">Days gone: {daysGone} · Days remaining: {daysRemaining} · Total: {daysTotal}</p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="bg-muted/50">
+                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Supervisor</th>
+                      <th className="text-right px-4 py-3 font-medium text-muted-foreground">MTD Sales</th>
+                      <th className="text-right px-4 py-3 font-medium text-muted-foreground">Actual Daily Rate</th>
+                      <th className="text-right px-4 py-3 font-medium text-muted-foreground">Required Daily Rate</th>
+                      <th className="text-right px-4 py-3 font-medium text-muted-foreground">Rate Gap / Day</th>
+                      <th className="text-right px-4 py-3 font-medium text-muted-foreground">Projected EOM</th>
+                      <th className="text-right px-4 py-3 font-medium text-muted-foreground">Proj. %</th>
+                      <th className="px-4 py-3 font-medium text-muted-foreground">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...drrRows].sort((a,b) => b.projectedPct - a.projectedPct).map((row, i) => (
+                      <tr key={row.name} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
+                        <td className="px-4 py-3 font-medium text-foreground">{row.name}</td>
+                        <td className="px-4 py-3 text-right">AED {fmtFull(row.mtd)}</td>
+                        <td className="px-4 py-3 text-right font-medium text-blue-600 dark:text-blue-400">AED {fmtFull(row.dailyActual)}</td>
+                        <td className="px-4 py-3 text-right text-muted-foreground">AED {fmtFull(row.requiredDaily)}</td>
+                        <td className={`px-4 py-3 text-right font-medium ${row.gapVsRequired >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
+                          {row.gapVsRequired >= 0 ? "+" : ""}AED {fmtFull(row.gapVsRequired)}
+                        </td>
+                        <td className="px-4 py-3 text-right">AED {fmtFull(row.projected)}</td>
+                        <td className={`px-4 py-3 text-right font-bold ${pctColor(row.projectedPct)}`}>{row.projectedPct.toFixed(1)}%</td>
+                        <td className="px-4 py-3"><StatusBadge status={row.status} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="border-t border-border">
+                    <tr className="bg-muted/50 font-semibold">
+                      <td className="px-4 py-3">Total</td>
+                      <td className="px-4 py-3 text-right text-blue-600">AED {fmtFull(overallKPIs.totalMTD)}</td>
+                      <td className="px-4 py-3 text-right text-blue-600">AED {fmtFull(Math.round(overallDailyActual))}</td>
+                      <td className="px-4 py-3 text-right text-muted-foreground">AED {fmtFull(Math.round(overallRequiredDaily))}</td>
+                      <td className={`px-4 py-3 text-right ${overallDailyActual >= overallRequiredDaily ? "text-emerald-600" : "text-red-600"}`}>
+                        {overallDailyActual >= overallRequiredDaily ? "+" : ""}AED {fmtFull(Math.round(overallDailyActual - overallRequiredDaily))}
+                      </td>
+                      <td className="px-4 py-3 text-right">AED {fmtFull(Math.round(overallProjected))}</td>
+                      <td className={`px-4 py-3 text-right font-bold ${pctColor(overallProjectedPct)}`}>{overallProjectedPct.toFixed(1)}%</td>
+                      <td className="px-4 py-3"><StatusBadge status={drrStatus(overallProjectedPct)} /></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+
+            {/* Projection legend */}
+            <div className="bg-muted/40 border border-border rounded-xl p-4 text-xs text-muted-foreground grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-emerald-500 shrink-0" /><span><strong className="text-foreground">Ahead</strong> — Projected ≥100% of target</span></div>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-blue-500 shrink-0" /><span><strong className="text-foreground">On Track</strong> — Projected 85–99%</span></div>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-amber-500 shrink-0" /><span><strong className="text-foreground">Behind</strong> — Projected 65–84%</span></div>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-red-500 shrink-0" /><span><strong className="text-foreground">Critical</strong> — Projected &lt;65%</span></div>
+            </div>
+          </>
+        )}
       </main>
 
       <footer className="border-t border-border bg-card px-6 py-3 mt-8">
-        <div className="max-w-[1400px] mx-auto text-xs text-muted-foreground">
-          Data source: SALES_VS._TARGET — {reportDate} · Retail Channel · Time Gone: {timeGonePct}% ({daysGone}/{daysTotal} days)
+        <div className="max-w-[1400px] mx-auto flex items-center justify-between text-xs text-muted-foreground flex-wrap gap-2">
+          <span>Data: SALES_VS._TARGET · {reportDate} · Time Gone: {timeGonePct}% ({daysGone}/{daysTotal} days)</span>
+          {fileName
+            ? <span className="text-primary">Loaded from: {fileName}</span>
+            : <span>Using built-in data · Upload a new file to refresh</span>
+          }
         </div>
       </footer>
     </div>
