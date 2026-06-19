@@ -510,11 +510,136 @@ export default function Dashboard() {
         )}
 
         {/* ════════════════════════════════════ SUPERVISOR DETAIL ══ */}
-        {activeTab === "supervisors" && (
+        {activeTab === "supervisors" && (() => {
+          const svSorted     = [...supervisorData].sort((a,b) => b.pct - a.pct);
+          const svAbovePace  = supervisorData.filter(s => s.pct >= timeGonePct).length;
+          const svBelowPace  = supervisorData.length - svAbovePace;
+          const topSv        = svSorted[0];
+          const totalBalance = supervisorData.reduce((s,d) => s + (d.target - d.mtd), 0);
+          return (
           <>
+            {/* ── KPI row ────────────────────────────────────────────────── */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <KpiCard label="Total Supervisors" value={`${supervisorData.length}`} sub={`${svAbovePace} at or above pace`} />
+              <KpiCard label="Above Pace" value={`${svAbovePace}`} sub={`≥ ${timeGonePct}% achieved`} accent="text-emerald-600 dark:text-emerald-400" />
+              <KpiCard label="Below Pace" value={`${svBelowPace}`} sub="need acceleration" accent={svBelowPace > 0 ? "text-red-600 dark:text-red-400" : "text-foreground"} />
+              <KpiCard label="Top Performer" value={topSv?.name ?? "—"} sub={topSv ? `${topSv.pct.toFixed(1)}% achieved` : ""} accent="text-emerald-600 dark:text-emerald-400" />
+            </div>
+
+            {/* ── Two charts side by side ─────────────────────────────────── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {/* Target vs MTD horizontal grouped bars */}
+              <div className="bg-card border border-border rounded-xl p-5">
+                <h2 className="text-sm font-semibold text-foreground mb-1">Target vs MTD Sales</h2>
+                <p className="text-xs text-muted-foreground mb-3">Sorted by MTD achievement</p>
+                <ResponsiveContainer width="100%" height={Math.max(220, supervisorData.length * 44)}>
+                  <BarChart data={svSorted} layout="vertical" barSize={10} barGap={2} margin={{ left: 4, right: 16 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
+                    <XAxis type="number" tickFormatter={fmt} tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
+                    <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={64} />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Legend wrapperStyle={{ fontSize: 12 }} />
+                    <Bar dataKey="target" name="Target"    fill={COLORS.slate}  radius={[0,3,3,0]} />
+                    <Bar dataKey="mtd"    name="MTD Sales" fill={COLORS.blue}   radius={[0,3,3,0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Achievement % vs time-gone reference line */}
+              <div className="bg-card border border-border rounded-xl p-5">
+                <h2 className="text-sm font-semibold text-foreground mb-1">Achievement % vs Pace</h2>
+                <p className="text-xs text-muted-foreground mb-3">Dashed line = {timeGonePct}% time elapsed</p>
+                <ResponsiveContainer width="100%" height={Math.max(220, supervisorData.length * 44)}>
+                  <ComposedChart data={svSorted} layout="vertical" margin={{ left: 4, right: 32 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
+                    <XAxis type="number" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} unit="%" domain={[0, Math.max(100, Math.ceil((Math.max(...supervisorData.map(s => s.pct)) + 5) / 10) * 10)]} />
+                    <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={64} />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Legend wrapperStyle={{ fontSize: 12 }} />
+                    <Bar dataKey="pct" name="% Achieved" barSize={18} radius={[0,4,4,0]}>
+                      {svSorted.map(entry => (
+                        <Cell key={entry.name} fill={entry.pct >= timeGonePct ? COLORS.green : entry.pct >= 40 ? COLORS.amber : COLORS.red} />
+                      ))}
+                    </Bar>
+                    <Line type="monotone" dataKey={() => timeGonePct} name={`Pace (${timeGonePct}%)`} stroke={COLORS.red} strokeWidth={2} strokeDasharray="6 3" dot={false} />
+                  </ComposedChart>
+                </ResponsiveContainer>
+                <p className="text-xs text-muted-foreground mt-2">Green = on/above pace · Amber = below · Red = critical</p>
+              </div>
+            </div>
+
+            {/* ── Supervisor scorecards ───────────────────────────────────── */}
+            <div>
+              <h2 className="text-sm font-semibold text-foreground mb-3">Individual Scorecards</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {svSorted.map(sv => {
+                  const r = 34;
+                  const circ = 2 * Math.PI * r;
+                  const filled = circ * Math.min(sv.pct, 100) / 100;
+                  const balance = sv.target - sv.mtd;
+                  return (
+                    <div key={sv.name} className={`bg-card border rounded-xl p-4 flex gap-4 items-start ${sv.pct >= timeGonePct ? "border-emerald-200 dark:border-emerald-800" : sv.pct >= 40 ? "border-amber-200 dark:border-amber-800" : "border-red-200 dark:border-red-800"}`}>
+                      {/* Circular gauge */}
+                      <div className="shrink-0 flex flex-col items-center gap-1">
+                        <svg width="84" height="84" viewBox="0 0 84 84">
+                          <circle cx="42" cy="42" r={r} fill="none" stroke="hsl(214 32% 91%)" strokeWidth="9" />
+                          <circle cx="42" cy="42" r={r} fill="none"
+                            stroke={sv.pct >= timeGonePct ? COLORS.green : sv.pct >= 40 ? COLORS.amber : COLORS.red}
+                            strokeWidth="9" strokeDasharray={`${filled} ${circ}`}
+                            strokeLinecap="round" transform="rotate(-90 42 42)" />
+                          <text x="42" y="39" textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor" className="fill-foreground">{sv.pct.toFixed(0)}%</text>
+                          <text x="42" y="52" textAnchor="middle" fontSize="9" fill="currentColor" className="fill-muted-foreground">achieved</text>
+                        </svg>
+                      </div>
+                      {/* Stats */}
+                      <div className="flex-1 min-w-0 space-y-2">
+                        <div>
+                          <p className="font-semibold text-sm text-foreground truncate">{sv.name}</p>
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium mt-0.5 ${
+                            sv.pct >= timeGonePct
+                              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+                              : sv.pct >= 40
+                              ? "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
+                              : "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"
+                          }`}>
+                            {sv.pct >= timeGonePct ? "On Pace" : sv.pct >= 40 ? "Below Pace" : "Critical"}
+                          </span>
+                        </div>
+                        <div className="space-y-1 text-xs">
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">Target</span>
+                            <span className="font-medium text-foreground">AED {fmt(sv.target)}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">MTD Sales</span>
+                            <span className="font-medium text-blue-600 dark:text-blue-400">AED {fmt(sv.mtd)}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">Balance</span>
+                            <span className="font-medium text-amber-600">AED {fmt(balance)}</span>
+                          </div>
+                        </div>
+                        {/* Mini progress track */}
+                        <div className="space-y-0.5">
+                          <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                            <div className={`h-full rounded-full transition-all ${pctBg(sv.pct)}`} style={{ width: `${Math.min(sv.pct, 100)}%` }} />
+                          </div>
+                          <div className="flex justify-between text-[10px] text-muted-foreground">
+                            <span>0%</span><span>{timeGonePct}% pace</span><span>100%</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* ── Detail table ─────────────────────────────────────────────── */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-border">
-                <h2 className="text-sm font-semibold text-foreground">Supervisor Performance Summary</h2>
+              <div className="px-5 py-4 border-b border-border flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-foreground">Performance Summary Table</h2>
+                <span className="text-xs text-muted-foreground">Balance to close: <span className="font-semibold text-amber-600">AED {fmt(totalBalance)}</span></span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -524,58 +649,46 @@ export default function Dashboard() {
                       <th className="text-right px-5 py-3 font-medium text-muted-foreground">Target</th>
                       <th className="text-right px-5 py-3 font-medium text-muted-foreground">MTD Sales</th>
                       <th className="text-right px-5 py-3 font-medium text-muted-foreground">Balance</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground">% Achieved</th>
-                      <th className="px-5 py-3 font-medium text-muted-foreground">Progress</th>
+                      <th className="text-right px-4 py-3 font-medium text-muted-foreground">% Done</th>
+                      <th className="px-5 py-3 font-medium text-muted-foreground w-36">Progress</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {[...supervisorData].sort((a,b) => b.pct - a.pct).map((sv, i) => (
+                    {svSorted.map((sv, i) => (
                       <tr key={sv.name} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
-                        <td className="px-5 py-3 font-medium text-foreground">{sv.name}</td>
-                        <td className="px-5 py-3 text-right">AED {fmtFull(sv.target)}</td>
-                        <td className="px-5 py-3 text-right">AED {fmtFull(sv.mtd)}</td>
-                        <td className="px-5 py-3 text-right text-amber-600">AED {fmtFull(sv.target - sv.mtd)}</td>
-                        <td className={`px-5 py-3 text-right font-bold ${pctColor(sv.pct)}`}>{sv.pct.toFixed(1)}%</td>
+                        <td className="px-5 py-3 font-medium text-foreground">
+                          <div className="flex items-center gap-2">
+                            <span className={`w-2 h-2 rounded-full shrink-0 ${pctBg(sv.pct)}`} />
+                            {sv.name}
+                          </div>
+                        </td>
+                        <td className="px-5 py-3 text-right tabular-nums">AED {fmtFull(sv.target)}</td>
+                        <td className="px-5 py-3 text-right tabular-nums text-blue-600 dark:text-blue-400 font-medium">AED {fmtFull(sv.mtd)}</td>
+                        <td className="px-5 py-3 text-right tabular-nums text-amber-600">AED {fmtFull(sv.target - sv.mtd)}</td>
+                        <td className={`px-4 py-3 text-right font-bold tabular-nums ${pctColor(sv.pct)}`}>{sv.pct.toFixed(1)}%</td>
                         <td className="px-5 py-3">
-                          <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
-                            <div className={`h-full rounded-full ${pctBg(sv.pct)}`} style={{ width: `${Math.min(sv.pct,100)}%` }} />
+                          <div className="flex items-center gap-2">
+                            <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
+                              <div className={`h-full rounded-full ${pctBg(sv.pct)}`} style={{ width: `${Math.min(sv.pct,100)}%` }} />
+                            </div>
+                            <span className="text-[10px] text-muted-foreground w-6 text-right">{Math.round(sv.pct)}%</span>
                           </div>
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                  <tfoot className="border-t border-border">
+                  <tfoot className="border-t-2 border-border">
                     <tr className="bg-muted/50 font-semibold">
-                      <td className="px-5 py-3">Total</td>
-                      <td className="px-5 py-3 text-right">AED {fmtFull(supervisorData.reduce((s,d) => s+d.target,0))}</td>
-                      <td className="px-5 py-3 text-right text-blue-600">AED {fmtFull(supervisorData.reduce((s,d) => s+d.mtd,0))}</td>
-                      <td className="px-5 py-3 text-right text-amber-600">AED {fmtFull(supervisorData.reduce((s,d) => s+(d.target-d.mtd),0))}</td>
-                      <td className={`px-5 py-3 text-right font-bold ${pctColor(overallKPIs.achievementPct)}`}>{overallKPIs.achievementPct.toFixed(1)}%</td>
+                      <td className="px-5 py-3">Grand Total</td>
+                      <td className="px-5 py-3 text-right tabular-nums">AED {fmtFull(supervisorData.reduce((s,d) => s+d.target,0))}</td>
+                      <td className="px-5 py-3 text-right tabular-nums text-blue-600 dark:text-blue-400">AED {fmtFull(supervisorData.reduce((s,d) => s+d.mtd,0))}</td>
+                      <td className="px-5 py-3 text-right tabular-nums text-amber-600">AED {fmtFull(totalBalance)}</td>
+                      <td className={`px-4 py-3 text-right font-bold ${pctColor(overallKPIs.achievementPct)}`}>{overallKPIs.achievementPct.toFixed(1)}%</td>
                       <td />
                     </tr>
                   </tfoot>
                 </table>
               </div>
-            </div>
-
-            <div className="bg-card border border-border rounded-xl p-5">
-              <h2 className="text-sm font-semibold text-foreground mb-4">Achievement % vs Time Gone ({timeGonePct}%)</h2>
-              <ResponsiveContainer width="100%" height={260}>
-                <ComposedChart data={[...supervisorData].sort((a,b) => b.pct - a.pct)}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-                  <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} unit="%" domain={[0,100]} />
-                  <Tooltip content={<CustomTooltip />} />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="pct" name="% Achieved" radius={[4,4,0,0]} barSize={28}>
-                    {[...supervisorData].sort((a,b) => b.pct-a.pct).map(entry => (
-                      <Cell key={entry.name} fill={entry.pct >= timeGonePct ? COLORS.green : entry.pct >= 40 ? COLORS.amber : COLORS.red} />
-                    ))}
-                  </Bar>
-                  <Line type="monotone" dataKey={() => timeGonePct} name="Time Gone %" stroke={COLORS.red} strokeWidth={2} strokeDasharray="6 3" dot={false} />
-                </ComposedChart>
-              </ResponsiveContainer>
-              <p className="text-xs text-muted-foreground mt-2">Green = on/above pace · Amber = below pace · Red = significantly behind</p>
             </div>
 
             {salesExecData.length > 0 && (
@@ -607,8 +720,8 @@ export default function Dashboard() {
                         <tr key={i} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
                           <td className="px-5 py-3 font-medium text-foreground">{ex.name}</td>
                           <td className="px-5 py-3 text-muted-foreground">{ex.supervisor}</td>
-                          <td className="px-5 py-3 text-right">AED {fmtFull(ex.target)}</td>
-                          <td className={`px-5 py-3 text-right font-medium ${ex.mtd < 0 ? "text-red-600" : ""}`}>AED {fmtFull(ex.mtd)}</td>
+                          <td className="px-5 py-3 text-right tabular-nums">AED {fmtFull(ex.target)}</td>
+                          <td className={`px-5 py-3 text-right tabular-nums font-medium ${ex.mtd < 0 ? "text-red-600" : ""}`}>AED {fmtFull(ex.mtd)}</td>
                           <td className={`px-5 py-3 text-right font-bold ${pctColor(ex.pct)}`}>{ex.pct.toFixed(1)}%</td>
                         </tr>
                       ))}
@@ -618,7 +731,8 @@ export default function Dashboard() {
               </div>
             )}
           </>
-        )}
+          );
+        })()}
 
         {/* ════════════════════════════════════ BRAND PERFORMANCE ══ */}
         {activeTab === "brands" && (
