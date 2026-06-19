@@ -108,7 +108,6 @@ export default function Dashboard() {
   } = data;
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const mainRef      = useRef<HTMLElement>(null);
 
   const [activeTab,  setActiveTab]  = useState<Tab>("overview");
   const [exporting,  setExporting]  = useState(false);
@@ -195,23 +194,15 @@ export default function Dashboard() {
     { id: "drr",         label: "Daily Run Rate" },
   ];
 
-  const tabLabel = tabs.find(t => t.id === activeTab)?.label ?? "";
-
   const handleExportPDF = useCallback(async () => {
-    if (!mainRef.current || exporting) return;
+    if (exporting) return;
     setExporting(true);
     try {
-      const slug = activeTab.replace(/[^a-z0-9]/gi, "-");
-      const dateSlug = reportDate.replace(/[^a-z0-9]/gi, "-");
-      await exportToPDF(mainRef.current, {
-        filename: `sales-dashboard-${slug}-${dateSlug}.pdf`,
-        reportDate,
-        tabLabel,
-      });
+      await exportToPDF(data, fileName, activeTab);
     } finally {
       setExporting(false);
     }
-  }, [exporting, activeTab, reportDate, tabLabel]);
+  }, [exporting, data, fileName, activeTab]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -297,7 +288,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <main ref={mainRef} className="max-w-[1400px] mx-auto px-6 py-6 space-y-6">
+      <main className="max-w-[1400px] mx-auto px-6 py-6 space-y-6">
 
         {/* ════════════════════════════════════════════ OVERVIEW ══ */}
         {activeTab === "overview" && (
