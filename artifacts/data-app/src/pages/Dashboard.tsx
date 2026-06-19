@@ -100,7 +100,7 @@ function drrStatus(projectedPct: number): "ahead" | "on-track" | "behind" | "cri
 }
 
 export default function Dashboard() {
-  const { data, fileName, loading, error, loadFile, clearFile } = useData();
+  const { data, fileName, loading, error, loadFile, clearFile, clearError } = useData();
   const {
     reportDate, timeGonePct, daysGone, daysTotal,
     overallKPIs, supervisorData, supervisorBrandSplit,
@@ -206,6 +206,26 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* ── Error alert banner ────────────────────────────────────────────── */}
+      {error && (
+        <div className="bg-red-50 dark:bg-red-950/40 border-b border-red-200 dark:border-red-800 px-6 py-3">
+          <div className="max-w-[1400px] mx-auto flex items-start gap-3">
+            <span className="text-red-500 text-lg leading-none mt-0.5 shrink-0">⚠</span>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-red-700 dark:text-red-400">File not supported</p>
+              <p className="text-xs text-red-600 dark:text-red-500 mt-0.5 whitespace-pre-line leading-relaxed">{error}</p>
+            </div>
+            <button
+              onClick={clearError}
+              className="shrink-0 text-red-400 hover:text-red-600 dark:hover:text-red-300 transition-colors text-lg leading-none"
+              aria-label="Dismiss"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <header className="border-b border-border bg-card px-6 py-4">
         <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-4 flex-wrap">
@@ -219,9 +239,6 @@ export default function Dashboard() {
 
           {/* File upload controls */}
           <div className="flex items-center gap-3 flex-wrap">
-            {error && (
-              <p className="text-xs text-red-600 max-w-xs">{error}</p>
-            )}
             {fileName && (
               <button
                 onClick={clearFile}
