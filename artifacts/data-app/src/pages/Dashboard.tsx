@@ -6,6 +6,7 @@ import {
 } from "recharts";
 import { useData } from "@/context/DataContext";
 import { exportToPDF } from "@/utils/exportPDF";
+import type { ParsedData } from "@/utils/parseExcel";
 
 const COLORS = {
   blue:   "hsl(211 100% 47%)",
@@ -99,13 +100,23 @@ function drrStatus(projectedPct: number): "ahead" | "on-track" | "behind" | "cri
   return "critical";
 }
 
+// Empty data used as safe default while hooks run before any data is loaded
+const EMPTY: ParsedData = {
+  reportDate: "", timeGonePct: 0, daysGone: 0, daysTotal: 30,
+  overallKPIs: { totalTarget: 0, totalMTD: 0, achievementPct: 0 },
+  supervisorData: [], supervisorBrandSplit: [], keyAccountsData: [], brandData: [], salesExecData: [],
+};
+
 export default function Dashboard() {
   const { data, fileName, loading, error, loadFile, clearFile, clearError } = useData();
+
+  // All hooks must run unconditionally — use safe fallback when data is null
+  const d = data ?? EMPTY;
   const {
     reportDate, timeGonePct, daysGone, daysTotal,
     overallKPIs, supervisorData, supervisorBrandSplit,
     keyAccountsData, brandData, salesExecData,
-  } = data;
+  } = d;
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -195,7 +206,7 @@ export default function Dashboard() {
   ];
 
   const handleExportPDF = useCallback(async () => {
-    if (exporting) return;
+    if (exporting || !data) return;
     setExporting(true);
     try {
       await exportToPDF(data, fileName, activeTab);
@@ -203,6 +214,89 @@ export default function Dashboard() {
       setExporting(false);
     }
   }, [exporting, data, fileName, activeTab]);
+
+  // ── File input trigger ────────────────────────────────────────────────────
+  const triggerUpload = () => fileInputRef.current?.click();
+  const fileInput = (
+    <input
+      ref={fileInputRef}
+      type="file"
+      accept=".xlsx,.xls"
+      className="hidden"
+      onChange={e => {
+        const file = e.target.files?.[0];
+        if (file) loadFile(file);
+        e.target.value = "";
+      }}
+    />
+  );
+
+  // ── Loading screen (shown while parsing a new file) ───────────────────────
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-6">
+        {fileInput}
+        <div className="w-14 h-14 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+        <div className="text-center">
+          <p className="text-lg font-semibold text-foreground">Parsing file…</p>
+          <p className="text-sm text-muted-foreground mt-1">Reading sheets and calculating totals</p>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Upload prompt (shown when no file has been loaded yet, or after clear) ─
+  if (!data) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        {fileInput}
+        {/* Error banner if a previous upload failed */}
+        {error && (
+          <div className="bg-red-50 dark:bg-red-950/40 border-b border-red-200 dark:border-red-800 px-6 py-3">
+            <div className="max-w-2xl mx-auto flex items-start gap-3">
+              <span className="text-red-500 text-lg leading-none mt-0.5 shrink-0">⚠</span>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-red-700 dark:text-red-400">File not supported</p>
+                <p className="text-xs text-red-600 dark:text-red-500 mt-0.5 whitespace-pre-line leading-relaxed">{error}</p>
+              </div>
+              <button onClick={clearError} className="shrink-0 text-red-400 hover:text-red-600 transition-colors text-lg leading-none" aria-label="Dismiss">✕</button>
+            </div>
+          </div>
+        )}
+        <div className="flex-1 flex flex-col items-center justify-center gap-8 px-6 py-16">
+          <div className="text-center max-w-md">
+            <div className="w-20 h-20 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6">
+              <span className="text-4xl">📊</span>
+            </div>
+            <h1 className="text-2xl font-bold text-foreground tracking-tight">Sales vs. Target Dashboard</h1>
+            <p className="text-muted-foreground mt-3 leading-relaxed">
+              Upload your Sales vs. Target Excel file to populate the dashboard.<br />
+              The file must contain a <strong>Supervisor Summary</strong> sheet and a <strong>Brandwise Performance</strong> sheet.
+            </p>
+          </div>
+          <button
+            onClick={triggerUpload}
+            className="px-8 py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-base hover:bg-primary/90 transition-colors shadow-md"
+          >
+            📂 Load Excel File
+          </button>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-xl w-full text-center">
+            {[
+              { icon: "📋", label: "5 Dashboard Tabs", sub: "Overview, Supervisors, Brands, Key Accounts, Daily Run Rate" },
+              { icon: "📈", label: "Live Charts", sub: "Bar, radial, and composed charts built from your data" },
+              { icon: "📄", label: "PDF Export", sub: "Generate a formatted report from any tab" },
+            ].map(item => (
+              <div key={item.label} className="bg-card border border-border rounded-xl p-4">
+                <div className="text-2xl mb-2">{item.icon}</div>
+                <p className="font-semibold text-sm text-foreground">{item.label}</p>
+                <p className="text-xs text-muted-foreground mt-1">{item.sub}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -258,23 +352,12 @@ export default function Dashboard() {
               }
             </button>
             <button
-              onClick={() => fileInputRef.current?.click()}
-              disabled={loading}
-              className="px-4 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+              onClick={triggerUpload}
+              className="px-4 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors"
             >
-              {loading ? "Parsing…" : "📂 Load Excel File"}
+              📂 Load New File
             </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".xlsx,.xls"
-              className="hidden"
-              onChange={e => {
-                const file = e.target.files?.[0];
-                if (file) loadFile(file);
-                e.target.value = "";
-              }}
-            />
+            {fileInput}
             <div className="text-right">
               <p className="text-xs text-muted-foreground">Time Gone</p>
               <p className="text-sm font-semibold text-foreground">{timeGonePct}%</p>
@@ -872,11 +955,8 @@ export default function Dashboard() {
 
       <footer className="border-t border-border bg-card px-6 py-3 mt-8">
         <div className="max-w-[1400px] mx-auto flex items-center justify-between text-xs text-muted-foreground flex-wrap gap-2">
-          <span>Data: SALES_VS._TARGET · {reportDate} · Time Gone: {timeGonePct}% ({daysGone}/{daysTotal} days)</span>
-          {fileName
-            ? <span className="text-primary">Loaded from: {fileName}</span>
-            : <span>Using built-in data · Upload a new file to refresh</span>
-          }
+          <span>{reportDate} · Time Gone: {timeGonePct}% ({daysGone}/{daysTotal} days)</span>
+          <span className="text-primary">Loaded from: {fileName}</span>
         </div>
       </footer>
     </div>

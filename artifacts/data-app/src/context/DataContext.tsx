@@ -1,50 +1,36 @@
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
 import { parseExcelFile, ParsedData } from "@/utils/parseExcel";
-import * as staticData from "@/data/salesData";
 
-const STORAGE_KEY = "sales_dashboard_data";
-
-function buildStaticData(): ParsedData {
-  return {
-    reportDate:   staticData.reportDate,
-    timeGonePct:  staticData.timeGonePct,
-    daysGone:     staticData.daysGone,
-    daysTotal:    staticData.daysTotal,
-    overallKPIs:  staticData.overallKPIs,
-    supervisorData:      staticData.supervisorData,
-    supervisorBrandSplit: staticData.supervisorBrandSplit,
-    keyAccountsData:     staticData.keyAccountsData,
-    brandData:           staticData.brandData,
-    salesExecData:       staticData.salesExecData,
-  };
-}
+const STORAGE_KEY = "sales_dashboard_data_v2";
 
 interface DataContextValue {
-  data:      ParsedData;
-  fileName:  string | null;
-  loading:   boolean;
-  error:     string | null;
-  loadFile:  (file: File) => Promise<void>;
-  clearFile: () => void;
+  data:       ParsedData | null;
+  fileName:   string | null;
+  loading:    boolean;
+  error:      string | null;
+  loadFile:   (file: File) => Promise<void>;
+  clearFile:  () => void;
   clearError: () => void;
 }
 
 const DataContext = createContext<DataContextValue | null>(null);
 
 export function DataProvider({ children }: { children: ReactNode }) {
-  const [data,     setData]     = useState<ParsedData>(buildStaticData);
+  const [data,     setData]     = useState<ParsedData | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [loading,  setLoading]  = useState(false);
   const [error,    setError]    = useState<string | null>(null);
 
-  // On mount: restore last successfully uploaded file from localStorage
+  // On mount: restore the last successfully uploaded file (if any)
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as { data: ParsedData; fileName: string };
-        setData(parsed.data);
-        setFileName(parsed.fileName);
+        const saved = JSON.parse(raw) as { data: ParsedData; fileName: string };
+        if (saved?.data && saved?.fileName) {
+          setData(saved.data);
+          setFileName(saved.fileName);
+        }
       }
     } catch {
       // ignore corrupt storage
@@ -52,19 +38,21 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const loadFile = useCallback(async (file: File) => {
+    // ── STEP 1: immediately wipe everything ──────────────────────────────────
     setLoading(true);
     setError(null);
+    setData(null);
+    setFileName(null);
+    localStorage.removeItem(STORAGE_KEY);
+
+    // ── STEP 2: parse ─────────────────────────────────────────────────────────
     try {
       const parsed = await parseExcelFile(file);
-      // Use the parsed data as-is — no silent fallback to static data.
-      // If the file was accepted by the parser, it contains valid data.
       setData(parsed);
       setFileName(file.name);
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ data: parsed, fileName: file.name }));
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      setError(msg);
-      // Do NOT update data — keep the current data visible
+      setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);
     }
@@ -72,7 +60,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const clearFile = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
-    setData(buildStaticData());
+    setData(null);
     setFileName(null);
     setError(null);
   }, []);
