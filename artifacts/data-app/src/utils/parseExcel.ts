@@ -11,6 +11,7 @@ export interface ParsedData {
   keyAccountsData: KeyAccountRow[];
   brandData: BrandRow[];
   salesExecData: SalesExecRow[];
+  sheetNames: string[];
 }
 
 export interface SupervisorRow  { name: string; target: number; mtd: number; pct: number }
@@ -398,6 +399,7 @@ export async function parseExcelFile(file: File): Promise<ParsedData> {
     keyAccountsData,
     brandData,
     salesExecData,
+    sheetNames: wb.SheetNames,
   };
 }
 
@@ -406,21 +408,42 @@ function extractKeyAccounts(wb: XLSX.WorkBook): KeyAccountRow[] {
   const results: KeyAccountRow[] = [];
   const seen = new Set<string>();
 
-  const kaSheet = findSheet(wb, "KEY ACCOUNT", "KA SUMMARY", "KEY ACC");
+  // Log all sheet names so we can see what's in the file
+  console.log("[parseExcel] Sheet names:", wb.SheetNames);
+
+  // Try to find a dedicated KA sheet — cast a very wide net of name patterns
+  const kaSheet = findSheet(
+    wb,
+    "KEY ACCOUNT", "KA SUMMARY", "KEY ACC",
+    "ACCOUNTS", "KA ", " KA", "KEY A",
+    "MODERN TRADE", "MT ", " MT", "HYPERMARKET",
+    "CHAIN", "RETAIL CHAIN",
+  );
+
   if (kaSheet) {
+    console.log("[parseExcel] Found KA sheet");
     const rows  = toRows(kaSheet);
     let hdrIdx  = findHeaderRow(rows, "MANAGER", "TARGET");
-    if (hdrIdx < 0) hdrIdx = findHeaderRow(rows, "NAME", "TARGET");
+    if (hdrIdx < 0) hdrIdx = findHeaderRow(rows, "NAME",    "TARGET");
+    if (hdrIdx < 0) hdrIdx = findHeaderRow(rows, "ACCOUNT", "TARGET");
+    if (hdrIdx < 0) hdrIdx = findHeaderRow(rows, "MANAGER", "MTD");
+    if (hdrIdx < 0) hdrIdx = findHeaderRow(rows, "NAME",    "MTD");
+
     const hdr   = hdrIdx >= 0 ? (rows[hdrIdx] as unknown[]) : null;
-    const cName = hdr ? pickNameCol(hdr, "MANAGER", "NAME")                               : 0;
-    const cGrp  = hdr ? hdr.findIndex(c => has(c, "GROUP") || has(c, "CUSTOMER"))          : -1;
-    const cTgt  = hdr ? pickCol(hdr, ["MONTH TARGET", "TARGET"], "TARGET", 1)              : 1;
-    const cMTD  = hdr ? pickCol(hdr, ["TOTAL MTD", "SV MTD"],    "MTD",    2)              : 2;
+    const cName = hdr ? pickNameCol(hdr, "MANAGER", "ACCOUNT", "NAME", "CUSTOMER")          : 0;
+    const cGrp  = hdr ? hdr.findIndex(c => has(c, "GROUP") || has(c, "CHAIN") || has(c, "CUSTOMER")) : -1;
+    const cTgt  = hdr ? pickCol(hdr, ["MONTH TARGET", "MONTHLY TARGET", "TARGET"], "TARGET", 1) : 1;
+    const cMTD  = hdr ? pickCol(hdr, ["TOTAL MTD", "SV MTD", "MTD SALES"],         "MTD",    2) : 2;
     const start = hdrIdx >= 0 ? hdrIdx + 1 : 0;
+
+    console.log("[parseExcel] KA hdrIdx:", hdrIdx, "cName:", cName, "cTgt:", cTgt, "cMTD:", cMTD);
+
     for (let r = start; r < rows.length; r++) {
       const row  = rows[r] as unknown[];
       const name = str(row?.[cName]);
-      if (!name || name.toLowerCase().includes("total")) continue;
+      if (!name || name.length < 2) continue;
+      const nl = name.toLowerCase();
+      if (nl.includes("total") || nl.includes("grand") || nl === "name" || nl === "manager" || nl === "account") continue;
       const tgt = num(row[cTgt]);
       const mtd = num(row[cMTD]);
       if (tgt === 0 && mtd === 0) continue;
@@ -431,29 +454,53 @@ function extractKeyAccounts(wb: XLSX.WorkBook): KeyAccountRow[] {
           pct: tgt > 0 ? Math.round((mtd / tgt) * 1000) / 10 : 0 });
       }
     }
+    console.log("[parseExcel] KA rows extracted:", results.length);
   }
 
-  // Fallback: scan supervisor sheet for known KA manager names
+  // Fallback: scan ALL sheets for any section whose header contains "KEY ACCOUNT"
+  // (some files embed KA data as a section inside the Supervisor Summary sheet)
   if (results.length === 0) {
-    const KA = ["RACHA", "MANJU", "AFROZE", "RINU", "RANI"];
-    const supSheet = findSheet(wb, "SUPERVISOR SUMMARY", "SUPERVISOR");
-    if (supSheet) {
-      const rows = toRows(supSheet);
-      for (const rawRow of rows as unknown[][]) {
-        const name = str(rawRow?.[0]);
-        if (!name) continue;
-        if (KA.some(k => name.toUpperCase().includes(k))) {
-          const tgt = num(rawRow[1]);
-          const mtd = num(rawRow[2]);
-          if ((tgt > 0 || mtd > 0) && !seen.has(name)) {
-            seen.add(name);
-            results.push({ manager: name, group: str(rawRow[3]) || name,
-              target: Math.round(tgt), mtd: Math.round(mtd),
-              pct: tgt > 0 ? Math.round((mtd / tgt) * 1000) / 10 : 0 });
+    console.log("[parseExcel] No dedicated KA sheet found. Scanning all sheets for KA section…");
+    for (const sname of wb.SheetNames) {
+      const rows = toRows(wb.Sheets[sname]);
+      // Find any row that contains "KEY ACCOUNT" as a label/section header
+      for (let r = 0; r < rows.length; r++) {
+        const rowText = (rows[r] as unknown[] || []).map(c => up(c)).join(" ");
+        if (rowText.includes("KEY ACCOUNT") || rowText.includes("KA MANAGER") || rowText.includes("KA TARGET")) {
+          // Look for a header row with TARGET and MTD within the next 5 rows
+          let hdrIdx = -1;
+          for (let k = r; k < Math.min(rows.length, r + 6); k++) {
+            const kText = (rows[k] as unknown[] || []).map(c => up(c)).join(" ");
+            if ((kText.includes("TARGET") || kText.includes("MTD")) && (kText.includes("NAME") || kText.includes("MANAGER") || kText.includes("ACCOUNT"))) {
+              hdrIdx = k;
+              break;
+            }
           }
+          if (hdrIdx < 0) hdrIdx = r;
+          const hdr  = rows[hdrIdx] as unknown[];
+          const cN   = pickNameCol(hdr, "MANAGER", "ACCOUNT", "NAME", "CUSTOMER");
+          const cT   = pickCol(hdr, ["MONTH TARGET", "TARGET"], "TARGET", 1);
+          const cM   = pickCol(hdr, ["TOTAL MTD", "SV MTD"],    "MTD",    2);
+          for (let k = hdrIdx + 1; k < rows.length; k++) {
+            const row = rows[k] as unknown[];
+            const name = str(row?.[cN]);
+            if (!name || name.length < 2) continue;
+            if (name.toLowerCase().includes("total") || name.toLowerCase().includes("grand")) break;
+            const tgt = num(row[cT]);
+            const mtd = num(row[cM]);
+            if (tgt === 0 && mtd === 0) continue;
+            if (!seen.has(name)) {
+              seen.add(name);
+              results.push({ manager: name, group: name, target: Math.round(tgt), mtd: Math.round(mtd),
+                pct: tgt > 0 ? Math.round((mtd / tgt) * 1000) / 10 : 0 });
+            }
+          }
+          if (results.length > 0) break;
         }
       }
+      if (results.length > 0) break;
     }
+    console.log("[parseExcel] KA section scan result:", results.length, "rows");
   }
 
   return results;

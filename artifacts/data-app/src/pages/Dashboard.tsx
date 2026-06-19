@@ -105,6 +105,7 @@ const EMPTY: ParsedData = {
   reportDate: "", timeGonePct: 0, daysGone: 0, daysTotal: 30,
   overallKPIs: { totalTarget: 0, totalMTD: 0, achievementPct: 0 },
   supervisorData: [], supervisorBrandSplit: [], keyAccountsData: [], brandData: [], salesExecData: [],
+  sheetNames: [],
 };
 
 export default function Dashboard() {
@@ -480,28 +481,30 @@ export default function Dashboard() {
                 </ResponsiveContainer>
               </div>
 
-              <div className="bg-card border border-border rounded-xl p-4">
-                <h2 className="text-sm font-semibold text-foreground mb-3">Key Accounts Achievement</h2>
-                <div className="space-y-3">
-                  {keyAccountsData.map(ka => (
-                    <div key={ka.manager} className="flex flex-col gap-1">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <span className="text-sm font-medium text-foreground">{ka.group}</span>
-                          <span className="ml-2 text-xs text-muted-foreground">({ka.manager})</span>
+              {keyAccountsData.length > 0 && (
+                <div className="bg-card border border-border rounded-xl p-4">
+                  <h2 className="text-sm font-semibold text-foreground mb-3">Key Accounts Achievement</h2>
+                  <div className="space-y-3">
+                    {keyAccountsData.map(ka => (
+                      <div key={ka.manager} className="flex flex-col gap-1">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <span className="text-sm font-medium text-foreground">{ka.group}</span>
+                            <span className="ml-2 text-xs text-muted-foreground">({ka.manager})</span>
+                          </div>
+                          <span className={`text-sm font-bold ${pctColor(ka.pct)}`}>{ka.pct.toFixed(1)}%</span>
                         </div>
-                        <span className={`text-sm font-bold ${pctColor(ka.pct)}`}>{ka.pct.toFixed(1)}%</span>
+                        <div className="h-2 bg-muted rounded-full overflow-hidden">
+                          <div className={`h-full rounded-full ${pctBg(ka.pct)}`} style={{ width: `${Math.min(ka.pct,100)}%` }} />
+                        </div>
+                        <div className="flex justify-between text-xs text-muted-foreground">
+                          <span>MTD: AED {fmt(ka.mtd)}</span><span>Tgt: AED {fmt(ka.target)}</span>
+                        </div>
                       </div>
-                      <div className="h-2 bg-muted rounded-full overflow-hidden">
-                        <div className={`h-full rounded-full ${pctBg(ka.pct)}`} style={{ width: `${Math.min(ka.pct,100)}%` }} />
-                      </div>
-                      <div className="flex justify-between text-xs text-muted-foreground">
-                        <span>MTD: AED {fmt(ka.mtd)}</span><span>Tgt: AED {fmt(ka.target)}</span>
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </>
         )}
@@ -749,6 +752,21 @@ export default function Dashboard() {
         {/* ════════════════════════════════════════ KEY ACCOUNTS ══ */}
         {activeTab === "accounts" && (
           <>
+            {keyAccountsData.length === 0 ? (
+              <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl p-6 text-center space-y-3">
+                <p className="text-amber-700 dark:text-amber-400 font-semibold text-sm">No Key Accounts data found in this file.</p>
+                <p className="text-amber-600 dark:text-amber-500 text-xs">
+                  The parser looked for sheets named: KEY ACCOUNT, KA SUMMARY, KA, ACCOUNTS, MODERN TRADE, etc.
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Sheets found in your file: <strong>{d.sheetNames.join(" · ")}</strong>
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Please share the exact sheet name that contains Key Accounts data so the parser can be updated.
+                </p>
+              </div>
+            ) : (
+              <>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <KpiCard label="Total KA Target" value={`AED ${fmt(keyAccountsData.reduce((s,d) => s+d.target,0))}`} sub={reportDate.replace(/\s+\d+,?/, "")} />
               <KpiCard label="Total KA MTD"    value={`AED ${fmt(keyAccountsData.reduce((s,d) => s+d.mtd,0))}`}    sub={reportDate} accent="text-blue-600 dark:text-blue-400" />
@@ -831,6 +849,8 @@ export default function Dashboard() {
                 </table>
               </div>
             </div>
+              </>
+            )}
           </>
         )}
 
