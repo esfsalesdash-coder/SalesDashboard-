@@ -87,7 +87,9 @@ type Tab = "overview" | "supervisors" | "brands" | "accounts";
 export default function Dashboard() {
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [execFilter, setExecFilter] = useState<string>("All");
-  const [brandFilter, setBrandFilter] = useState<string>("All");
+  const [brandPrincipal, setBrandPrincipal] = useState<string>("All");
+  const [brandSearch, setBrandSearch] = useState<string>("");
+  const [brandAchievement, setBrandAchievement] = useState<string>("All");
 
   const supervisors = [...new Set(salesExecData.map(d => d.supervisor))];
   const filteredExecs = execFilter === "All"
@@ -452,77 +454,144 @@ export default function Dashboard() {
         )}
 
         {/* ─── BRAND PERFORMANCE TAB ─── */}
-        {activeTab === "brands" && (() => {
-          const principals = ["All", ...Array.from(new Set(brandData.map(b => b.principal))).sort()];
-          const filteredBrands = (brandFilter === "All" ? brandData : brandData.filter(b => b.principal === brandFilter))
-            .sort((a, b) => b.mtd - a.mtd);
-          return (
-            <>
-              {/* Brand table */}
-              <div className="bg-card border border-border rounded-xl overflow-hidden">
-                <div className="px-5 py-4 border-b border-border flex items-center justify-between flex-wrap gap-3">
-                  <h2 className="text-sm font-semibold text-foreground">Brandwise Performance Detail</h2>
-                  <div className="flex gap-2 flex-wrap">
-                    {principals.map(p => (
-                      <button
-                        key={p}
-                        onClick={() => setBrandFilter(p)}
-                        className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
-                          brandFilter === p
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        {p}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="bg-muted/50">
-                        <th className="text-left px-5 py-3 font-medium text-muted-foreground">Brand</th>
-                        <th className="text-left px-5 py-3 font-medium text-muted-foreground">Principal</th>
-                        <th className="text-right px-5 py-3 font-medium text-muted-foreground">Target</th>
-                        <th className="text-right px-5 py-3 font-medium text-muted-foreground">MTD Sales</th>
-                        <th className="text-right px-5 py-3 font-medium text-muted-foreground">% Achieved</th>
-                        <th className="px-5 py-3 font-medium text-muted-foreground">Progress</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredBrands.map((br, i) => (
-                        <tr key={br.brand} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
-                          <td className="px-5 py-3 font-medium text-foreground">{br.brand}</td>
-                          <td className="px-5 py-3 text-muted-foreground">{br.principal}</td>
-                          <td className="px-5 py-3 text-right text-foreground">
-                            {br.target > 0 ? `AED ${fmtFull(br.target)}` : "—"}
-                          </td>
-                          <td className={`px-5 py-3 text-right font-medium ${br.mtd < 0 ? "text-red-600" : "text-foreground"}`}>
-                            AED {fmtFull(br.mtd)}
-                          </td>
-                          <td className={`px-5 py-3 text-right font-bold ${br.target > 0 ? pctColor(br.pct) : "text-muted-foreground"}`}>
-                            {br.target > 0 ? `${br.pct.toFixed(1)}%` : "—"}
-                          </td>
-                          <td className="px-5 py-3">
-                            {br.target > 0 && br.pct >= 0 && (
-                              <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
-                                <div
-                                  className={`h-full rounded-full ${pctBg(br.pct)}`}
-                                  style={{ width: `${Math.min(br.pct, 100)}%` }}
-                                />
-                              </div>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+        {activeTab === "brands" && (
+          <>
+            {/* Filters row */}
+            <div className="bg-card border border-border rounded-xl p-4 space-y-3">
+              {/* Search by brand name */}
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-medium text-muted-foreground w-24 shrink-0">Brand</span>
+                <input
+                  type="text"
+                  placeholder="Search brand…"
+                  value={brandSearch}
+                  onChange={e => setBrandSearch(e.target.value)}
+                  className="flex-1 max-w-xs px-3 py-1.5 text-sm bg-muted border border-border rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+                {brandSearch && (
+                  <button onClick={() => setBrandSearch("")} className="text-xs text-muted-foreground hover:text-foreground">
+                    Clear
+                  </button>
+                )}
+              </div>
+              {/* Filter by principal */}
+              <div className="flex items-center gap-3 flex-wrap">
+                <span className="text-xs font-medium text-muted-foreground w-24 shrink-0">Principal</span>
+                <div className="flex gap-2 flex-wrap">
+                  {["All", ...Array.from(new Set(brandData.map(b => b.principal))).sort()].map(p => (
+                    <button
+                      key={p}
+                      onClick={() => setBrandPrincipal(p)}
+                      className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+                        brandPrincipal === p
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  ))}
                 </div>
               </div>
-            </>
-          );
-        })()}
+              {/* Filter by achievement */}
+              <div className="flex items-center gap-3 flex-wrap">
+                <span className="text-xs font-medium text-muted-foreground w-24 shrink-0">Achievement</span>
+                <div className="flex gap-2 flex-wrap">
+                  {[
+                    { label: "All",         value: "All" },
+                    { label: "On Pace ≥57%",value: "onpace" },
+                    { label: "50–57%",      value: "mid" },
+                    { label: "Below 50%",   value: "low" },
+                    { label: "No Target",   value: "none" },
+                  ].map(opt => (
+                    <button
+                      key={opt.value}
+                      onClick={() => setBrandAchievement(opt.value)}
+                      className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+                        brandAchievement === opt.value
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Brand table */}
+            {(() => {
+              const filtered = brandData
+                .filter(br => brandPrincipal === "All" || br.principal === brandPrincipal)
+                .filter(br => brandSearch === "" || br.brand.toLowerCase().includes(brandSearch.toLowerCase()))
+                .filter(br => {
+                  if (brandAchievement === "All")    return true;
+                  if (brandAchievement === "none")   return br.target === 0;
+                  if (brandAchievement === "onpace") return br.target > 0 && br.pct >= timeGonePct;
+                  if (brandAchievement === "mid")    return br.target > 0 && br.pct >= 50 && br.pct < timeGonePct;
+                  if (brandAchievement === "low")    return br.target > 0 && br.pct < 50;
+                  return true;
+                })
+                .sort((a, b) => b.mtd - a.mtd);
+              return (
+                <div className="bg-card border border-border rounded-xl overflow-hidden">
+                  <div className="px-5 py-4 border-b border-border flex items-center justify-between">
+                    <h2 className="text-sm font-semibold text-foreground">Brandwise Performance Detail</h2>
+                    <span className="text-xs text-muted-foreground">{filtered.length} brand{filtered.length !== 1 ? "s" : ""}</span>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="bg-muted/50">
+                          <th className="text-left px-5 py-3 font-medium text-muted-foreground">Brand</th>
+                          <th className="text-left px-5 py-3 font-medium text-muted-foreground">Principal</th>
+                          <th className="text-right px-5 py-3 font-medium text-muted-foreground">Target</th>
+                          <th className="text-right px-5 py-3 font-medium text-muted-foreground">MTD Sales</th>
+                          <th className="text-right px-5 py-3 font-medium text-muted-foreground">% Achieved</th>
+                          <th className="px-5 py-3 font-medium text-muted-foreground">Progress</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filtered.length === 0 ? (
+                          <tr>
+                            <td colSpan={6} className="px-5 py-8 text-center text-muted-foreground text-sm">
+                              No brands match the selected filters.
+                            </td>
+                          </tr>
+                        ) : filtered.map((br, i) => (
+                          <tr key={br.brand} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
+                            <td className="px-5 py-3 font-medium text-foreground">{br.brand}</td>
+                            <td className="px-5 py-3 text-muted-foreground">{br.principal}</td>
+                            <td className="px-5 py-3 text-right text-foreground">
+                              {br.target > 0 ? `AED ${fmtFull(br.target)}` : "—"}
+                            </td>
+                            <td className={`px-5 py-3 text-right font-medium ${br.mtd < 0 ? "text-red-600" : "text-foreground"}`}>
+                              AED {fmtFull(br.mtd)}
+                            </td>
+                            <td className={`px-5 py-3 text-right font-bold ${br.target > 0 ? pctColor(br.pct) : "text-muted-foreground"}`}>
+                              {br.target > 0 ? `${br.pct.toFixed(1)}%` : "—"}
+                            </td>
+                            <td className="px-5 py-3">
+                              {br.target > 0 && br.pct >= 0 && (
+                                <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
+                                  <div
+                                    className={`h-full rounded-full ${pctBg(br.pct)}`}
+                                    style={{ width: `${Math.min(br.pct, 100)}%` }}
+                                  />
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            })()}
+          </>
+        )}
 
         {/* ─── KEY ACCOUNTS TAB ─── */}
         {activeTab === "accounts" && (
