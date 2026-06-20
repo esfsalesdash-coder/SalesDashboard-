@@ -543,38 +543,6 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* Composed chart — achievement vs time gone */}
-            <div className="bg-card border border-border rounded-xl p-5">
-              <h2 className="text-sm font-semibold text-foreground mb-4">Achievement % vs Time Gone ({timeGonePct}%)</h2>
-              <ResponsiveContainer width="100%" height={260}>
-                <ComposedChart data={[...supervisorData].sort((a, b) => b.pct - a.pct)}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-                  <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} unit="%" domain={[0, 100]} />
-                  <Tooltip content={<CustomTooltip />} />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="pct" name="% Achieved" fill={COLORS.blue} radius={[4, 4, 0, 0]} barSize={28}>
-                    {[...supervisorData].sort((a, b) => b.pct - a.pct).map((entry) => (
-                      <Cell
-                        key={entry.name}
-                        fill={entry.pct >= timeGonePct ? COLORS.green : entry.pct >= 40 ? COLORS.amber : COLORS.red}
-                      />
-                    ))}
-                  </Bar>
-                  <Line
-                    type="monotone"
-                    dataKey={() => timeGonePct}
-                    name="Time Gone %"
-                    stroke={COLORS.red}
-                    strokeWidth={2}
-                    strokeDasharray="6 3"
-                    dot={false}
-                  />
-                </ComposedChart>
-              </ResponsiveContainer>
-              <p className="text-xs text-muted-foreground mt-2">Green = on/above pace · Amber = below pace · Red = significantly behind</p>
-            </div>
-
             {/* Sales Executive drill-down */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
               <div className="px-5 py-4 border-b border-border space-y-3">
