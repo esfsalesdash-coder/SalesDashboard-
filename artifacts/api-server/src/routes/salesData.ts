@@ -299,6 +299,21 @@ router.get("/data/sales", async (req, res) => {
       });
     }
 
+    // De-duplicate both split arrays by supervisor name, keeping the LAST occurrence.
+    // Reza appears under both Jihad and Dario in the sheet; the last entry (Dario)
+    // is the canonical one per the org structure.
+    {
+      const btsMap = new Map<string, (typeof supervisorBrandTargetSplit)[0]>();
+      for (const e of supervisorBrandTargetSplit) btsMap.set(e.name, e);
+      supervisorBrandTargetSplit.length = 0;
+      for (const e of btsMap.values()) supervisorBrandTargetSplit.push(e);
+
+      const bsMap = new Map<string, (typeof supervisorBrandSplit)[0]>();
+      for (const e of supervisorBrandSplit) bsMap.set(e.name, e);
+      supervisorBrandSplit.length = 0;
+      for (const e of bsMap.values()) supervisorBrandSplit.push(e);
+    }
+
     // ── KAM data from Supervisor Summary (rows after the "Total" row) ────────
     // Structure: header row "KEY ACCOUNTS | CUSTOMER GROUPS | ... | Indomie Target | Other Brands Target | TARGET | Indomie MTD | Other Brands MTD | MTD Ach | % Ach"
     // Data rows: KAE name | group | ... | indomie_target | other_target | target | indomie_mtd | other_mtd | mtd | pct
@@ -428,14 +443,8 @@ router.get("/data/sales", async (req, res) => {
     // Reza appears under BOTH Jihad and Dario in the sheet (real duplication);
     // de-duplicate by keeping only the first occurrence by supervisor name.
     const PSEUDO_SUPERVISORS = new Set(["OOH/Dario"]);
-    const seenSvNames = new Set<string>();
     const supervisorData = supervisorBrandSplit
-      .filter(sv => {
-        if (PSEUDO_SUPERVISORS.has(sv.name)) return false;
-        if (seenSvNames.has(sv.name)) return false;
-        seenSvNames.add(sv.name);
-        return true;
-      })
+      .filter(sv => !PSEUDO_SUPERVISORS.has(sv.name))
       .map(sv => ({
         name:   sv.name,
         target: sv.target,
@@ -449,19 +458,13 @@ router.get("/data/sales", async (req, res) => {
     // reports to whom.  Build manager totals by aggregating supervisorBrandSplit
     // (MTD) and supervisorBrandTargetSplit (target) for each unique manager.
     //
-    // Because "Reza" appears under BOTH Jihad and Dario in the sheet (a real
-    // duplication in the source data), we de-duplicate GLOBALLY by supervisor
-    // name — the first occurrence wins (Reza → Jihad).  Using a per-manager
-    // seen-set would still count Reza twice (once for each manager).
-    const seenSvGlobally = new Set<string>();
+    // supervisorBrandTargetSplit is already de-duplicated (last occurrence wins,
+    // so Reza maps to Dario — his correct manager per the org structure).
     const derivedManagerMap = new Map<string, { target: number; mtd: number }>();
 
     for (const bs of supervisorBrandTargetSplit) {
       const mgrRaw = bs.manager;
       if (!mgrRaw) continue;
-
-      if (seenSvGlobally.has(bs.name)) continue; // skip globally duplicated supervisor
-      seenSvGlobally.add(bs.name);
 
       const cur = derivedManagerMap.get(mgrRaw) ?? { target: 0, mtd: 0 };
       const bsMtd = supervisorBrandSplit.find(s => s.name === bs.name);
