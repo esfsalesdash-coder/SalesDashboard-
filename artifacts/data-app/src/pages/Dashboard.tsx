@@ -450,13 +450,14 @@ export default function Dashboard() {
               </div>
 
               {/* Supervisor Target vs MTD */}
-              <div className="lg:col-span-2 bg-card border border-border rounded-xl p-4">
-                <div className="flex items-center gap-2 mb-3">
+              <div className="lg:col-span-2 bg-card border border-border rounded-xl overflow-hidden">
+                <div className="px-4 py-3.5 border-b border-border bg-gradient-to-r from-indigo-50 to-blue-50/40 flex items-center gap-2.5">
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-700 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                   </div>
-                  <h2 className="text-sm font-semibold text-foreground">Manager: Target vs MTD Sales</h2>
+                  <h2 className="text-sm font-semibold text-foreground tracking-tight">Manager: Target vs MTD Sales</h2>
                 </div>
+                <div className="p-4">
                 <ResponsiveContainer width="100%" height={180}>
                   <BarChart data={[...managerData].sort((a, b) => b.target - a.target)} barSize={28} barGap={4}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
@@ -468,17 +469,19 @@ export default function Dashboard() {
                     <Bar dataKey="mtd"    name="MTD Sales" fill={COLORS.blue}  radius={[3,3,0,0]} />
                   </BarChart>
                 </ResponsiveContainer>
+                </div>
               </div>
             </div>
 
             {/* Achievement % Ranking */}
-            <div className="bg-card border border-border rounded-xl p-5">
-              <div className="flex items-center gap-2 mb-4">
+            <div className="bg-card border border-border rounded-xl overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-violet-50 to-purple-50/40 flex items-center gap-2.5">
                 <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-violet-500 to-violet-700 shadow-sm flex items-center justify-center flex-shrink-0">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                 </div>
-                <h2 className="text-sm font-semibold text-foreground">Achievement % by Supervisor</h2>
+                <h2 className="text-sm font-semibold text-foreground tracking-tight">Achievement % by Supervisor</h2>
               </div>
+              <div className="p-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {[...supervisorData]
                   .sort((a, b) => b.pct - a.pct)
@@ -501,19 +504,21 @@ export default function Dashboard() {
                   </div>
                 ))}
               </div>
+              </div>
             </div>
 
             {/* Key Accounts summary */}
-            <div className="bg-card border border-border rounded-xl p-5">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
+            <div className="bg-card border border-border rounded-xl overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-emerald-50 to-teal-50/40 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
                   </div>
-                  <h2 className="text-sm font-semibold text-foreground">Key Account Managers: Target vs MTD Sales</h2>
+                  <h2 className="text-sm font-semibold text-foreground tracking-tight">Key Account Managers: Target vs MTD Sales</h2>
                 </div>
                 <span className="text-xs text-muted-foreground">Pace: {timeGonePct}% ({daysGone}/{daysTotal} days)</span>
               </div>
+              <div className="p-5">
 
               {/* KAM-level totals */}
               <div className="grid grid-cols-2 gap-3 mb-5">
@@ -560,6 +565,7 @@ export default function Dashboard() {
                   </div>
                 ))}
               </div>
+              </div>
             </div>
           </>
         )}
@@ -568,16 +574,17 @@ export default function Dashboard() {
         {activeTab === "supervisors" && (
           <>
             {/* Achievement % vs Time Gone + Projected EOM chart */}
-            <div className="bg-card border border-border rounded-xl p-5">
-              <div className="flex items-center justify-between mb-1">
-                <div className="flex items-center gap-2">
+            <div className="bg-card border border-border rounded-xl overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 to-yellow-50/40 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                   </div>
-                  <h2 className="text-sm font-semibold text-foreground">Achievement % vs Time Gone ({timeGonePct}%)</h2>
+                  <h2 className="text-sm font-semibold text-foreground tracking-tight">Achievement % vs Time Gone ({timeGonePct}%)</h2>
                 </div>
                 <span className="text-xs text-muted-foreground">Striped = Projected EOM at current pace</span>
               </div>
+              <div className="p-5">
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart
                   data={[...supervisorWithProj].sort((a, b) => b.pct - a.pct)}
@@ -628,6 +635,7 @@ export default function Dashboard() {
               <p className="text-xs text-muted-foreground mt-1">
                 Color = MTD pace · Faded bar = Projected EOM · Green ≥ 100% · Amber ≥ 80% · Red &lt; 80%
               </p>
+              </div>
             </div>
 
             {/* Supervisor table */}
@@ -849,9 +857,17 @@ export default function Dashboard() {
             {/* Indomie vs Other Brands TARGET stacked bar */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {/* Indomie Achievement % */}
-              <div className="bg-card border border-border rounded-xl p-5">
-                <h2 className="text-sm font-semibold text-foreground mb-1">Indomie — % Achievement vs Time Gone</h2>
-                <p className="text-xs text-muted-foreground mb-3">Indomie MTD ÷ Indomie Target · dashed = {timeGonePct}% pace</p>
+              <div className="bg-card border border-border rounded-xl overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-orange-50 to-amber-50/40 flex items-center gap-2.5">
+                  <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-orange-500 to-orange-700 shadow-sm flex items-center justify-center flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-semibold text-foreground tracking-tight">Indomie — % Achievement vs Time Gone</h2>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">Indomie MTD ÷ Indomie Target · dashed = {timeGonePct}% pace</p>
+                  </div>
+                </div>
+                <div className="p-5">
                 <ResponsiveContainer width="100%" height={340}>
                   <BarChart data={brandPerfData} barSize={18} layout="vertical">
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
@@ -871,12 +887,21 @@ export default function Dashboard() {
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
+                </div>
               </div>
 
               {/* Other Brands Achievement % */}
-              <div className="bg-card border border-border rounded-xl p-5">
-                <h2 className="text-sm font-semibold text-foreground mb-1">Other Brands — % Achievement vs Time Gone</h2>
-                <p className="text-xs text-muted-foreground mb-3">Other Brands MTD ÷ Other Target · dashed = {timeGonePct}% pace</p>
+              <div className="bg-card border border-border rounded-xl overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-purple-50 to-violet-50/40 flex items-center gap-2.5">
+                  <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-purple-500 to-purple-700 shadow-sm flex items-center justify-center flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-semibold text-foreground tracking-tight">Other Brands — % Achievement vs Time Gone</h2>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">Other Brands MTD ÷ Other Target · dashed = {timeGonePct}% pace</p>
+                  </div>
+                </div>
+                <div className="p-5">
                 <ResponsiveContainer width="100%" height={340}>
                   <BarChart data={brandPerfData} barSize={18} layout="vertical">
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
@@ -896,6 +921,7 @@ export default function Dashboard() {
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
+                </div>
               </div>
             </div>
 
@@ -1140,13 +1166,14 @@ export default function Dashboard() {
             {/* KAM chart + individual KAM cards side by side */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               {/* Bar chart — spans 2 columns */}
-              <div className="bg-card border border-border rounded-xl p-5 lg:col-span-2">
-                <div className="flex items-center gap-2 mb-3">
+              <div className="bg-card border border-border rounded-xl overflow-hidden lg:col-span-2">
+                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-indigo-50 to-blue-50/40 flex items-center gap-2.5">
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-700 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
                   </div>
-                  <h2 className="text-sm font-semibold text-foreground">KAM: Target vs MTD Sales</h2>
+                  <h2 className="text-sm font-semibold text-foreground tracking-tight">KAM: Target vs MTD Sales</h2>
                 </div>
+                <div className="p-5">
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={kamData} barSize={64} barGap={8}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
@@ -1158,6 +1185,7 @@ export default function Dashboard() {
                     <Bar dataKey="mtd"    name="MTD Sales" fill={COLORS.blue}  radius={[4,4,0,0]} />
                   </BarChart>
                 </ResponsiveContainer>
+                </div>
               </div>
 
               {/* Individual KAM cards stacked */}
@@ -1180,14 +1208,17 @@ export default function Dashboard() {
             {/* Indomie & Other Brands % achievement per KAE — dual horizontal bar charts */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {/* Indomie */}
-              <div className="bg-card border border-border rounded-xl p-5">
-                <div className="flex items-center gap-2 mb-1">
+              <div className="bg-card border border-border rounded-xl overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-orange-50 to-amber-50/40 flex items-center gap-2.5">
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-orange-500 to-orange-700 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
                   </div>
-                  <h2 className="text-sm font-semibold text-foreground">Indomie — % Achievement vs Time Gone</h2>
+                  <div>
+                    <h2 className="text-sm font-semibold text-foreground tracking-tight">Indomie — % Achievement vs Time Gone</h2>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">Indomie MTD ÷ Indomie Target · dashed = {timeGonePct}% pace</p>
+                  </div>
                 </div>
-                <p className="text-xs text-muted-foreground mb-3">Indomie MTD ÷ Indomie Target · dashed = {timeGonePct}% pace</p>
+                <div className="p-5">
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={keyAccountsData} barSize={18} layout="vertical">
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
@@ -1208,17 +1239,21 @@ export default function Dashboard() {
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
+                </div>
               </div>
 
               {/* Other Brands */}
-              <div className="bg-card border border-border rounded-xl p-5">
-                <div className="flex items-center gap-2 mb-1">
+              <div className="bg-card border border-border rounded-xl overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-purple-50 to-violet-50/40 flex items-center gap-2.5">
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-purple-500 to-purple-700 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
                   </div>
-                  <h2 className="text-sm font-semibold text-foreground">Other Brands — % Achievement vs Time Gone</h2>
+                  <div>
+                    <h2 className="text-sm font-semibold text-foreground tracking-tight">Other Brands — % Achievement vs Time Gone</h2>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">Other Brands MTD ÷ Other Target · dashed = {timeGonePct}% pace</p>
+                  </div>
                 </div>
-                <p className="text-xs text-muted-foreground mb-3">Other Brands MTD ÷ Other Target · dashed = {timeGonePct}% pace</p>
+                <div className="p-5">
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={keyAccountsData} barSize={18} layout="vertical">
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
@@ -1239,6 +1274,7 @@ export default function Dashboard() {
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
+                </div>
               </div>
             </div>
 
