@@ -4,21 +4,7 @@ import {
   ResponsiveContainer, Cell,
   ComposedChart, Line, PieChart, Pie, ReferenceLine
 } from "recharts";
-import {
-  supervisorData,
-  supervisorBrandSplit,
-  supervisorBrandTargetSplit,
-  managerData,
-  keyAccountsData,
-  kamData,
-  brandData,
-  salesExecData,
-  overallKPIs,
-  reportDate,
-  timeGonePct,
-  daysGone,
-  daysTotal,
-} from "@/data/salesData";
+import { useSalesData } from "@/hooks/useSalesData";
 
 const COLORS = {
   blue:   "hsl(211 100% 47%)",
@@ -88,6 +74,7 @@ function KpiCard({
 type Tab = "overview" | "managerkpi" | "supervisors" | "brands" | "accounts";
 
 export default function Dashboard() {
+  const { data, loading, error, refetch } = useSalesData();
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [execFilter, setExecFilter] = useState<string>("All");
   const [execIndividual, setExecIndividual] = useState<string>("All");
@@ -95,6 +82,53 @@ export default function Dashboard() {
   const [brandAchievement, setBrandAchievement] = useState<string>("All");
   const [brandSortCol, setBrandSortCol] = useState<"brand" | "target" | "mtd" | "pct">("brand");
   const [brandSortDir, setBrandSortDir] = useState<"asc" | "desc">("asc");
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center space-y-3">
+          <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-sm text-muted-foreground">Loading dashboard data…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-6">
+        <div className="bg-card border border-red-200 dark:border-red-900 rounded-xl p-6 max-w-lg w-full text-center space-y-4">
+          <div className="w-10 h-10 rounded-full bg-red-50 dark:bg-red-950 flex items-center justify-center mx-auto">
+            <span className="text-red-600 dark:text-red-400 text-lg font-bold">!</span>
+          </div>
+          <h2 className="text-base font-semibold text-foreground">Could not load dashboard data</h2>
+          <p className="text-sm text-muted-foreground whitespace-pre-wrap">{error ?? "An unknown error occurred."}</p>
+          <button
+            onClick={refetch}
+            className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const {
+    supervisorData,
+    supervisorBrandSplit,
+    supervisorBrandTargetSplit,
+    managerData,
+    keyAccountsData,
+    kamData,
+    brandData,
+    salesExecData,
+    overallKPIs,
+    reportDate,
+    timeGonePct,
+    daysGone,
+    daysTotal,
+  } = data;
 
   const supervisorByManager = supervisorBrandTargetSplit.map(bs => {
     const sv = supervisorData.find(s => s.name === bs.name);
