@@ -189,8 +189,18 @@ export default function Dashboard() {
     { id: "brands",     label: "Brand Performance" },
   ];
 
-  const achievedMTD = overallKPIs.totalMTD;
-  const balancePct = 100 - overallKPIs.achievementPct;
+  const achievedMTD   = overallKPIs.totalMTD;
+  const balancePct    = 100 - overallKPIs.achievementPct;
+  const daysRemaining = daysTotal - daysGone;
+  const actualDaily   = daysGone > 0 ? achievedMTD / daysGone : 0;
+  const projectedSales = actualDaily * daysTotal;
+  const projectedPct   = overallKPIs.totalTarget > 0
+    ? (projectedSales / overallKPIs.totalTarget) * 100
+    : 0;
+  const requiredDaily  = daysRemaining > 0
+    ? (overallKPIs.totalTarget - achievedMTD) / daysRemaining
+    : 0;
+  const runRateGap     = requiredDaily - actualDaily; // positive = need to accelerate
   const pieData = [
     { name: "Achieved", value: overallKPIs.achievementPct },
     { name: "Balance",  value: balancePct < 0 ? 0 : balancePct },
@@ -301,6 +311,51 @@ export default function Dashboard() {
                 sub={`in ${daysTotal - daysGone} days remaining`}
                 accent="text-amber-600 dark:text-amber-400"
               />
+            </div>
+
+            {/* Month-End Projection */}
+            <div className="bg-card border border-border rounded-xl p-5">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-sm font-semibold text-foreground">Month-End Projection</h2>
+                <span className="text-xs text-muted-foreground">Based on {daysGone}-day average · {daysRemaining} days remaining</span>
+              </div>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {/* Projected sales */}
+                <div className="bg-muted/40 rounded-xl p-4">
+                  <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Projected Month-End</p>
+                  <p className={`text-xl font-bold ${projectedPct >= 100 ? "text-emerald-600" : projectedPct >= 80 ? "text-amber-600" : "text-red-600"}`}>
+                    {projectedPct.toFixed(1)}%
+                  </p>
+                  <p className="text-sm text-muted-foreground mt-0.5">AED {fmt(projectedSales)}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {projectedPct >= 100
+                      ? `▲ On track to exceed by AED ${fmt(projectedSales - overallKPIs.totalTarget)}`
+                      : `▼ Short by AED ${fmt(overallKPIs.totalTarget - projectedSales)}`}
+                  </p>
+                </div>
+                {/* Required daily */}
+                <div className="bg-muted/40 rounded-xl p-4">
+                  <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Required Daily Rate</p>
+                  <p className="text-xl font-bold text-foreground">AED {fmt(requiredDaily)}</p>
+                  <p className="text-xs text-muted-foreground mt-1">to hit 100% in {daysRemaining} days</p>
+                </div>
+                {/* Actual daily */}
+                <div className="bg-muted/40 rounded-xl p-4">
+                  <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Actual Daily Average</p>
+                  <p className="text-xl font-bold text-blue-600">AED {fmt(actualDaily)}</p>
+                  <p className="text-xs text-muted-foreground mt-1">over {daysGone} days so far</p>
+                </div>
+                {/* Gap */}
+                <div className="bg-muted/40 rounded-xl p-4">
+                  <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Daily Gap</p>
+                  <p className={`text-xl font-bold ${runRateGap <= 0 ? "text-emerald-600" : "text-red-600"}`}>
+                    {runRateGap <= 0 ? "▲" : "▼"} AED {fmt(Math.abs(runRateGap))}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {runRateGap <= 0 ? "above required pace" : "extra per day needed"}
+                  </p>
+                </div>
+              </div>
             </div>
 
             {/* Achievement Gauge + Supervisor Bar */}
