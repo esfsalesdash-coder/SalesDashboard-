@@ -651,19 +651,19 @@ export default function Dashboard() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-muted/50">
-                      <th className="text-left px-5 py-3 font-medium text-muted-foreground">Supervisor</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground">Target (AED)</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground">MTD Sales (AED)</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground">Balance (AED)</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground">% Achieved</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground">Projected EOM</th>
-                      <th className="px-5 py-3 font-medium text-muted-foreground">Progress</th>
+                    <tr className="bg-muted/60 border-b border-border">
+                      <th className="text-left px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Supervisor</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Target (AED)</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">MTD Sales (AED)</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Balance (AED)</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">% Achieved</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Projected EOM</th>
+                      <th className="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Progress</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-border/40">
                     {[...supervisorWithProj].sort((a, b) => b.pct - a.pct).map((sv, i) => (
-                      <tr key={sv.name} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
+                      <tr key={sv.name} className={i % 2 === 0 ? "bg-card hover:bg-blue-50/40 transition-colors" : "bg-muted/40 hover:bg-blue-50/60 transition-colors"}>
                         <td className="px-5 py-3 font-medium text-foreground">{sv.name}</td>
                         <td className="px-5 py-3 text-right text-foreground">{fmtFull(sv.target)}</td>
                         <td className="px-5 py-3 text-right text-foreground">{fmtFull(sv.mtd)}</td>
@@ -776,18 +776,18 @@ export default function Dashboard() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-muted/50">
-                      <th className="text-left px-5 py-3 font-medium text-muted-foreground">Account Executive</th>
-                      <th className="text-left px-5 py-3 font-medium text-muted-foreground">Supervisor</th>
-                      <th className="text-left px-5 py-3 font-medium text-muted-foreground">Zone</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground">Target (AED)</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground">MTD Sales (AED)</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground">% Achieved</th>
+                    <tr className="bg-muted/60 border-b border-border">
+                      <th className="text-left px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Account Executive</th>
+                      <th className="text-left px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Supervisor</th>
+                      <th className="text-left px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Zone</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Target (AED)</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">MTD Sales (AED)</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">% Achieved</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-border/40">
                     {[...groupExecs].sort((a, b) => b.mtd - a.mtd).map((ex, i) => (
-                      <tr key={i} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
+                      <tr key={i} className={i % 2 === 0 ? "bg-card hover:bg-blue-50/40 transition-colors" : "bg-muted/40 hover:bg-blue-50/60 transition-colors"}>
                         <td className="px-5 py-3 font-medium text-foreground">{ex.name}</td>
                         <td className="px-5 py-3 text-muted-foreground">{ex.supervisor}</td>
                         <td className="px-5 py-3 text-muted-foreground">{ex.zone}</td>
@@ -949,18 +949,18 @@ export default function Dashboard() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm table-fixed">
                   <thead>
-                    <tr className="bg-muted/50">
-                      <th className="text-left px-5 py-3 font-medium text-muted-foreground w-24">Manager</th>
-                      <th className="text-left px-5 py-3 font-medium text-muted-foreground w-28">Supervisor</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground w-[22%]">Indomie Target (AED)</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground w-[22%]">Other Brands Target (AED)</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground w-[18%]">Total Target (AED)</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground w-[12%] whitespace-nowrap">Indomie %</th>
+                    <tr className="bg-muted/60 border-b border-border">
+                      <th className="text-left px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground w-24">Manager</th>
+                      <th className="text-left px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground w-28">Supervisor</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground w-[22%]">Indomie Target (AED)</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground w-[22%]">Other Brands Target (AED)</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground w-[18%]">Total Target (AED)</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground w-[12%] whitespace-nowrap">Indomie %</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-border/40">
                     {supervisorBrandTargetSplit.map((sv, i) => (
-                      <tr key={sv.name} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
+                      <tr key={sv.name} className={i % 2 === 0 ? "bg-card hover:bg-blue-50/40 transition-colors" : "bg-muted/40 hover:bg-blue-50/60 transition-colors"}>
                         <td className="px-5 py-3 text-xs font-medium text-muted-foreground">{sv.manager}</td>
                         <td className="px-5 py-3 font-medium text-foreground">{sv.name}</td>
                         <td className="px-5 py-3 text-right text-blue-600 whitespace-nowrap">{fmtFull(sv.indomie)}</td>
@@ -1115,16 +1115,16 @@ export default function Dashboard() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="bg-muted/50">
-                          <th className="text-left px-5 py-3 font-medium text-muted-foreground">Brand</th>
-                          <th className="text-left px-5 py-3 font-medium text-muted-foreground">Principal</th>
-                          <th className="text-right px-5 py-3 font-medium text-muted-foreground">Target</th>
-                          <th className="text-right px-5 py-3 font-medium text-muted-foreground">MTD Sales</th>
-                          <th className="text-right px-5 py-3 font-medium text-muted-foreground">% Achieved</th>
-                          <th className="px-5 py-3 font-medium text-muted-foreground">Progress</th>
+                        <tr className="bg-muted/60 border-b border-border">
+                          <th className="text-left px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Brand</th>
+                          <th className="text-left px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Principal</th>
+                          <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Target</th>
+                          <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">MTD Sales</th>
+                          <th className="text-right px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">% Achieved</th>
+                          <th className="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Progress</th>
                         </tr>
                       </thead>
-                      <tbody>
+                      <tbody className="divide-y divide-border/40">
                         {filtered.length === 0 ? (
                           <tr>
                             <td colSpan={6} className="px-5 py-8 text-center text-muted-foreground text-sm">
@@ -1132,7 +1132,7 @@ export default function Dashboard() {
                             </td>
                           </tr>
                         ) : filtered.map((br, i) => (
-                          <tr key={br.brand} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
+                          <tr key={br.brand} className={i % 2 === 0 ? "bg-card hover:bg-blue-50/40 transition-colors" : "bg-muted/40 hover:bg-blue-50/60 transition-colors"}>
                             <td className="px-5 py-3 font-medium text-foreground">{br.brand}</td>
                             <td className="px-5 py-3 text-muted-foreground">{br.supplier}</td>
                             <td className="px-5 py-3 text-right text-foreground">
@@ -1311,23 +1311,23 @@ export default function Dashboard() {
                     <col className="w-20" />
                   </colgroup>
                   <thead>
-                    <tr className="bg-muted/50">
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">KAM</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">KAE</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Customer Group</th>
-                      <th className="text-right px-4 py-3 font-medium text-muted-foreground">Target (AED)</th>
-                      <th className="text-right px-4 py-3 font-medium text-muted-foreground">MTD Sales (AED)</th>
-                      <th className="text-right px-4 py-3 font-medium text-muted-foreground">Balance (AED)</th>
-                      <th className="text-right px-4 py-3 font-medium text-muted-foreground">% Ach</th>
+                    <tr className="bg-muted/60 border-b border-border">
+                      <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">KAM</th>
+                      <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">KAE</th>
+                      <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Customer Group</th>
+                      <th className="text-right px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Target (AED)</th>
+                      <th className="text-right px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">MTD Sales (AED)</th>
+                      <th className="text-right px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Balance (AED)</th>
+                      <th className="text-right px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">% Ach</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-border/40">
                     {["Deepshikha", "Rinu"].flatMap(kamName => {
                       const kaes = keyAccountsData.filter(d => d.kam === kamName);
                       const kamTotals = kamData.find(k => k.name === kamName)!;
                       return [
                         ...kaes.map((ka, i) => (
-                          <tr key={ka.manager} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
+                          <tr key={ka.manager} className={i % 2 === 0 ? "bg-card hover:bg-blue-50/40 transition-colors" : "bg-muted/40 hover:bg-blue-50/60 transition-colors"}>
                             <td className="px-4 py-3 text-xs text-muted-foreground">{i === 0 ? kamName : ""}</td>
                             <td className="px-4 py-3 font-medium text-foreground">{ka.manager}</td>
                             <td className="px-4 py-3 text-muted-foreground text-xs leading-relaxed">{ka.group}</td>
@@ -1452,7 +1452,7 @@ export default function Dashboard() {
               <th className="r">Proj. EOM</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-border/40">
             {[...managerData].sort((a,b) => b.pct - a.pct).map(mg => {
               const mgProj = daysGone > 0 && mg.target > 0 ? +((mg.mtd/daysGone)*daysTotal/mg.target*100).toFixed(1) : 0;
               return (
@@ -1494,7 +1494,7 @@ export default function Dashboard() {
               <th className="r">Proj. EOM</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-border/40">
             {[...supervisorWithProj].sort((a,b) => b.pct - a.pct).map(sv => (
               <tr key={sv.name}>
                 <td style={{ fontWeight:600 }}>{sv.name}</td>
@@ -1533,7 +1533,7 @@ export default function Dashboard() {
               <th className="r">% Achieved</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-border/40">
             {keyAccountsData.map((ka, i) => (
               <tr key={i}>
                 <td style={{ fontWeight:600 }}>{ka.kam}</td>
