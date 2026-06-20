@@ -1,0 +1,1 @@
+- [Sales dashboard data quirks](sales-dashboard-data.md) — data-app Excel parsing: exclude rollup rows (colA==colB), Richard has null per-supervisor target, company totals come from overallKPIs.

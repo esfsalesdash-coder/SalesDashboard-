@@ -9,8 +9,14 @@ export const overallKPIs = {
   achievementPct: 50.66,
 };
 
-export const supervisorData = [
-  { name: "Richard",   target: 16434085, mtd: 9231174, pct: 56.2, daily: 937146 },
+export const supervisorData: {
+  name: string;
+  target: number | null;
+  mtd: number;
+  pct: number | null;
+  daily: number;
+}[] = [
+  { name: "Richard",   target: null,     mtd: 9231174, pct: null, daily: 937146 },
   { name: "Naushad",  target: 6324722,  mtd: 4249591, pct: 67.2, daily: 326710 },
   { name: "Hadi",     target: 5684963,  mtd: 3179542, pct: 55.9, daily: 308963 },
   { name: "Latheef",  target: 4459549,  mtd: 1300935, pct: 29.2, daily: 134611 },
@@ -21,6 +27,8 @@ export const supervisorData = [
   { name: "Reza",     target: 1021673,  mtd: 640252,  pct: 62.7, daily: 15856  },
   { name: "Sajith",   target: 1841000,  mtd: 797013,  pct: 43.3, daily: 63314  },
   { name: "OOH/Dario",target: 700000,   mtd: 289183,  pct: 41.3, daily: 3079   },
+  { name: "Hani",     target: 1479504,  mtd: 807129,  pct: 54.6, daily: 8384   },
+  { name: "E-Commerce",target: 13172068, mtd: 7431206, pct: 56.4, daily: 59653 },
 ];
 
 // Per-executive drill-down, grouped by supervisor (the name shown before the
