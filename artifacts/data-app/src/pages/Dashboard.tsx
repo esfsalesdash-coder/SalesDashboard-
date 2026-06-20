@@ -185,8 +185,8 @@ export default function Dashboard() {
     { id: "overview",   label: "Overview" },
     { id: "managerkpi", label: "Managers KPI" },
     { id: "supervisors",label: "Supervisors KPI" },
+    { id: "accounts",   label: "Key Account Managers KPI" },
     { id: "brands",     label: "Brand Performance" },
-    { id: "accounts",   label: "Key Accounts" },
   ];
 
   const achievedMTD = overallKPIs.totalMTD;
