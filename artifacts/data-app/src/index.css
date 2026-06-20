@@ -396,7 +396,7 @@
 .print-only  { display: none;  }
 
 @media print {
-  @page { margin: 10mm 12mm; size: A4 landscape; }
+  @page { margin: 10mm 12mm; size: A4 portrait; }
   body  { background: white !important; color: #111 !important; }
 
   .screen-only { display: none !important; }

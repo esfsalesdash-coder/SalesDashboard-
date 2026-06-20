@@ -1303,11 +1303,11 @@ export default function Dashboard() {
           <thead>
             <tr>
               <th>Manager</th>
-              <th className="r">Target</th>
-              <th className="r">MTD Sales</th>
-              <th className="r">Balance</th>
+              <th className="r">Target (AED)</th>
+              <th className="r">MTD Sales (AED)</th>
+              <th className="r">Balance (AED)</th>
               <th className="r">% Achieved</th>
-              <th className="r">Projected EOM</th>
+              <th className="r">Proj. EOM</th>
             </tr>
           </thead>
           <tbody>
@@ -1316,9 +1316,9 @@ export default function Dashboard() {
               return (
                 <tr key={mg.name}>
                   <td style={{ fontWeight: 600 }}>{mg.name}</td>
-                  <td className="r">AED {fmtFull(mg.target)}</td>
-                  <td className="r pr-blue">AED {fmtFull(mg.mtd)}</td>
-                  <td className="r pr-amber">AED {fmtFull(bal(mg.target, mg.mtd))}</td>
+                  <td className="r">{fmtFull(mg.target)}</td>
+                  <td className="r pr-blue">{fmtFull(mg.mtd)}</td>
+                  <td className="r pr-amber">{fmtFull(bal(mg.target, mg.mtd))}</td>
                   <td className={`r ${mg.pct >= timeGonePct ? "pr-green" : mg.pct >= 35 ? "pr-amber" : "pr-red"}`} style={{ fontWeight:700 }}>{mg.pct.toFixed(1)}%</td>
                   <td className={`r ${mgProj >= 100 ? "pr-green" : mgProj >= 80 ? "pr-amber" : "pr-red"}`} style={{ fontWeight:600 }}>{mgProj.toFixed(1)}%</td>
                 </tr>
@@ -1328,9 +1328,9 @@ export default function Dashboard() {
           <tfoot>
             <tr>
               <td>Total</td>
-              <td className="r">AED {fmtFull(overallKPIs.totalTarget)}</td>
-              <td className="r pr-blue">AED {fmtFull(overallKPIs.totalMTD)}</td>
-              <td className="r pr-amber">AED {fmtFull(bal(overallKPIs.totalTarget, overallKPIs.totalMTD))}</td>
+              <td className="r">{fmtFull(overallKPIs.totalTarget)}</td>
+              <td className="r pr-blue">{fmtFull(overallKPIs.totalMTD)}</td>
+              <td className="r pr-amber">{fmtFull(bal(overallKPIs.totalTarget, overallKPIs.totalMTD))}</td>
               <td className="r" style={{ fontWeight:700 }}>{overallKPIs.achievementPct.toFixed(1)}%</td>
               <td className="r" style={{ fontWeight:700 }}>{projectedPct.toFixed(1)}%</td>
             </tr>
@@ -1345,20 +1345,20 @@ export default function Dashboard() {
           <thead>
             <tr>
               <th>Supervisor</th>
-              <th className="r">Target</th>
-              <th className="r">MTD Sales</th>
-              <th className="r">Balance</th>
+              <th className="r">Target (AED)</th>
+              <th className="r">MTD Sales (AED)</th>
+              <th className="r">Balance (AED)</th>
               <th className="r">% Achieved</th>
-              <th className="r">Projected EOM</th>
+              <th className="r">Proj. EOM</th>
             </tr>
           </thead>
           <tbody>
             {[...supervisorWithProj].sort((a,b) => b.pct - a.pct).map(sv => (
               <tr key={sv.name}>
                 <td style={{ fontWeight:600 }}>{sv.name}</td>
-                <td className="r">AED {fmtFull(sv.target)}</td>
-                <td className="r pr-blue">AED {fmtFull(sv.mtd)}</td>
-                <td className="r pr-amber">AED {fmtFull(bal(sv.target, sv.mtd))}</td>
+                <td className="r">{fmtFull(sv.target)}</td>
+                <td className="r pr-blue">{fmtFull(sv.mtd)}</td>
+                <td className="r pr-amber">{fmtFull(bal(sv.target, sv.mtd))}</td>
                 <td className={`r ${sv.pct >= timeGonePct ? "pr-green" : sv.pct >= 35 ? "pr-amber" : "pr-red"}`} style={{ fontWeight:700 }}>{sv.pct.toFixed(1)}%</td>
                 <td className={`r ${sv.proj >= 100 ? "pr-green" : sv.proj >= 80 ? "pr-amber" : "pr-red"}`} style={{ fontWeight:600 }}>{sv.proj.toFixed(1)}%</td>
               </tr>
@@ -1367,9 +1367,9 @@ export default function Dashboard() {
           <tfoot>
             <tr>
               <td>Total</td>
-              <td className="r">AED {fmtFull(overallKPIs.totalTarget)}</td>
-              <td className="r pr-blue">AED {fmtFull(overallKPIs.totalMTD)}</td>
-              <td className="r pr-amber">AED {fmtFull(bal(overallKPIs.totalTarget, overallKPIs.totalMTD))}</td>
+              <td className="r">{fmtFull(overallKPIs.totalTarget)}</td>
+              <td className="r pr-blue">{fmtFull(overallKPIs.totalMTD)}</td>
+              <td className="r pr-amber">{fmtFull(bal(overallKPIs.totalTarget, overallKPIs.totalMTD))}</td>
               <td className="r" style={{ fontWeight:700 }}>{overallKPIs.achievementPct.toFixed(1)}%</td>
               <td className="r" style={{ fontWeight:700 }}>{projectedPct.toFixed(1)}%</td>
             </tr>
@@ -1385,9 +1385,9 @@ export default function Dashboard() {
             <tr>
               <th>KAM</th>
               <th>Customer Group</th>
-              <th className="r">Target</th>
-              <th className="r">MTD Sales</th>
-              <th className="r">Balance</th>
+              <th className="r">Target (AED)</th>
+              <th className="r">MTD Sales (AED)</th>
+              <th className="r">Balance (AED)</th>
               <th className="r">% Achieved</th>
             </tr>
           </thead>
@@ -1396,9 +1396,9 @@ export default function Dashboard() {
               <tr key={i}>
                 <td style={{ fontWeight:600 }}>{ka.kam}</td>
                 <td style={{ color:"#64748b", fontSize:9 }}>{ka.group}</td>
-                <td className="r">AED {fmtFull(ka.target)}</td>
-                <td className="r pr-blue">AED {fmtFull(ka.mtd)}</td>
-                <td className="r pr-amber">AED {fmtFull(bal(ka.target, ka.mtd))}</td>
+                <td className="r">{fmtFull(ka.target)}</td>
+                <td className="r pr-blue">{fmtFull(ka.mtd)}</td>
+                <td className="r pr-amber">{fmtFull(bal(ka.target, ka.mtd))}</td>
                 <td className={`r ${ka.pct >= timeGonePct ? "pr-green" : ka.pct >= 35 ? "pr-amber" : "pr-red"}`} style={{ fontWeight:700 }}>{ka.pct.toFixed(1)}%</td>
               </tr>
             ))}
@@ -1406,9 +1406,9 @@ export default function Dashboard() {
           <tfoot>
             <tr>
               <td colSpan={2}>Grand Total</td>
-              <td className="r">AED {fmtFull(keyAccountsData.reduce((s,d)=>s+d.target,0))}</td>
-              <td className="r pr-blue">AED {fmtFull(keyAccountsData.reduce((s,d)=>s+d.mtd,0))}</td>
-              <td className="r pr-amber">AED {fmtFull(keyAccountsData.reduce((s,d)=>s+bal(d.target,d.mtd),0))}</td>
+              <td className="r">{fmtFull(keyAccountsData.reduce((s,d)=>s+d.target,0))}</td>
+              <td className="r pr-blue">{fmtFull(keyAccountsData.reduce((s,d)=>s+d.mtd,0))}</td>
+              <td className="r pr-amber">{fmtFull(keyAccountsData.reduce((s,d)=>s+bal(d.target,d.mtd),0))}</td>
               <td className="r" style={{ fontWeight:700 }}>
                 {(keyAccountsData.reduce((s,d)=>s+d.mtd,0)/keyAccountsData.reduce((s,d)=>s+d.target,0)*100).toFixed(1)}%
               </td>
