@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
-  ResponsiveContainer, RadialBarChart, RadialBar, Cell,
+  ResponsiveContainer, Cell,
   ComposedChart, Line, PieChart, Pie, ReferenceLine
 } from "recharts";
 import {
@@ -10,6 +10,7 @@ import {
   supervisorBrandTargetSplit,
   managerData,
   keyAccountsData,
+  kamData,
   brandData,
   salesExecData,
   overallKPIs,
@@ -857,105 +858,149 @@ export default function Dashboard() {
         {/* ─── KEY ACCOUNTS TAB ─── */}
         {activeTab === "accounts" && (
           <>
-            {/* KA KPIs */}
+            {/* KAM summary cards — 2 KAMs + overall KPIs */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {kamData.map(kam => (
+                <div key={kam.name} className="bg-card border border-border rounded-xl p-4">
+                  <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">{kam.name}</p>
+                  <p className="text-xl font-bold text-foreground">AED {fmt(kam.mtd)}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Target: AED {fmt(kam.target)}</p>
+                  <p className={`text-sm font-semibold mt-1 ${pctColor(kam.pct)}`}>{kam.pct.toFixed(1)}% achieved</p>
+                  <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
+                    <div className={`h-full rounded-full ${kam.pct >= timeGonePct ? "bg-emerald-500" : kam.pct >= 40 ? "bg-amber-500" : "bg-red-500"}`}
+                      style={{ width: `${Math.min(kam.pct, 100)}%` }} />
+                  </div>
+                </div>
+              ))}
               <KpiCard label="Total KA Target" value={`AED ${fmt(keyAccountsData.reduce((s,d) => s+d.target,0))}`} sub="June 2026" />
               <KpiCard label="Total KA MTD"    value={`AED ${fmt(keyAccountsData.reduce((s,d) => s+d.mtd,0))}`} sub={reportDate} accent="text-blue-600 dark:text-blue-400" />
-              <KpiCard
-                label="Best Performer"
-                value={[...keyAccountsData].sort((a,b) => b.pct-a.pct)[0].manager}
-                sub={`${[...keyAccountsData].sort((a,b) => b.pct-a.pct)[0].pct.toFixed(1)}% achieved`}
-                accent="text-emerald-600 dark:text-emerald-400"
-              />
-              <KpiCard
-                label="Needs Attention"
-                value={[...keyAccountsData].sort((a,b) => a.pct-b.pct)[0].manager}
-                sub={`${[...keyAccountsData].sort((a,b) => a.pct-b.pct)[0].pct.toFixed(1)}% achieved`}
-                accent="text-red-600 dark:text-red-400"
-              />
             </div>
 
-            {/* KA charts */}
+            {/* KAM Target vs MTD bar chart */}
+            <div className="bg-card border border-border rounded-xl p-5">
+              <h2 className="text-sm font-semibold text-foreground mb-3">KAM: Target vs MTD Sales</h2>
+              <ResponsiveContainer width="100%" height={180}>
+                <BarChart data={kamData} barSize={40}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
+                  <YAxis tickFormatter={fmt} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={58} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Bar dataKey="target" name="Target"    fill={COLORS.slate} radius={[3,3,0,0]} />
+                  <Bar dataKey="mtd"    name="MTD Sales" fill={COLORS.blue}  radius={[3,3,0,0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Indomie & Other Brands % achievement per KAE — dual horizontal bar charts */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div className="bg-card border border-border rounded-xl p-4">
-                <h2 className="text-sm font-semibold text-foreground mb-3">Target vs MTD by Account Group</h2>
-                <ResponsiveContainer width="100%" height={260}>
-                  <BarChart data={keyAccountsData} barSize={18}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
-                    <XAxis dataKey="manager" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-                    <YAxis tickFormatter={fmt} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={52} />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="target" name="Target"    fill={COLORS.slate} radius={[3,3,0,0]} />
-                    <Bar dataKey="mtd"    name="MTD Sales" fill={COLORS.blue}  radius={[3,3,0,0]} />
+              {/* Indomie */}
+              <div className="bg-card border border-border rounded-xl p-5">
+                <h2 className="text-sm font-semibold text-foreground mb-1">Indomie — % Achievement vs Time Gone</h2>
+                <p className="text-xs text-muted-foreground mb-3">Indomie MTD ÷ Indomie Target · dashed = {timeGonePct}% pace</p>
+                <ResponsiveContainer width="100%" height={220}>
+                  <BarChart data={keyAccountsData} barSize={18} layout="vertical">
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
+                    <XAxis type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
+                    <YAxis type="category" dataKey="manager" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={90} />
+                    <Tooltip formatter={(v: number, _: string, p) => {
+                      const d = p.payload as typeof keyAccountsData[0];
+                      return [`${v.toFixed(1)}% (AED ${fmtFull(d.indomie_mtd)} / ${fmtFull(d.indomie_target)})`, "Indomie"];
+                    }} />
+                    <ReferenceLine x={timeGonePct} stroke={COLORS.amber} strokeDasharray="5 3" strokeWidth={2}
+                      label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 9, fill: COLORS.amber }} />
+                    <Bar dataKey={(d) => d.indomie_target > 0 ? +(d.indomie_mtd / d.indomie_target * 100).toFixed(1) : 0}
+                      name="Indomie %" radius={[0, 3, 3, 0]}>
+                      {keyAccountsData.map(entry => {
+                        const p = entry.indomie_target > 0 ? entry.indomie_mtd / entry.indomie_target * 100 : 0;
+                        return <Cell key={entry.manager} fill={p >= timeGonePct ? COLORS.green : p >= 40 ? COLORS.amber : COLORS.red} />;
+                      })}
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
 
-              <div className="bg-card border border-border rounded-xl p-4">
-                <h2 className="text-sm font-semibold text-foreground mb-3">Achievement % by Key Account</h2>
-                <ResponsiveContainer width="100%" height={260}>
-                  <RadialBarChart
-                    data={[...keyAccountsData].sort((a,b) => b.pct-a.pct).map(d => ({ ...d, fill: d.pct >= 70 ? COLORS.green : d.pct >= 50 ? COLORS.blue : d.pct >= 35 ? COLORS.amber : COLORS.red }))}
-                    cx="50%" cy="50%"
-                    innerRadius={30}
-                    outerRadius={100}
-                    startAngle={180}
-                    endAngle={0}
-                    barSize={14}
-                  >
-                    <RadialBar dataKey="pct" label={{ position: "insideStart", fill: "#fff", fontSize: 10 }} />
-                    <Legend
-                      formatter={(value, entry: any) => entry.payload.manager}
-                      wrapperStyle={{ fontSize: 11 }}
-                    />
-                    <Tooltip
-                      formatter={(val: number, _n: string, entry: any) => [`${val.toFixed(1)}%`, entry.payload.manager]}
-                    />
-                  </RadialBarChart>
+              {/* Other Brands */}
+              <div className="bg-card border border-border rounded-xl p-5">
+                <h2 className="text-sm font-semibold text-foreground mb-1">Other Brands — % Achievement vs Time Gone</h2>
+                <p className="text-xs text-muted-foreground mb-3">Other Brands MTD ÷ Other Target · dashed = {timeGonePct}% pace</p>
+                <ResponsiveContainer width="100%" height={220}>
+                  <BarChart data={keyAccountsData} barSize={18} layout="vertical">
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
+                    <XAxis type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
+                    <YAxis type="category" dataKey="manager" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={90} />
+                    <Tooltip formatter={(v: number, _: string, p) => {
+                      const d = p.payload as typeof keyAccountsData[0];
+                      return [`${v.toFixed(1)}% (AED ${fmtFull(d.other_mtd)} / ${fmtFull(d.other_target)})`, "Other Brands"];
+                    }} />
+                    <ReferenceLine x={timeGonePct} stroke={COLORS.amber} strokeDasharray="5 3" strokeWidth={2}
+                      label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 9, fill: COLORS.amber }} />
+                    <Bar dataKey={(d) => d.other_target > 0 ? +(d.other_mtd / d.other_target * 100).toFixed(1) : 0}
+                      name="Other Brands %" radius={[0, 3, 3, 0]}>
+                      {keyAccountsData.map(entry => {
+                        const p = entry.other_target > 0 ? entry.other_mtd / entry.other_target * 100 : 0;
+                        return <Cell key={entry.manager} fill={p >= timeGonePct ? COLORS.green : p >= 40 ? COLORS.amber : COLORS.red} />;
+                      })}
+                    </Bar>
+                  </BarChart>
                 </ResponsiveContainer>
               </div>
             </div>
 
-            {/* KA detail table */}
+            {/* KA detail table grouped by KAM */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
               <div className="px-5 py-4 border-b border-border">
-                <h2 className="text-sm font-semibold text-foreground">Key Accounts Detail</h2>
+                <h2 className="text-sm font-semibold text-foreground">Key Accounts Detail by KAM</h2>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm table-fixed">
+                <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-muted/50">
-                      <th className="text-left px-5 py-3 font-medium text-muted-foreground w-28">Manager</th>
-                      <th className="text-left px-5 py-3 font-medium text-muted-foreground w-[26%]">Customer Group</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground w-[18%]">Target</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground w-[18%]">MTD Sales</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground w-[18%]">Balance</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground w-[14%] whitespace-nowrap">% Achieved</th>
+                      <th className="text-left px-5 py-3 font-medium text-muted-foreground w-28">KAM</th>
+                      <th className="text-left px-5 py-3 font-medium text-muted-foreground w-24">KAE</th>
+                      <th className="text-left px-5 py-3 font-medium text-muted-foreground">Customer Group</th>
+                      <th className="text-right px-5 py-3 font-medium text-muted-foreground whitespace-nowrap">Target</th>
+                      <th className="text-right px-5 py-3 font-medium text-muted-foreground whitespace-nowrap">MTD Sales</th>
+                      <th className="text-right px-5 py-3 font-medium text-muted-foreground whitespace-nowrap">Balance</th>
+                      <th className="text-right px-5 py-3 font-medium text-muted-foreground whitespace-nowrap">% Ach</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {[...keyAccountsData].sort((a,b) => b.pct-a.pct).map((ka, i) => (
-                      <tr key={ka.manager + i} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
-                        <td className="px-5 py-3 font-medium text-foreground">{ka.manager}</td>
-                        <td className="px-5 py-3 text-muted-foreground text-xs leading-relaxed">{ka.group}</td>
-                        <td className="px-5 py-3 text-right text-foreground whitespace-nowrap">AED {fmtFull(ka.target)}</td>
-                        <td className="px-5 py-3 text-right text-foreground whitespace-nowrap">AED {fmtFull(ka.mtd)}</td>
-                        <td className="px-5 py-3 text-right text-amber-600 whitespace-nowrap">AED {fmtFull(ka.target - ka.mtd)}</td>
-                        <td className={`px-5 py-3 text-right font-bold whitespace-nowrap ${pctColor(ka.pct)}`}>{ka.pct.toFixed(1)}%</td>
-                      </tr>
-                    ))}
+                    {["Deepshikha", "Rinu"].flatMap(kamName => {
+                      const kaes = keyAccountsData.filter(d => d.kam === kamName);
+                      const kamTotals = kamData.find(k => k.name === kamName)!;
+                      return [
+                        ...kaes.map((ka, i) => (
+                          <tr key={ka.manager} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
+                            <td className="px-5 py-3 text-xs text-muted-foreground">{i === 0 ? kamName : ""}</td>
+                            <td className="px-5 py-3 font-medium text-foreground">{ka.manager}</td>
+                            <td className="px-5 py-3 text-muted-foreground text-xs leading-relaxed">{ka.group}</td>
+                            <td className="px-5 py-3 text-right text-foreground whitespace-nowrap">AED {fmtFull(ka.target)}</td>
+                            <td className="px-5 py-3 text-right text-foreground whitespace-nowrap">AED {fmtFull(ka.mtd)}</td>
+                            <td className="px-5 py-3 text-right text-amber-600 whitespace-nowrap">AED {fmtFull(ka.target - ka.mtd)}</td>
+                            <td className={`px-5 py-3 text-right font-bold whitespace-nowrap ${pctColor(ka.pct)}`}>{ka.pct.toFixed(1)}%</td>
+                          </tr>
+                        )),
+                        <tr key={`${kamName}-total`} className="bg-muted/40 font-semibold border-t border-border">
+                          <td className="px-5 py-2.5 text-foreground text-xs" colSpan={3}>{kamName} Total</td>
+                          <td className="px-5 py-2.5 text-right text-foreground whitespace-nowrap">AED {fmtFull(kamTotals.target)}</td>
+                          <td className="px-5 py-2.5 text-right text-blue-600 whitespace-nowrap">AED {fmtFull(kamTotals.mtd)}</td>
+                          <td className="px-5 py-2.5 text-right text-amber-600 whitespace-nowrap">AED {fmtFull(kamTotals.target - kamTotals.mtd)}</td>
+                          <td className={`px-5 py-2.5 text-right font-bold whitespace-nowrap ${pctColor(kamTotals.pct)}`}>{kamTotals.pct.toFixed(1)}%</td>
+                        </tr>,
+                      ];
+                    })}
                   </tbody>
-                  <tfoot className="border-t border-border">
+                  <tfoot className="border-t-2 border-border">
                     <tr className="bg-muted/50 font-semibold">
-                      <td className="px-5 py-3 text-foreground" colSpan={2}>Total</td>
+                      <td className="px-5 py-3 text-foreground" colSpan={3}>Grand Total</td>
                       <td className="px-5 py-3 text-right text-foreground">AED {fmtFull(keyAccountsData.reduce((s,d) => s+d.target, 0))}</td>
                       <td className="px-5 py-3 text-right text-blue-600">AED {fmtFull(keyAccountsData.reduce((s,d) => s+d.mtd, 0))}</td>
                       <td className="px-5 py-3 text-right text-amber-600">AED {fmtFull(keyAccountsData.reduce((s,d) => s+(d.target-d.mtd), 0))}</td>
                       <td className={`px-5 py-3 text-right font-bold ${pctColor(
-                        keyAccountsData.reduce((s,d) => s+d.mtd, 0) / keyAccountsData.reduce((s,d) => s+d.target, 0) * 100
+                        keyAccountsData.reduce((s,d) => s+d.mtd,0) / keyAccountsData.reduce((s,d) => s+d.target,0) * 100
                       )}`}>
-                        {(keyAccountsData.reduce((s,d) => s+d.mtd, 0) / keyAccountsData.reduce((s,d) => s+d.target, 0) * 100).toFixed(1)}%
+                        {(keyAccountsData.reduce((s,d) => s+d.mtd,0) / keyAccountsData.reduce((s,d) => s+d.target,0) * 100).toFixed(1)}%
                       </td>
                     </tr>
                   </tfoot>

@@ -150,12 +150,19 @@ export const supervisorBrandSplit = [
   { name: "E-Com",   indomie: 747626,  other: 6683580, total: 7431206, target: 13172068, pct: 56.4 },
 ];
 
+// KAE data with KAM grouping and Indomie/Other brand splits (from Supervisor Summary sheet)
 export const keyAccountsData = [
-  { manager: "Racha/Zidan", group: "C4",                          target: 12042000, mtd: 6752608, pct: 56.1 },
-  { manager: "Manju",       group: "Spinneys & TCS",              target: 3875325,  mtd: 3409615, pct: 88.0 },
-  { manager: "Afroze",      group: "Al Wafa / GMG / Grandiose / All Day / Cosmo",                           target: 3703500,  mtd: 2164064, pct: 58.4 },
-  { manager: "Rinu",        group: "Al Maya / EMKE / Union Coop",                                            target: 4200924,  mtd: 2554651, pct: 60.8 },
-  { manager: "Rani",        group: "Ajman Coop / Al Safeer Intl / EMI Coop / Lifco / SHJ Coop / WMart / WZ", target: 2650000,  mtd: 896440,  pct: 33.8 },
+  { kam: "Deepshikha", manager: "Racha/Zidan", group: "C4",                                                       target: 12042000, mtd: 6752608, pct: 56.1, indomie_target: 1980000,  other_target: 10062000, indomie_mtd: 876465,  other_mtd: 5876143 },
+  { kam: "Deepshikha", manager: "Manju",        group: "Spinneys & TCS",                                          target: 3875325,  mtd: 3409615, pct: 88.0, indomie_target: 144000,   other_target: 3731325,  indomie_mtd: 134393,  other_mtd: 3275223 },
+  { kam: "Deepshikha", manager: "Afroze",       group: "Al Wafa / GMG / Grandiose / All Day / Cosmo",             target: 3703500,  mtd: 2164064, pct: 58.4, indomie_target: 1188000,  other_target: 2515500,  indomie_mtd: 225039,  other_mtd: 1939025 },
+  { kam: "Rinu",       manager: "Rinu",         group: "Al Maya / EMKE / Union Coop",                             target: 4200924,  mtd: 2554651, pct: 60.8, indomie_target: 1497600,  other_target: 2703324,  indomie_mtd: 662294,  other_mtd: 1892357 },
+  { kam: "Rinu",       manager: "Rani",         group: "Ajman Coop / Al Safeer / EMI Coop / Lifco / SHJ / WMart", target: 2650000,  mtd: 896440,  pct: 33.8, indomie_target: 1182625,  other_target: 1467375,  indomie_mtd: 375201,  other_mtd: 521239  },
+];
+
+// KAM summary totals (from Supervisor Summary sheet)
+export const kamData = [
+  { name: "Deepshikha", target: 19620825, mtd: 12326288, pct: +(12326288/19620825*100).toFixed(1), indomie_target: 3312000,  other_target: 16308825, indomie_mtd: 1235897,  other_mtd: 11090391 },
+  { name: "Rinu",       target: 6850924,  mtd: 3451091,  pct: +(3451091/6850924*100).toFixed(1),   indomie_target: 2680225,  other_target: 4170699,  indomie_mtd: 1037495,  other_mtd: 2413596  },
 ];
 
 // Full brand data from Brandwise Performance sheet
