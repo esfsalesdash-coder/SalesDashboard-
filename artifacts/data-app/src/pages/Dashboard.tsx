@@ -663,7 +663,7 @@ export default function Dashboard() {
                 {/* Level 2 — filter by individual within the chosen group */}
                 {execFilter !== "All" && (
                   <div className="flex items-start gap-3">
-                    <span className="text-xs font-medium text-muted-foreground w-16 shrink-0 pt-1.5">Account Executives</span>
+                    <span className="text-xs font-medium text-muted-foreground w-28 shrink-0 pt-1.5">Account Executives</span>
                     <div className="flex gap-2 flex-wrap">
                       {["All", ...individuals].map(s => (
                         <button
