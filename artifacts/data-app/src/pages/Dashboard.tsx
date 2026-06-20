@@ -297,50 +297,57 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* Brand split + Key Accounts snapshot */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {/* Indomie vs Other stacked */}
-              <div className="bg-card border border-border rounded-xl p-4">
-                <h2 className="text-sm font-semibold text-foreground mb-3">Indomie vs Other Brands — MTD Sales</h2>
-                <ResponsiveContainer width="100%" height={260}>
-                  <BarChart data={supervisorBrandSplit} barSize={18} layout="vertical">
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
-                    <XAxis type="number" tickFormatter={fmt} tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
-                    <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={56} />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="indomie" name="Indomie"      stackId="a" fill={COLORS.blue}   radius={[0,0,0,0]} />
-                    <Bar dataKey="other"   name="Other Brands" stackId="a" fill={COLORS.purple} radius={[0,3,3,0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+            {/* Key Accounts summary */}
+            <div className="bg-card border border-border rounded-xl p-5">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-sm font-semibold text-foreground">Key Accounts Summary</h2>
+                <span className="text-xs text-muted-foreground">Pace: {timeGonePct}% ({daysGone}/{daysTotal} days)</span>
               </div>
 
-              {/* Key Accounts snapshot */}
-              <div className="bg-card border border-border rounded-xl p-4">
-                <h2 className="text-sm font-semibold text-foreground mb-3">Key Accounts Achievement</h2>
-                <div className="space-y-3">
-                  {keyAccountsData.map(ka => (
-                    <div key={ka.manager} className="flex flex-col gap-1">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <span className="text-sm font-medium text-foreground">{ka.group}</span>
-                          <span className="ml-2 text-xs text-muted-foreground">({ka.manager})</span>
-                        </div>
-                        <span className={`text-sm font-bold ${pctColor(ka.pct)}`}>{ka.pct.toFixed(1)}%</span>
-                      </div>
-                      <div className="h-2 bg-muted rounded-full overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${pctBg(ka.pct)}`}
-                          style={{ width: `${Math.min(ka.pct, 100)}%` }}
-                        />
-                      </div>
-                      <div className="flex justify-between text-xs text-muted-foreground">
-                        <span>MTD: AED {fmt(ka.mtd)}</span>
-                        <span>Tgt: AED {fmt(ka.target)}</span>
-                      </div>
+              {/* KAM-level totals */}
+              <div className="grid grid-cols-2 gap-3 mb-5">
+                {kamData.map(kam => (
+                  <div key={kam.name} className="bg-muted/30 rounded-lg px-4 py-3 flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-muted-foreground uppercase tracking-wide">{kam.name}</p>
+                      <p className="text-base font-bold text-foreground mt-0.5">AED {fmt(kam.mtd)}</p>
+                      <p className="text-xs text-muted-foreground">Tgt: AED {fmt(kam.target)}</p>
                     </div>
-                  ))}
-                </div>
+                    <div className="text-right">
+                      <p className={`text-xl font-bold ${pctColor(kam.pct)}`}>{kam.pct.toFixed(1)}%</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">AED {fmt(kam.target - kam.mtd)} left</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* KAE progress bars grouped by KAM */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-1">
+                {["Deepshikha", "Rinu"].map(kamName => (
+                  <div key={kamName}>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{kamName}'s team</p>
+                    <div className="space-y-3">
+                      {keyAccountsData.filter(ka => ka.kam === kamName).map(ka => (
+                        <div key={ka.manager} className="flex flex-col gap-1">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="text-sm font-medium text-foreground shrink-0">{ka.manager}</span>
+                              <span className="text-xs text-muted-foreground truncate">{ka.group}</span>
+                            </div>
+                            <span className={`text-sm font-bold ml-2 shrink-0 ${pctColor(ka.pct)}`}>{ka.pct.toFixed(1)}%</span>
+                          </div>
+                          <div className="h-2 bg-muted rounded-full overflow-hidden">
+                            <div className={`h-full rounded-full ${pctBg(ka.pct)}`} style={{ width: `${Math.min(ka.pct, 100)}%` }} />
+                          </div>
+                          <div className="flex justify-between text-xs text-muted-foreground">
+                            <span>MTD: AED {fmt(ka.mtd)}</span>
+                            <span>Tgt: AED {fmt(ka.target)}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </>
