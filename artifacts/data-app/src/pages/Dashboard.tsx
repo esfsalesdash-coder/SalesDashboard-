@@ -236,7 +236,7 @@ export default function Dashboard() {
               <div className="lg:col-span-2 bg-card border border-border rounded-xl p-4">
                 <h2 className="text-sm font-semibold text-foreground mb-3">Supervisor: Target vs MTD Sales</h2>
                 <ResponsiveContainer width="100%" height={180}>
-                  <BarChart data={supervisorData} barSize={12} barGap={2}>
+                  <BarChart data={[...supervisorData].sort((a, b) => b.target - a.target)} barSize={12} barGap={2}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
                     <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
                     <YAxis tickFormatter={fmt} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={48} />
