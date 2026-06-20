@@ -296,71 +296,105 @@ export default function Dashboard() {
           <>
             {/* KPI Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <KpiCard
-                label="Total Target"
-                value={`AED ${fmt(overallKPIs.totalTarget)}`}
-                sub="June 2026"
-                accent="text-foreground"
-              />
-              <KpiCard
-                label="MTD Sales"
-                value={`AED ${fmt(achievedMTD)}`}
-                sub={`as of ${reportDate}`}
-                accent="text-blue-600 dark:text-blue-400"
-              />
-              <KpiCard
-                label="% Achieved"
-                value={`${overallKPIs.achievementPct.toFixed(1)}%`}
-                sub={`vs. ${timeGonePct}% time gone`}
-                accent={pctColor(overallKPIs.achievementPct)}
-              />
-              <KpiCard
-                label="Balance to Go"
-                value={`AED ${fmt(bal(overallKPIs.totalTarget, achievedMTD))}`}
-                sub={`in ${daysTotal - daysGone} days remaining`}
-                accent="text-amber-600 dark:text-amber-400"
-              />
+              {/* Total Target */}
+              <div className="bg-card border border-border rounded-xl p-5 flex flex-col gap-2 border-l-4 border-l-slate-400 relative overflow-hidden">
+                <div className="absolute top-3 right-3 h-8 w-8 rounded-lg bg-slate-100 flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                </div>
+                <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Total Target</span>
+                <span className="text-2xl font-bold text-foreground">AED {fmt(overallKPIs.totalTarget)}</span>
+                <span className="text-xs text-muted-foreground">June 2026</span>
+              </div>
+              {/* MTD Sales */}
+              <div className="bg-card border border-border rounded-xl p-5 flex flex-col gap-2 border-l-4 border-l-blue-500 relative overflow-hidden">
+                <div className="absolute top-3 right-3 h-8 w-8 rounded-lg bg-blue-50 flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                </div>
+                <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">MTD Sales</span>
+                <span className="text-2xl font-bold text-blue-600">AED {fmt(achievedMTD)}</span>
+                <span className="text-xs text-muted-foreground">as of {reportDate}</span>
+              </div>
+              {/* % Achieved */}
+              <div className="bg-card border border-border rounded-xl p-5 flex flex-col gap-2 border-l-4 border-l-indigo-500 relative overflow-hidden">
+                <div className="absolute top-3 right-3 h-8 w-8 rounded-lg bg-indigo-50 flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                </div>
+                <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">% Achieved</span>
+                <span className={`text-2xl font-bold ${pctColor(overallKPIs.achievementPct)}`}>{overallKPIs.achievementPct.toFixed(1)}%</span>
+                <span className="text-xs text-muted-foreground">vs. {timeGonePct}% time gone</span>
+                <div className="h-1 rounded-full bg-muted overflow-hidden mt-1">
+                  <div className="h-full rounded-full bg-indigo-500" style={{ width: `${Math.min(overallKPIs.achievementPct, 100)}%` }} />
+                </div>
+              </div>
+              {/* Balance to Go */}
+              <div className="bg-card border border-border rounded-xl p-5 flex flex-col gap-2 border-l-4 border-l-amber-500 relative overflow-hidden">
+                <div className="absolute top-3 right-3 h-8 w-8 rounded-lg bg-amber-50 flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22V12"/><path d="m17 7-5-5-5 5"/><path d="M5 22h14"/></svg>
+                </div>
+                <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Balance to Go</span>
+                <span className="text-2xl font-bold text-amber-600">AED {fmt(bal(overallKPIs.totalTarget, achievedMTD))}</span>
+                <span className="text-xs text-muted-foreground">in {daysTotal - daysGone} days remaining</span>
+              </div>
             </div>
 
             {/* Month-End Projection */}
-            <div className="bg-card border border-border rounded-xl p-5">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-semibold text-foreground">Month-End Projection</h2>
+            <div className="bg-card border border-border rounded-xl overflow-hidden">
+              {/* Section header */}
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-border"
+                style={{ background: "linear-gradient(90deg, #f8faff 0%, #eef2ff 100%)" }}>
+                <div className="flex items-center gap-2">
+                  <div className="h-6 w-6 rounded-md bg-indigo-100 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                  </div>
+                  <h2 className="text-sm font-semibold text-foreground">Month-End Projection</h2>
+                </div>
                 <span className="text-xs text-muted-foreground">Based on {daysGone}-day average · {daysRemaining} days remaining</span>
               </div>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-border">
                 {/* Projected sales */}
-                <div className="bg-muted/40 rounded-xl p-4">
-                  <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Projected Month-End</p>
-                  <p className={`text-xl font-bold ${projectedPct >= 100 ? "text-emerald-600" : projectedPct >= 80 ? "text-amber-600" : "text-red-600"}`}>
+                <div className="p-5">
+                  <div className="flex items-center gap-1.5 mb-2">
+                    <div className={`h-1.5 w-1.5 rounded-full ${projectedPct >= 100 ? "bg-emerald-500" : projectedPct >= 80 ? "bg-amber-500" : "bg-red-500"}`} />
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Projected Month-End</p>
+                  </div>
+                  <p className={`text-2xl font-bold ${projectedPct >= 100 ? "text-emerald-600" : projectedPct >= 80 ? "text-amber-600" : "text-red-600"}`}>
                     {projectedPct.toFixed(1)}%
                   </p>
-                  <p className="text-sm text-muted-foreground mt-0.5">AED {fmt(projectedSales)}</p>
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="text-sm font-medium text-foreground mt-0.5">AED {fmt(projectedSales)}</p>
+                  <p className="text-xs text-muted-foreground mt-1.5">
                     {projectedPct >= 100
                       ? `▲ On track to exceed by AED ${fmt(projectedSales - overallKPIs.totalTarget)}`
                       : `▼ Short by AED ${fmt(overallKPIs.totalTarget - projectedSales)}`}
                   </p>
                 </div>
                 {/* Required daily */}
-                <div className="bg-muted/40 rounded-xl p-4">
-                  <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Required Daily Rate</p>
-                  <p className="text-xl font-bold text-foreground">AED {fmt(requiredDaily)}</p>
-                  <p className="text-xs text-muted-foreground mt-1">to hit 100% in {daysRemaining} days</p>
+                <div className="p-5">
+                  <div className="flex items-center gap-1.5 mb-2">
+                    <div className="h-1.5 w-1.5 rounded-full bg-slate-400" />
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Required Daily Rate</p>
+                  </div>
+                  <p className="text-2xl font-bold text-foreground">AED {fmt(requiredDaily)}</p>
+                  <p className="text-xs text-muted-foreground mt-1.5">to hit 100% in {daysRemaining} days</p>
                 </div>
                 {/* Actual daily */}
-                <div className="bg-muted/40 rounded-xl p-4">
-                  <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Actual Daily Average</p>
-                  <p className="text-xl font-bold text-blue-600">AED {fmt(actualDaily)}</p>
-                  <p className="text-xs text-muted-foreground mt-1">over {daysGone} days so far</p>
+                <div className="p-5">
+                  <div className="flex items-center gap-1.5 mb-2">
+                    <div className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Actual Daily Average</p>
+                  </div>
+                  <p className="text-2xl font-bold text-blue-600">AED {fmt(actualDaily)}</p>
+                  <p className="text-xs text-muted-foreground mt-1.5">over {daysGone} days so far</p>
                 </div>
                 {/* Gap */}
-                <div className="bg-muted/40 rounded-xl p-4">
-                  <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Daily Gap</p>
-                  <p className={`text-xl font-bold ${runRateGap <= 0 ? "text-emerald-600" : "text-red-600"}`}>
+                <div className="p-5">
+                  <div className="flex items-center gap-1.5 mb-2">
+                    <div className={`h-1.5 w-1.5 rounded-full ${runRateGap <= 0 ? "bg-emerald-500" : "bg-red-500"}`} />
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Daily Gap</p>
+                  </div>
+                  <p className={`text-2xl font-bold ${runRateGap <= 0 ? "text-emerald-600" : "text-red-600"}`}>
                     {runRateGap <= 0 ? "▲" : "▼"} AED {fmt(Math.abs(runRateGap))}
                   </p>
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="text-xs text-muted-foreground mt-1.5">
                     {runRateGap <= 0 ? "above required pace" : "extra per day needed"}
                   </p>
                 </div>
