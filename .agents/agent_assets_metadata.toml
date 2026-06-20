@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "z8BflW4DDr0kVy4nfMN23"
+uri = "file://hostinger-dist.zip"
+type = "unspecified"
+title = "Sales Dashboard — Hostinger Deploy Package"
