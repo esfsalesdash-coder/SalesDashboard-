@@ -213,7 +213,7 @@ export default function Dashboard() {
             </div>
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight leading-tight"
-                style={{ background: "linear-gradient(90deg,#fff 0%,#bfdbfe 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+                style={{ fontFamily: "'Space Grotesk', sans-serif", background: "linear-gradient(90deg,#fff 0%,#bfdbfe 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
                 Sales vs. Target Dashboard
               </h1>
               <div className="flex items-center gap-2 mt-0.5">
