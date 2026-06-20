@@ -1060,38 +1060,45 @@ export default function Dashboard() {
         {/* ─── KEY ACCOUNTS TAB ─── */}
         {activeTab === "accounts" && (
           <>
-            {/* KAM summary cards — 2 KAMs + overall KPIs */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {kamData.map(kam => (
-                <div key={kam.name} className="bg-card border border-border rounded-xl p-4">
-                  <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">{kam.name}</p>
-                  <p className="text-xl font-bold text-foreground">AED {fmt(kam.mtd)}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">Target: AED {fmt(kam.target)}</p>
-                  <p className={`text-sm font-semibold mt-1 ${pctColor(kam.pct)}`}>{kam.pct.toFixed(1)}% achieved</p>
-                  <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
-                    <div className={`h-full rounded-full ${kam.pct >= timeGonePct ? "bg-emerald-500" : kam.pct >= 40 ? "bg-amber-500" : "bg-red-500"}`}
-                      style={{ width: `${Math.min(kam.pct, 100)}%` }} />
-                  </div>
-                </div>
-              ))}
+            {/* KAM summary — totals row */}
+            <div className="grid grid-cols-2 gap-4">
               <KpiCard label="Total KA Target" value={`AED ${fmt(keyAccountsData.reduce((s,d) => s+d.target,0))}`} sub="June 2026" />
               <KpiCard label="Total KA MTD"    value={`AED ${fmt(keyAccountsData.reduce((s,d) => s+d.mtd,0))}`} sub={reportDate} accent="text-blue-600 dark:text-blue-400" />
             </div>
 
-            {/* KAM Target vs MTD bar chart */}
-            <div className="bg-card border border-border rounded-xl p-5">
-              <h2 className="text-sm font-semibold text-foreground mb-3">KAM: Target vs MTD Sales</h2>
-              <ResponsiveContainer width="100%" height={180}>
-                <BarChart data={kamData} barSize={40}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
-                  <XAxis dataKey="name" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
-                  <YAxis tickFormatter={fmt} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={58} />
-                  <Tooltip content={<CustomTooltip />} />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="target" name="Target"    fill={COLORS.slate} radius={[3,3,0,0]} />
-                  <Bar dataKey="mtd"    name="MTD Sales" fill={COLORS.blue}  radius={[3,3,0,0]} />
-                </BarChart>
-              </ResponsiveContainer>
+            {/* KAM chart + individual KAM cards side by side */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              {/* Bar chart — spans 2 columns */}
+              <div className="bg-card border border-border rounded-xl p-5 lg:col-span-2">
+                <h2 className="text-sm font-semibold text-foreground mb-3">KAM: Target vs MTD Sales</h2>
+                <ResponsiveContainer width="100%" height={220}>
+                  <BarChart data={kamData} barSize={64} barGap={8}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
+                    <XAxis dataKey="name" tick={{ fontSize: 13 }} tickLine={false} axisLine={false} />
+                    <YAxis tickFormatter={fmt} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={58} />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Legend wrapperStyle={{ fontSize: 12 }} />
+                    <Bar dataKey="target" name="Target"    fill={COLORS.slate} radius={[4,4,0,0]} />
+                    <Bar dataKey="mtd"    name="MTD Sales" fill={COLORS.blue}  radius={[4,4,0,0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Individual KAM cards stacked */}
+              <div className="flex flex-col gap-4">
+                {kamData.map(kam => (
+                  <div key={kam.name} className="bg-card border border-border rounded-xl p-4 flex-1">
+                    <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">{kam.name}</p>
+                    <p className="text-2xl font-bold text-foreground">AED {fmt(kam.mtd)}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">Target: AED {fmt(kam.target)}</p>
+                    <p className={`text-sm font-semibold mt-1.5 ${pctColor(kam.pct)}`}>{kam.pct.toFixed(1)}% achieved</p>
+                    <div className="mt-2.5 h-2 rounded-full bg-muted overflow-hidden">
+                      <div className={`h-full rounded-full ${kam.pct >= timeGonePct ? "bg-emerald-500" : kam.pct >= 40 ? "bg-amber-500" : "bg-red-500"}`}
+                        style={{ width: `${Math.min(kam.pct, 100)}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {/* Indomie & Other Brands % achievement per KAE — dual horizontal bar charts */}
