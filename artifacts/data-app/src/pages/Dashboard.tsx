@@ -441,6 +441,57 @@ export default function Dashboard() {
         {/* ─── SUPERVISOR DETAIL TAB ─── */}
         {activeTab === "supervisors" && (
           <>
+            {/* Achievement % vs Time Gone chart */}
+            <div className="bg-card border border-border rounded-xl p-5">
+              <h2 className="text-sm font-semibold text-foreground mb-1">
+                Achievement % vs Time Gone ({timeGonePct}%)
+              </h2>
+              <ResponsiveContainer width="100%" height={300}>
+                <BarChart
+                  data={[...supervisorData].sort((a, b) => b.pct - a.pct)}
+                  barSize={32}
+                  margin={{ top: 16, right: 16, left: 0, bottom: 8 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+                  <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={40} />
+                  <Tooltip
+                    formatter={(v: number) => [`${v.toFixed(1)}%`, "% Achieved"]}
+                    cursor={{ fill: "hsl(214 32% 94%)" }}
+                  />
+                  <Legend
+                    payload={[
+                      { value: "% Achieved", type: "square", color: COLORS.green },
+                      { value: `Time Gone %`, type: "plainline", color: COLORS.red },
+                    ]}
+                    wrapperStyle={{ fontSize: 12 }}
+                  />
+                  <ReferenceLine
+                    y={timeGonePct}
+                    stroke={COLORS.red}
+                    strokeDasharray="6 3"
+                    strokeWidth={2}
+                    label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 10, fill: COLORS.red }}
+                  />
+                  <Bar dataKey="pct" name="% Achieved" radius={[3, 3, 0, 0]}>
+                    {[...supervisorData].sort((a, b) => b.pct - a.pct).map(entry => (
+                      <Cell
+                        key={entry.name}
+                        fill={
+                          entry.pct >= timeGonePct ? COLORS.green :
+                          entry.pct >= 35          ? COLORS.amber :
+                                                     COLORS.red
+                        }
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+              <p className="text-xs text-muted-foreground mt-1">
+                Green = on/above pace · Amber = below pace · Red = significantly behind
+              </p>
+            </div>
+
             {/* Supervisor table */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
               <div className="px-5 py-4 border-b border-border">
