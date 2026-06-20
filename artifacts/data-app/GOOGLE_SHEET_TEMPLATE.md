@@ -45,8 +45,26 @@ Canonical source for the manager → supervisor hierarchy and supervisor-level b
 |-----|----------|
 | Row 1 | Sub-header (ignored) |
 | Row 2 | Column headers |
-| Rows 3–16 | One row per supervisor. Col A = manager name (filled down), Col B = supervisor name, Col C = indomie ESF target, Col D = other brands ESF target, Col E = total ESF target, Col F = indomie MTD, Col G = other brands MTD, Col H = total MTD. |
+| Rows 3–16 | One row per supervisor (see column map below). |
 | Rows 18+ | KAM (Key Account Manager) sections — one row per KAE (Key Account Executive). |
+
+**Supervisor Summary column map (0-indexed):**
+
+| Col | Letter | Field |
+|-----|--------|-------|
+| 0 | A | Manager name (filled down for same manager) |
+| 1 | B | Supervisor name |
+| 2 | C | Indomie committed target |
+| 3 | D | Other brands committed target |
+| 4 | E | Total committed target (used as fallback if col I is blank) |
+| 5 | F | *(gap / unused)* |
+| 6 | G | **Indomie ESF target** ← parser reads this |
+| 7 | H | **Other brands ESF target** ← parser reads this |
+| 8 | I | **Total ESF target** ← parser reads this |
+| 9 | J | **Indomie MTD** ← parser reads this |
+| 10 | K | **Other brands MTD** ← parser reads this |
+| 11 | L | **MTD total** ← parser reads this |
+| 12 | M | Target % achieved (computed; not read) |
 
 **Org structure (4 managers, 11 supervisors):**
 
