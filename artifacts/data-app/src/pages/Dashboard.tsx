@@ -183,8 +183,8 @@ export default function Dashboard() {
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "overview",   label: "Overview" },
-    { id: "managerkpi", label: "Manager KPI" },
-    { id: "supervisors",label: "Supervisor Detail" },
+    { id: "managerkpi", label: "Managers KPI" },
+    { id: "supervisors",label: "Supervisors KPI" },
     { id: "brands",     label: "Brand Performance" },
     { id: "accounts",   label: "Key Accounts" },
   ];
