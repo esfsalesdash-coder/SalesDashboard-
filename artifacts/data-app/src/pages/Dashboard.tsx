@@ -87,6 +87,7 @@ type Tab = "overview" | "supervisors" | "brands" | "accounts";
 export default function Dashboard() {
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [execFilter, setExecFilter] = useState<string>("All");
+  const [brandFilter, setBrandFilter] = useState<string>("All");
 
   const supervisors = [...new Set(salesExecData.map(d => d.supervisor))];
   const filteredExecs = execFilter === "All"
@@ -451,101 +452,77 @@ export default function Dashboard() {
         )}
 
         {/* ─── BRAND PERFORMANCE TAB ─── */}
-        {activeTab === "brands" && (
-          <>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {/* Brand Target vs MTD Bar */}
-              <div className="bg-card border border-border rounded-xl p-4">
-                <h2 className="text-sm font-semibold text-foreground mb-3">Brand Target vs MTD Sales</h2>
-                <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={brandFiltered.filter(b => b.target > 0)} barSize={12} layout="vertical">
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
-                    <XAxis type="number" tickFormatter={fmt} tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
-                    <YAxis type="category" dataKey="brand" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} width={96} />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="target" name="Target"    fill={COLORS.slate} radius={[0,0,0,0]} />
-                    <Bar dataKey="mtd"    name="MTD Sales" fill={COLORS.blue}  radius={[0,3,3,0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-
-              {/* Brand Achievement % */}
-              <div className="bg-card border border-border rounded-xl p-4">
-                <h2 className="text-sm font-semibold text-foreground mb-3">Brand Achievement %</h2>
-                <ResponsiveContainer width="100%" height={300}>
-                  <BarChart
-                    data={[...brandFiltered.filter(b => b.target > 0 && b.pct >= 0 && b.pct < 200)]
-                      .sort((a, b) => b.pct - a.pct)}
-                    barSize={14}
-                    layout="vertical"
-                  >
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
-                    <XAxis type="number" unit="%" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
-                    <YAxis type="category" dataKey="brand" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} width={96} />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Bar dataKey="pct" name="% Achieved" radius={[0, 3, 3, 0]}>
-                      {brandFiltered.filter(b => b.target > 0 && b.pct >= 0 && b.pct < 200).map((entry) => (
-                        <Cell
-                          key={entry.brand}
-                          fill={entry.pct >= 70 ? COLORS.green : entry.pct >= 50 ? COLORS.blue : entry.pct >= 35 ? COLORS.amber : COLORS.red}
-                        />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            {/* Brand table */}
-            <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-border">
-                <h2 className="text-sm font-semibold text-foreground">Brandwise Performance Detail</h2>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-muted/50">
-                      <th className="text-left px-5 py-3 font-medium text-muted-foreground">Brand</th>
-                      <th className="text-left px-5 py-3 font-medium text-muted-foreground">Principal</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground">Target</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground">MTD Sales</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground">% Achieved</th>
-                      <th className="px-5 py-3 font-medium text-muted-foreground">Progress</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[...brandData].sort((a, b) => b.mtd - a.mtd).map((br, i) => (
-                      <tr key={br.brand} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
-                        <td className="px-5 py-3 font-medium text-foreground">{br.brand}</td>
-                        <td className="px-5 py-3 text-muted-foreground">{br.principal}</td>
-                        <td className="px-5 py-3 text-right text-foreground">
-                          {br.target > 0 ? `AED ${fmtFull(br.target)}` : "—"}
-                        </td>
-                        <td className={`px-5 py-3 text-right font-medium ${br.mtd < 0 ? "text-red-600" : "text-foreground"}`}>
-                          AED {fmtFull(br.mtd)}
-                        </td>
-                        <td className={`px-5 py-3 text-right font-bold ${br.target > 0 ? pctColor(br.pct) : "text-muted-foreground"}`}>
-                          {br.target > 0 ? `${br.pct.toFixed(1)}%` : "—"}
-                        </td>
-                        <td className="px-5 py-3">
-                          {br.target > 0 && br.pct >= 0 && (
-                            <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
-                              <div
-                                className={`h-full rounded-full ${pctBg(br.pct)}`}
-                                style={{ width: `${Math.min(br.pct, 100)}%` }}
-                              />
-                            </div>
-                          )}
-                        </td>
-                      </tr>
+        {activeTab === "brands" && (() => {
+          const principals = ["All", ...Array.from(new Set(brandData.map(b => b.principal))).sort()];
+          const filteredBrands = (brandFilter === "All" ? brandData : brandData.filter(b => b.principal === brandFilter))
+            .sort((a, b) => b.mtd - a.mtd);
+          return (
+            <>
+              {/* Brand table */}
+              <div className="bg-card border border-border rounded-xl overflow-hidden">
+                <div className="px-5 py-4 border-b border-border flex items-center justify-between flex-wrap gap-3">
+                  <h2 className="text-sm font-semibold text-foreground">Brandwise Performance Detail</h2>
+                  <div className="flex gap-2 flex-wrap">
+                    {principals.map(p => (
+                      <button
+                        key={p}
+                        onClick={() => setBrandFilter(p)}
+                        className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+                          brandFilter === p
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-muted text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        {p}
+                      </button>
                     ))}
-                  </tbody>
-                </table>
+                  </div>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="bg-muted/50">
+                        <th className="text-left px-5 py-3 font-medium text-muted-foreground">Brand</th>
+                        <th className="text-left px-5 py-3 font-medium text-muted-foreground">Principal</th>
+                        <th className="text-right px-5 py-3 font-medium text-muted-foreground">Target</th>
+                        <th className="text-right px-5 py-3 font-medium text-muted-foreground">MTD Sales</th>
+                        <th className="text-right px-5 py-3 font-medium text-muted-foreground">% Achieved</th>
+                        <th className="px-5 py-3 font-medium text-muted-foreground">Progress</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredBrands.map((br, i) => (
+                        <tr key={br.brand} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
+                          <td className="px-5 py-3 font-medium text-foreground">{br.brand}</td>
+                          <td className="px-5 py-3 text-muted-foreground">{br.principal}</td>
+                          <td className="px-5 py-3 text-right text-foreground">
+                            {br.target > 0 ? `AED ${fmtFull(br.target)}` : "—"}
+                          </td>
+                          <td className={`px-5 py-3 text-right font-medium ${br.mtd < 0 ? "text-red-600" : "text-foreground"}`}>
+                            AED {fmtFull(br.mtd)}
+                          </td>
+                          <td className={`px-5 py-3 text-right font-bold ${br.target > 0 ? pctColor(br.pct) : "text-muted-foreground"}`}>
+                            {br.target > 0 ? `${br.pct.toFixed(1)}%` : "—"}
+                          </td>
+                          <td className="px-5 py-3">
+                            {br.target > 0 && br.pct >= 0 && (
+                              <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
+                                <div
+                                  className={`h-full rounded-full ${pctBg(br.pct)}`}
+                                  style={{ width: `${Math.min(br.pct, 100)}%` }}
+                                />
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
-          </>
-        )}
+            </>
+          );
+        })()}
 
         {/* ─── KEY ACCOUNTS TAB ─── */}
         {activeTab === "accounts" && (
