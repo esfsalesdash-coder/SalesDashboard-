@@ -203,13 +203,24 @@ export default function Dashboard() {
       {/* Header */}
       <header className="header-animated px-6 py-5">
         <div className="max-w-[1400px] mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-bold text-white tracking-tight drop-shadow">
-              Sales vs. Target Dashboard
-            </h1>
-            <p className="text-sm text-blue-200 mt-0.5">
-              Retail Performance · {reportDate}
-            </p>
+          <div className="flex items-center gap-3">
+            {/* Icon mark */}
+            <div className="h-10 w-10 rounded-xl flex items-center justify-center flex-shrink-0"
+              style={{ background: "linear-gradient(135deg,#6366f1,#3b82f6)", boxShadow: "0 0 14px 2px rgba(99,102,241,0.45)" }}>
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-xl font-extrabold tracking-tight leading-tight"
+                style={{ background: "linear-gradient(90deg,#fff 0%,#bfdbfe 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+                Sales vs. Target Dashboard
+              </h1>
+              <div className="flex items-center gap-2 mt-0.5">
+                <span className="text-[10px] font-semibold uppercase tracking-widest text-indigo-300 bg-white/10 px-2 py-0.5 rounded-full">Retail Performance</span>
+                <span className="text-xs text-blue-300">{reportDate}</span>
+              </div>
+            </div>
           </div>
           <div className="flex items-center gap-3">
             {/* PDF download */}
