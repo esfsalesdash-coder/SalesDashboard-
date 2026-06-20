@@ -235,7 +235,7 @@ export default function Dashboard() {
               {/* Supervisor Target vs MTD */}
               <div className="lg:col-span-2 bg-card border border-border rounded-xl p-4">
                 <h2 className="text-sm font-semibold text-foreground mb-3">Supervisor: Target vs MTD Sales</h2>
-                <ResponsiveContainer width="100%" height={220}>
+                <ResponsiveContainer width="100%" height={180}>
                   <BarChart data={supervisorData} barSize={12} barGap={2}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
                     <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
