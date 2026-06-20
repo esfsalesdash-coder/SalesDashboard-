@@ -74,7 +74,7 @@ function KpiCard({
 type Tab = "overview" | "managerkpi" | "supervisors" | "brands" | "accounts";
 
 export default function Dashboard() {
-  const { data, loading, error, refetch } = useSalesData();
+  const { data, loading, refreshing, lastUpdated, error, refetch } = useSalesData();
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [execFilter, setExecFilter] = useState<string>("All");
   const [execIndividual, setExecIndividual] = useState<string>("All");
@@ -188,13 +188,39 @@ export default function Dashboard() {
               Retail Performance · {reportDate}
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="text-right">
-              <p className="text-xs text-muted-foreground">Time Gone</p>
-              <p className="text-sm font-semibold text-foreground">{timeGonePct}%</p>
+          <div className="flex items-center gap-4">
+            {/* Last updated + refresh indicator */}
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              {refreshing ? (
+                <>
+                  <span className="w-3 h-3 border border-primary border-t-transparent rounded-full animate-spin inline-block" />
+                  <span>Refreshing…</span>
+                </>
+              ) : lastUpdated ? (
+                <>
+                  <button
+                    onClick={refetch}
+                    title="Refresh now"
+                    className="w-3 h-3 opacity-40 hover:opacity-100 transition-opacity cursor-pointer"
+                  >
+                    {/* Refresh icon */}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                      <path d="M3 3v5h5"/>
+                    </svg>
+                  </button>
+                  <span>Updated {lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                </>
+              ) : null}
             </div>
-            <div className="h-8 w-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center">
-              <span className="text-xs font-bold text-primary">{daysGone}/{daysTotal}</span>
+            <div className="flex items-center gap-3">
+              <div className="text-right">
+                <p className="text-xs text-muted-foreground">Time Gone</p>
+                <p className="text-sm font-semibold text-foreground">{timeGonePct}%</p>
+              </div>
+              <div className="h-8 w-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center">
+                <span className="text-xs font-bold text-primary">{daysGone}/{daysTotal}</span>
+              </div>
             </div>
           </div>
         </div>

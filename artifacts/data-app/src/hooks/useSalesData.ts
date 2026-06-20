@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 // ─── TYPES ────────────────────────────────────────────────────────────────────
 
@@ -100,41 +100,74 @@ export interface SalesData {
 export interface UseSalesDataResult {
   data: SalesData | null;
   loading: boolean;
+  refreshing: boolean;
+  lastUpdated: Date | null;
   error: string | null;
   refetch: () => void;
 }
 
+// ─── CONSTANTS ────────────────────────────────────────────────────────────────
+
+const REFRESH_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
+
 // ─── HOOK ─────────────────────────────────────────────────────────────────────
 
 export function useSalesData(): UseSalesDataResult {
-  const [data, setData]       = useState<SalesData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError]     = useState<string | null>(null);
-  const [tick, setTick]       = useState(0);
+  const [data, setData]               = useState<SalesData | null>(null);
+  const [loading, setLoading]         = useState(true);
+  const [refreshing, setRefreshing]   = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [error, setError]             = useState<string | null>(null);
+  const [tick, setTick]               = useState(0);
+
+  // Track whether we have ever successfully loaded data so we can distinguish
+  // "initial load" (show full-screen spinner) from "background refresh"
+  // (keep showing current data, show subtle indicator).
+  const hasDataRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
+    const isBackground = hasDataRef.current;
 
-    async function load() {
+    if (isBackground) {
+      setRefreshing(true);
+    } else {
       setLoading(true);
       setError(null);
+    }
+
+    async function load() {
       try {
         const res = await fetch("/api/data/sales");
         const json = await res.json() as SalesData & { error?: string };
         if (!res.ok || json.error) {
           throw new Error(json.error ?? `HTTP ${res.status}`);
         }
-        if (!cancelled) setData(json as SalesData);
+        if (!cancelled) {
+          setData(json as SalesData);
+          setLastUpdated(new Date());
+          hasDataRef.current = true;
+          // Clear any previous initial-load error once data arrives
+          setError(null);
+        }
       } catch (err) {
         if (!cancelled) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Failed to load dashboard data.",
-          );
+          if (!isBackground) {
+            // Show error screen only when we have no data to fall back to
+            setError(
+              err instanceof Error
+                ? err.message
+                : "Failed to load dashboard data.",
+            );
+          }
+          // On background refresh failure, silently keep showing existing data.
+          // The stale lastUpdated timestamp tells users data hasn't refreshed.
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
     }
 
@@ -142,9 +175,17 @@ export function useSalesData(): UseSalesDataResult {
     return () => { cancelled = true; };
   }, [tick]);
 
+  // Auto-refresh on a fixed interval
+  useEffect(() => {
+    const id = setInterval(() => setTick(t => t + 1), REFRESH_INTERVAL_MS);
+    return () => clearInterval(id);
+  }, []);
+
   return {
     data,
     loading,
+    refreshing,
+    lastUpdated,
     error,
     refetch: () => setTick(t => t + 1),
   };
