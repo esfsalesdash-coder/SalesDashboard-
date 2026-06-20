@@ -169,6 +169,13 @@ export default function Dashboard() {
     { id: "accounts",   label: "Key Account Managers KPI" },
     { id: "brands",     label: "Brand Performance" },
   ];
+  const tabIcons: Record<Tab, React.ReactNode> = {
+    overview:    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>,
+    managerkpi:  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+    supervisors: <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
+    accounts:    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>,
+    brands:      <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>,
+  };
 
   const achievedMTD   = overallKPIs.totalMTD;
   const balancePct    = 100 - overallKPIs.achievementPct;
@@ -277,12 +284,13 @@ export default function Dashboard() {
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-1.5 ${
                 activeTab === t.id
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
+              {tabIcons[t.id]}
               {t.label}
             </button>
           ))}
@@ -405,7 +413,12 @@ export default function Dashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               {/* Donut */}
               <div className="bg-card border border-border rounded-xl p-4 flex flex-col items-center justify-center">
-                <h2 className="text-sm font-semibold text-muted-foreground mb-2 self-start">Overall Achievement</h2>
+                <div className="flex items-center gap-2 mb-2 self-start">
+                  <div className="h-6 w-6 rounded-md bg-blue-100 flex items-center justify-center flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                  </div>
+                  <h2 className="text-sm font-semibold text-muted-foreground">Overall Achievement</h2>
+                </div>
                 <div className="relative flex items-center justify-center" style={{ height: 180, width: "100%" }}>
                   <svg width="180" height="180" viewBox="0 0 180 180" className="absolute">
                     <circle cx="90" cy="90" r="70" fill="none" stroke="hsl(214 32% 88%)" strokeWidth="18" />
@@ -438,7 +451,12 @@ export default function Dashboard() {
 
               {/* Supervisor Target vs MTD */}
               <div className="lg:col-span-2 bg-card border border-border rounded-xl p-4">
-                <h2 className="text-sm font-semibold text-foreground mb-3">Manager: Target vs MTD Sales</h2>
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="h-6 w-6 rounded-md bg-indigo-100 flex items-center justify-center flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  </div>
+                  <h2 className="text-sm font-semibold text-foreground">Manager: Target vs MTD Sales</h2>
+                </div>
                 <ResponsiveContainer width="100%" height={180}>
                   <BarChart data={[...managerData].sort((a, b) => b.target - a.target)} barSize={28} barGap={4}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
@@ -455,7 +473,12 @@ export default function Dashboard() {
 
             {/* Achievement % Ranking */}
             <div className="bg-card border border-border rounded-xl p-5">
-              <h2 className="text-sm font-semibold text-foreground mb-4">Achievement % by Supervisor</h2>
+              <div className="flex items-center gap-2 mb-4">
+                <div className="h-6 w-6 rounded-md bg-violet-100 flex items-center justify-center flex-shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-violet-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                </div>
+                <h2 className="text-sm font-semibold text-foreground">Achievement % by Supervisor</h2>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {[...supervisorData]
                   .sort((a, b) => b.pct - a.pct)
@@ -483,7 +506,12 @@ export default function Dashboard() {
             {/* Key Accounts summary */}
             <div className="bg-card border border-border rounded-xl p-5">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-semibold text-foreground">Key Account Managers: Target vs MTD Sales</h2>
+                <div className="flex items-center gap-2">
+                  <div className="h-6 w-6 rounded-md bg-emerald-100 flex items-center justify-center flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                  </div>
+                  <h2 className="text-sm font-semibold text-foreground">Key Account Managers: Target vs MTD Sales</h2>
+                </div>
                 <span className="text-xs text-muted-foreground">Pace: {timeGonePct}% ({daysGone}/{daysTotal} days)</span>
               </div>
 
@@ -542,9 +570,12 @@ export default function Dashboard() {
             {/* Achievement % vs Time Gone + Projected EOM chart */}
             <div className="bg-card border border-border rounded-xl p-5">
               <div className="flex items-center justify-between mb-1">
-                <h2 className="text-sm font-semibold text-foreground">
-                  Achievement % vs Time Gone ({timeGonePct}%)
-                </h2>
+                <div className="flex items-center gap-2">
+                  <div className="h-6 w-6 rounded-md bg-amber-100 flex items-center justify-center flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  </div>
+                  <h2 className="text-sm font-semibold text-foreground">Achievement % vs Time Gone ({timeGonePct}%)</h2>
+                </div>
                 <span className="text-xs text-muted-foreground">Striped = Projected EOM at current pace</span>
               </div>
               <ResponsiveContainer width="100%" height={300}>
@@ -602,7 +633,12 @@ export default function Dashboard() {
             {/* Supervisor table */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
               <div className="px-5 py-4 border-b border-border">
-                <h2 className="text-sm font-semibold text-foreground">Supervisor Performance Summary</h2>
+                <div className="flex items-center gap-2">
+                  <div className="h-6 w-6 rounded-md bg-blue-100 flex items-center justify-center flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  </div>
+                  <h2 className="text-sm font-semibold text-foreground">Supervisor Performance Summary</h2>
+                </div>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -660,7 +696,12 @@ export default function Dashboard() {
             {/* Sales Executive drill-down */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
               <div className="px-5 py-4 border-b border-border space-y-3">
-                <h2 className="text-sm font-semibold text-foreground">Sales Executive Drill-Down</h2>
+                <div className="flex items-center gap-2">
+                  <div className="h-6 w-6 rounded-md bg-indigo-100 flex items-center justify-center flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  </div>
+                  <h2 className="text-sm font-semibold text-foreground">Sales Executive Drill-Down</h2>
+                </div>
                 {/* Level 1 — filter by group (supervisor) */}
                 <div className="flex items-start gap-3">
                   <span className="text-xs font-medium text-muted-foreground w-16 shrink-0 pt-1.5">Supervisors</span>
@@ -861,7 +902,12 @@ export default function Dashboard() {
             {/* Brand target breakdown table */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
               <div className="px-5 py-4 border-b border-border">
-                <h2 className="text-sm font-semibold text-foreground">Brand Target Breakdown by Supervisor</h2>
+                <div className="flex items-center gap-2">
+                  <div className="h-6 w-6 rounded-md bg-teal-100 flex items-center justify-center flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+                  </div>
+                  <h2 className="text-sm font-semibold text-foreground">Brand Target Breakdown by Supervisor</h2>
+                </div>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm table-fixed">
@@ -1021,7 +1067,12 @@ export default function Dashboard() {
               return (
                 <div className="bg-card border border-border rounded-xl overflow-hidden">
                   <div className="px-5 py-4 border-b border-border flex items-center justify-between">
-                    <h2 className="text-sm font-semibold text-foreground">Brandwise Performance Detail</h2>
+                    <div className="flex items-center gap-2">
+                      <div className="h-6 w-6 rounded-md bg-pink-100 flex items-center justify-center flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-pink-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                      </div>
+                      <h2 className="text-sm font-semibold text-foreground">Brandwise Performance Detail</h2>
+                    </div>
                     <span className="text-xs text-muted-foreground">{filtered.length} brand{filtered.length !== 1 ? "s" : ""}</span>
                   </div>
                   <div className="overflow-x-auto">
@@ -1090,7 +1141,12 @@ export default function Dashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               {/* Bar chart — spans 2 columns */}
               <div className="bg-card border border-border rounded-xl p-5 lg:col-span-2">
-                <h2 className="text-sm font-semibold text-foreground mb-3">KAM: Target vs MTD Sales</h2>
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="h-6 w-6 rounded-md bg-indigo-100 flex items-center justify-center flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                  </div>
+                  <h2 className="text-sm font-semibold text-foreground">KAM: Target vs MTD Sales</h2>
+                </div>
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={kamData} barSize={64} barGap={8}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
@@ -1125,7 +1181,12 @@ export default function Dashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {/* Indomie */}
               <div className="bg-card border border-border rounded-xl p-5">
-                <h2 className="text-sm font-semibold text-foreground mb-1">Indomie — % Achievement vs Time Gone</h2>
+                <div className="flex items-center gap-2 mb-1">
+                  <div className="h-6 w-6 rounded-md bg-orange-100 flex items-center justify-center flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-orange-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                  </div>
+                  <h2 className="text-sm font-semibold text-foreground">Indomie — % Achievement vs Time Gone</h2>
+                </div>
                 <p className="text-xs text-muted-foreground mb-3">Indomie MTD ÷ Indomie Target · dashed = {timeGonePct}% pace</p>
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={keyAccountsData} barSize={18} layout="vertical">
@@ -1151,7 +1212,12 @@ export default function Dashboard() {
 
               {/* Other Brands */}
               <div className="bg-card border border-border rounded-xl p-5">
-                <h2 className="text-sm font-semibold text-foreground mb-1">Other Brands — % Achievement vs Time Gone</h2>
+                <div className="flex items-center gap-2 mb-1">
+                  <div className="h-6 w-6 rounded-md bg-purple-100 flex items-center justify-center flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
+                  </div>
+                  <h2 className="text-sm font-semibold text-foreground">Other Brands — % Achievement vs Time Gone</h2>
+                </div>
                 <p className="text-xs text-muted-foreground mb-3">Other Brands MTD ÷ Other Target · dashed = {timeGonePct}% pace</p>
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={keyAccountsData} barSize={18} layout="vertical">
@@ -1179,7 +1245,12 @@ export default function Dashboard() {
             {/* KA detail table grouped by KAM */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
               <div className="px-5 py-4 border-b border-border">
-                <h2 className="text-sm font-semibold text-foreground">Key Accounts Detail by KAM</h2>
+                <div className="flex items-center gap-2">
+                  <div className="h-6 w-6 rounded-md bg-emerald-100 flex items-center justify-center flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                  </div>
+                  <h2 className="text-sm font-semibold text-foreground">Key Accounts Detail by KAM</h2>
+                </div>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm table-fixed min-w-[820px]">
