@@ -224,13 +224,35 @@ export default function Dashboard() {
               </svg>
               PDF
             </button>
-            <div className="flex items-center gap-2.5 bg-white/10 border border-white/20 rounded-lg px-3 py-1.5">
+            {/* Time Gone badge with circular progress ring */}
+            <div className="flex items-center gap-3 bg-white/10 border border-white/25 rounded-2xl px-4 py-2.5"
+              style={{ boxShadow: "0 0 18px 2px rgba(99,130,255,0.25), inset 0 1px 0 rgba(255,255,255,0.12)" }}>
               <div className="text-right">
-                <p className="text-xs text-blue-300">Time Gone</p>
-                <p className="text-sm font-bold text-white">{timeGonePct}%</p>
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-blue-300">Time Gone</p>
+                <p className="text-xl font-extrabold text-white leading-tight">{timeGonePct}%</p>
+                <p className="text-[10px] text-blue-200 leading-tight">{daysGone} of {daysTotal} days</p>
               </div>
-              <div className="h-8 w-8 rounded-full bg-white/20 border border-white/30 flex items-center justify-center">
-                <span className="text-xs font-bold text-white">{daysGone}/{daysTotal}</span>
+              {/* Circular progress ring */}
+              <div className="relative h-12 w-12 flex-shrink-0">
+                <svg viewBox="0 0 44 44" className="h-12 w-12 -rotate-90">
+                  <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="4" />
+                  <circle cx="22" cy="22" r="18" fill="none"
+                    stroke="url(#timeRing)" strokeWidth="4"
+                    strokeLinecap="round"
+                    strokeDasharray={`${2 * Math.PI * 18}`}
+                    strokeDashoffset={`${2 * Math.PI * 18 * (1 - timeGonePct / 100)}`}
+                    style={{ transition: "stroke-dashoffset 1s ease" }}
+                  />
+                  <defs>
+                    <linearGradient id="timeRing" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#60a5fa" />
+                      <stop offset="100%" stopColor="#a78bfa" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="text-[10px] font-bold text-white">{daysGone}/{daysTotal}</span>
+                </div>
               </div>
             </div>
           </div>
