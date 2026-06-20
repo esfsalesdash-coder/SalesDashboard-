@@ -1,7 +1,25 @@
+import { createHash } from "crypto";
 import { Router, type IRouter } from "express";
 import { getSheetValues, getSheetTabNames, findMonthlySummaryTab } from "../lib/googleSheets.js";
 
 const router: IRouter = Router();
+
+// ─── SERVER-SIDE CACHE ────────────────────────────────────────────────────────
+// We cache the last successful parse so that:
+//   1. Google Sheets API is called at most once per CACHE_TTL_MS window
+//   2. Clients that send If-None-Match: <etag> receive a 304 when unchanged
+//
+// This means the dashboard only re-renders when the sheet actually changes.
+
+const CACHE_TTL_MS = 30_000; // check for sheet changes at most every 30 s
+
+interface ResponseCache {
+  payload: string;   // serialised JSON
+  etag:    string;   // SHA-256 of payload (first 16 hex chars)
+  builtAt: number;   // Date.now() when cache was last populated
+}
+
+let cache: ResponseCache | null = null;
 
 // ─── HELPERS ──────────────────────────────────────────────────────────────────
 
@@ -41,6 +59,22 @@ router.get("/data/sales", async (req, res) => {
         "GOOGLE_SHEET_ID environment variable is not set. " +
         "Add it in the Replit Secrets panel (the spreadsheet ID from the sheet URL).",
     });
+    return;
+  }
+
+  // ── Serve from cache when still fresh ─────────────────────────────────────
+  // If we have a cached response that is younger than CACHE_TTL_MS, skip
+  // hitting Google Sheets entirely. This caps Sheets API calls at once per
+  // 30 s regardless of how often the frontend polls.
+  if (cache && Date.now() - cache.builtAt < CACHE_TTL_MS) {
+    res.setHeader("ETag", cache.etag);
+    res.setHeader("Cache-Control", "no-store");
+    if (req.headers["if-none-match"] === cache.etag) {
+      res.status(304).end();
+    } else {
+      res.setHeader("Content-Type", "application/json");
+      res.end(cache.payload);
+    }
     return;
   }
 
@@ -488,7 +522,7 @@ router.get("/data/sales", async (req, res) => {
 
     req.log.info({ sheetId, supervisors: supervisorData.length, brands: brandData.length }, "Sales data fetched");
 
-    res.json({
+    const payload = JSON.stringify({
       reportDate,
       timeGonePct,
       daysGone,
@@ -503,6 +537,19 @@ router.get("/data/sales", async (req, res) => {
       kamData,
       brandData,
     });
+
+    const etag = `"${createHash("sha256").update(payload).digest("hex").slice(0, 16)}"`;
+    cache = { payload, etag, builtAt: Date.now() };
+
+    res.setHeader("ETag", etag);
+    res.setHeader("Cache-Control", "no-store");
+
+    if (req.headers["if-none-match"] === etag) {
+      res.status(304).end();
+    } else {
+      res.setHeader("Content-Type", "application/json");
+      res.end(payload);
+    }
   } catch (err) {
     req.log.error({ err }, "Failed to fetch sales data from Google Sheets");
     const message = err instanceof Error ? err.message : "Unknown error";

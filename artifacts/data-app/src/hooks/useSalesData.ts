@@ -108,7 +108,11 @@ export interface UseSalesDataResult {
 
 // ─── CONSTANTS ────────────────────────────────────────────────────────────────
 
-const REFRESH_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
+// How often to poll the server for changes.
+// The server caches for 30 s and re-checks Google Sheets only when the cache
+// expires, so this value just controls how quickly the browser picks up a
+// change after the server has already detected it.
+const POLL_INTERVAL_MS = 30_000; // 30 seconds
 
 // ─── HOOK ─────────────────────────────────────────────────────────────────────
 
@@ -120,26 +124,29 @@ export function useSalesData(): UseSalesDataResult {
   const [error, setError]             = useState<string | null>(null);
   const [tick, setTick]               = useState(0);
 
-  // Track whether we have ever successfully loaded data so we can distinguish
-  // "initial load" (show full-screen spinner) from "background refresh"
+  // Whether we have ever successfully loaded data.
+  // Determines "initial load" (full-screen spinner) vs "background refresh"
   // (keep showing current data, show subtle indicator).
   const hasDataRef = useRef(false);
 
-  const timerRef  = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isHidden  = useRef(document.hidden);
+  // Last ETag received from the server. Sent as If-None-Match on the next
+  // request so we get a 304 (no data transfer) when the sheet is unchanged.
+  const etagRef = useRef<string | null>(null);
 
-  // Schedule next poll measured from the end of the last fetch (not a fixed clock tick).
+  // Pending timer handle for the next scheduled poll.
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Schedule the next poll to fire POLL_INTERVAL_MS after the current fetch
+  // completes (measured from end, not start, to avoid overlap).
   const scheduleNext = useCallback(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
-      if (!document.hidden) {
-        setTick(t => t + 1);
-      }
-      // If hidden, the visibilitychange handler will trigger a fetch on return.
-    }, REFRESH_INTERVAL_MS);
+      if (!document.hidden) setTick(t => t + 1);
+      // If tab is hidden, visibilitychange will trigger on return instead.
+    }, POLL_INTERVAL_MS);
   }, []);
 
-  // Fetch data whenever tick changes
+  // Main fetch effect — runs whenever tick changes.
   useEffect(() => {
     let cancelled = false;
     const isBackground = hasDataRef.current;
@@ -153,31 +160,44 @@ export function useSalesData(): UseSalesDataResult {
 
     async function load() {
       try {
-        const res  = await fetch("/api/data/sales");
+        const headers: HeadersInit = {};
+        if (etagRef.current) {
+          headers["If-None-Match"] = etagRef.current;
+        }
+
+        const res = await fetch("/api/data/sales", { headers });
+
+        if (res.status === 304) {
+          // Server confirmed: sheet data has not changed since last fetch.
+          // Keep existing data; do not update lastUpdated.
+          return;
+        }
+
         const json = await res.json() as SalesData & { error?: string };
         if (!res.ok || json.error) {
           throw new Error(json.error ?? `HTTP ${res.status}`);
         }
+
         if (!cancelled) {
+          // Store the new ETag for the next conditional request.
+          const newEtag = res.headers.get("etag");
+          if (newEtag) etagRef.current = newEtag;
+
           setData(json as SalesData);
           setLastUpdated(new Date());
           hasDataRef.current = true;
-          // Clear any previous initial-load error once data arrives
           setError(null);
         }
       } catch (err) {
-        if (!cancelled) {
-          if (!isBackground) {
-            // Show error screen only when we have no data to fall back to
-            setError(
-              err instanceof Error
-                ? err.message
-                : "Failed to load dashboard data.",
-            );
-          }
-          // On background refresh failure, silently keep showing existing data.
-          // The stale lastUpdated timestamp tells users data hasn't refreshed.
+        if (!cancelled && !isBackground) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Failed to load dashboard data.",
+          );
         }
+        // On background fetch failure: silently keep stale data.
+        // The unchanged lastUpdated timestamp signals data is stale.
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -191,25 +211,19 @@ export function useSalesData(): UseSalesDataResult {
     return () => { cancelled = true; };
   }, [tick, scheduleNext]);
 
-  // Pause/resume polling based on tab visibility
+  // Pause/resume polling based on tab visibility.
   useEffect(() => {
     function onVisibilityChange() {
       if (document.hidden) {
-        // Tab hidden — cancel the pending timer; we'll re-fetch on return
-        isHidden.current = true;
         if (timerRef.current) {
           clearTimeout(timerRef.current);
           timerRef.current = null;
         }
       } else {
-        // Tab visible again — refresh immediately if we were hidden
-        if (isHidden.current) {
-          isHidden.current = false;
-          setTick(t => t + 1);
-        }
+        // Immediately re-check on return so data is always fresh.
+        setTick(t => t + 1);
       }
     }
-
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       document.removeEventListener("visibilitychange", onVisibilityChange);
@@ -224,6 +238,8 @@ export function useSalesData(): UseSalesDataResult {
     lastUpdated,
     error,
     refetch: () => {
+      // Force a fresh check by clearing the ETag (bypass 304 path).
+      etagRef.current = null;
       if (timerRef.current) clearTimeout(timerRef.current);
       setTick(t => t + 1);
     },
