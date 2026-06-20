@@ -28,7 +28,7 @@ export const supervisorData: {
   { name: "Sajith",   target: 1841000,  mtd: 797013,  pct: 43.3, daily: 63314  },
   { name: "OOH/Dario",target: 700000,   mtd: 289183,  pct: 41.3, daily: 3079   },
   { name: "Hani",     target: 1479504,  mtd: 807129,  pct: 54.6, daily: 8384   },
-  { name: "E-Commerce",target: 13172068, mtd: 7431206, pct: 56.4, daily: 59653 },
+  { name: "Sara Moeel",target: 13172068, mtd: 7431206, pct: 56.4, daily: 59653 },
 ];
 
 // Per-executive drill-down, grouped by supervisor (the name shown before the
@@ -116,7 +116,7 @@ export const salesExecData = [
   { supervisor: "Hani", name: "Vijay Pal Singh", zone: "Z0474", target: 241633, mtd: 99188, pct: 41 },
   { supervisor: "Hani", name: "Noufal Paruthikalayil", zone: "Z0475", target: 228332, mtd: 124350, pct: 54.5 },
   { supervisor: "Hani", name: "GANESH SUNAR", zone: "Z0476", target: 259344, mtd: 124136, pct: 47.9 },
-  { supervisor: "E-Commerce", name: "E-COMMERCE", zone: "Z0500", target: 13172068, mtd: 7431206, pct: 56.4 },
+  { supervisor: "Sara Moeel", name: "E-COMMERCE", zone: "Z0500", target: 13172068, mtd: 7431206, pct: 56.4 },
 ];
 
 export const supervisorBrandSplit = [
