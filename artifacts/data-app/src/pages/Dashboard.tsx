@@ -643,7 +643,7 @@ export default function Dashboard() {
                 <h2 className="text-sm font-semibold text-foreground">Sales Executive Drill-Down</h2>
                 {/* Level 1 — filter by group (supervisor) */}
                 <div className="flex items-start gap-3">
-                  <span className="text-xs font-medium text-muted-foreground w-16 shrink-0 pt-1.5">Supervisors</span>
+                  <span className="text-xs font-medium text-muted-foreground w-16 shrink-0 pt-1.5">Group</span>
                   <div className="flex gap-2 flex-wrap">
                     {["All", ...supervisors].map(s => (
                       <button
@@ -663,7 +663,7 @@ export default function Dashboard() {
                 {/* Level 2 — filter by individual within the chosen group */}
                 {execFilter !== "All" && (
                   <div className="flex items-start gap-3">
-                    <span className="text-xs font-medium text-muted-foreground w-16 shrink-0 pt-1.5">Account Executives</span>
+                    <span className="text-xs font-medium text-muted-foreground w-16 shrink-0 pt-1.5">Executive</span>
                     <div className="flex gap-2 flex-wrap">
                       {["All", ...individuals].map(s => (
                         <button
@@ -708,7 +708,7 @@ export default function Dashboard() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-muted/50">
-                      <th className="text-left px-5 py-3 font-medium text-muted-foreground">Account Executive</th>
+                      <th className="text-left px-5 py-3 font-medium text-muted-foreground">Sales Executive</th>
                       <th className="text-left px-5 py-3 font-medium text-muted-foreground">Supervisor</th>
                       <th className="text-left px-5 py-3 font-medium text-muted-foreground">Zone</th>
                       <th className="text-right px-5 py-3 font-medium text-muted-foreground">Target (AED)</th>
