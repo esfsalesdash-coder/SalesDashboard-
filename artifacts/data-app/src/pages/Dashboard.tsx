@@ -222,28 +222,28 @@ export default function Dashboard() {
     <>
     <div className="screen-only min-h-screen bg-background">
       {/* Header */}
-      <header className="border-b border-border bg-card px-6 py-4">
+      <header className="px-6 py-5" style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #3730a3 100%)" }}>
         <div className="max-w-[1400px] mx-auto flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold text-foreground tracking-tight">
+            <h1 className="text-xl font-bold text-white tracking-tight drop-shadow">
               Sales vs. Target Dashboard
             </h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
+            <p className="text-sm text-blue-200 mt-0.5">
               Retail Performance · {reportDate}
             </p>
           </div>
           <div className="flex items-center gap-3">
-            {/* Last updated label — shows relative time, or a spinner while refreshing */}
+            {/* Last updated */}
             <div className="text-right hidden sm:block">
               {refreshing ? (
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <span className="w-3 h-3 border border-primary border-t-transparent rounded-full animate-spin inline-block" />
+                <div className="flex items-center gap-1.5 text-xs text-blue-200">
+                  <span className="w-3 h-3 border border-white/60 border-t-transparent rounded-full animate-spin inline-block" />
                   <span>Refreshing…</span>
                 </div>
               ) : relativeTime ? (
                 <>
-                  <p className="text-xs text-muted-foreground">Last updated</p>
-                  <p className="text-xs font-medium text-foreground">{relativeTime}</p>
+                  <p className="text-xs text-blue-300">Last updated</p>
+                  <p className="text-xs font-medium text-white">{relativeTime}</p>
                 </>
               ) : null}
             </div>
@@ -251,7 +251,7 @@ export default function Dashboard() {
             <button
               onClick={() => window.print()}
               title="Download PDF report"
-              className="h-8 px-3 rounded-lg bg-primary/10 border border-primary/20 flex items-center gap-1.5 hover:bg-primary/20 transition-colors text-xs font-medium text-primary"
+              className="h-8 px-3 rounded-lg bg-white/10 border border-white/20 flex items-center gap-1.5 hover:bg-white/20 transition-colors text-xs font-medium text-white"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
@@ -262,22 +262,22 @@ export default function Dashboard() {
             <button
               onClick={refetch}
               title="Refresh data"
-              className="h-8 w-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center hover:bg-primary/20 transition-colors"
+              className="h-8 w-8 rounded-full bg-white/10 border border-white/20 flex items-center justify-center hover:bg-white/20 transition-colors"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
                 <path d="M21 3v5h-5" />
                 <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
                 <path d="M3 21v-5h5" />
               </svg>
             </button>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 bg-white/10 border border-white/20 rounded-lg px-3 py-1.5">
               <div className="text-right">
-                <p className="text-xs text-muted-foreground">Time Gone</p>
-                <p className="text-sm font-semibold text-foreground">{timeGonePct}%</p>
+                <p className="text-xs text-blue-300">Time Gone</p>
+                <p className="text-sm font-bold text-white">{timeGonePct}%</p>
               </div>
-              <div className="h-8 w-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center">
-                <span className="text-xs font-bold text-primary">{daysGone}/{daysTotal}</span>
+              <div className="h-8 w-8 rounded-full bg-white/20 border border-white/30 flex items-center justify-center">
+                <span className="text-xs font-bold text-white">{daysGone}/{daysTotal}</span>
               </div>
             </div>
           </div>
@@ -285,7 +285,7 @@ export default function Dashboard() {
       </header>
 
       {/* Tabs */}
-      <div className="border-b border-border bg-card">
+      <div className="border-b border-border bg-white shadow-sm">
         <div className="max-w-[1400px] mx-auto px-6 flex gap-1">
           {tabs.map(t => (
             <button
