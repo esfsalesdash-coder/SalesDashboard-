@@ -10,7 +10,7 @@ export const overallKPIs = {
 };
 
 export const supervisorData = [
-  { name: "Richard",   target: 16434085, mtd: 9231174, pct: 56.2, daily: 937146 },
+  { name: "ATEIA/ASHLEY", target: 16434085, mtd: 9231174, pct: 56.2, daily: 937146 },
   { name: "Naushad",  target: 6324722,  mtd: 4249591, pct: 67.2, daily: 326710 },
   { name: "Hadi",     target: 5684963,  mtd: 3179542, pct: 55.9, daily: 308963 },
   { name: "Latheef",  target: 4459549,  mtd: 1300935, pct: 29.2, daily: 134611 },
@@ -29,17 +29,17 @@ export const supervisorData = [
 // "TOTAL" row in the JUNE 2026 Summary sheet's SALES EXECUTIVE / SALES ID column).
 // Supervisor rollup rows are excluded so each group's execs sum to its total.
 export const salesExecData = [
-  { supervisor: "Richard", name: "Youssef Younis Zawaneh", zone: "Z0001", target: 0, mtd: 746940, pct: 0 },
-  { supervisor: "Richard", name: "Jennifer De Guzman", zone: "Z0002", target: 0, mtd: 919316, pct: 0 },
-  { supervisor: "Richard", name: "Raed Jabbour", zone: "Z0003", target: 0, mtd: 787033, pct: 0 },
-  { supervisor: "Richard", name: "Muhammed Fozan Altaf", zone: "Z0004", target: 0, mtd: 533883, pct: 0 },
-  { supervisor: "Richard", name: "Sajjad Munawar", zone: "Z0005", target: 0, mtd: 493704, pct: 0 },
-  { supervisor: "Richard", name: "Janmar Lumbo Tragico", zone: "Z0006", target: 0, mtd: 2184702, pct: 0 },
-  { supervisor: "Richard", name: "Jennifer De Guzman", zone: "Z0007", target: 0, mtd: 893558, pct: 0 },
-  { supervisor: "Richard", name: "ARSLAN KHALID", zone: "Z0008", target: 0, mtd: 734668, pct: 0 },
-  { supervisor: "Richard", name: "Duaa Alachram", zone: "Z0009", target: 0, mtd: 549939, pct: 0 },
-  { supervisor: "Richard", name: "Ashger Ali Khan", zone: "Z0010", target: 0, mtd: 701225, pct: 0 },
-  { supervisor: "Richard", name: "WAREHOUSE", zone: "Z0011", target: 0, mtd: 686207, pct: 0 },
+  { supervisor: "ATEIA/ASHLEY", name: "Youssef Younis Zawaneh", zone: "Z0001", target: 0, mtd: 746940, pct: 0 },
+  { supervisor: "ATEIA/ASHLEY", name: "Jennifer De Guzman", zone: "Z0002", target: 0, mtd: 919316, pct: 0 },
+  { supervisor: "ATEIA/ASHLEY", name: "Raed Jabbour", zone: "Z0003", target: 0, mtd: 787033, pct: 0 },
+  { supervisor: "ATEIA/ASHLEY", name: "Muhammed Fozan Altaf", zone: "Z0004", target: 0, mtd: 533883, pct: 0 },
+  { supervisor: "ATEIA/ASHLEY", name: "Sajjad Munawar", zone: "Z0005", target: 0, mtd: 493704, pct: 0 },
+  { supervisor: "ATEIA/ASHLEY", name: "Janmar Lumbo Tragico", zone: "Z0006", target: 0, mtd: 2184702, pct: 0 },
+  { supervisor: "ATEIA/ASHLEY", name: "Jennifer De Guzman", zone: "Z0007", target: 0, mtd: 893558, pct: 0 },
+  { supervisor: "ATEIA/ASHLEY", name: "ARSLAN KHALID", zone: "Z0008", target: 0, mtd: 734668, pct: 0 },
+  { supervisor: "ATEIA/ASHLEY", name: "Duaa Alachram", zone: "Z0009", target: 0, mtd: 549939, pct: 0 },
+  { supervisor: "ATEIA/ASHLEY", name: "Ashger Ali Khan", zone: "Z0010", target: 0, mtd: 701225, pct: 0 },
+  { supervisor: "ATEIA/ASHLEY", name: "WAREHOUSE", zone: "Z0011", target: 0, mtd: 686207, pct: 0 },
   { supervisor: "Naushad", name: "Faisal Valiyakath", zone: "Z0200", target: 1817384, mtd: 1057643, pct: 58.2 },
   { supervisor: "Naushad", name: "Tariq Pathath", zone: "Z0201", target: 1092844, mtd: 775000, pct: 70.9 },
   { supervisor: "Naushad", name: "Abhishek Dhakal", zone: "Z0202", target: 1250021, mtd: 859530, pct: 68.8 },
@@ -122,7 +122,7 @@ export const managerData = [
 
 // Indomie Target + Other Brands Target per supervisor (from Manager KPI / Supervisor Summary sheets)
 export const supervisorBrandTargetSplit = [
-  { name: "Richard",   manager: "Richard",  indomie: 2873614,  other: 13560471, total: 16434085 },
+  { name: "ATEIA/ASHLEY", manager: "Richard",  indomie: 2873614,  other: 13560471, total: 16434085 },
   { name: "Hadi",     manager: "Richard",  indomie: 1649177,  other: 4035786,  total: 5684963  },
   { name: "Naushad",  manager: "Jihad",    indomie: 2164715,  other: 4160007,  total: 6324722  },
   { name: "Fares",    manager: "Jihad",    indomie: 1024077,  other: 1611122,  total: 2635199  },
@@ -138,7 +138,7 @@ export const supervisorBrandTargetSplit = [
 ];
 
 export const supervisorBrandSplit = [
-  { name: "Richard",  indomie: 1107784, other: 8123390, total: 9231174, target: 16434085, pct: 56.2 },
+  { name: "ATEIA/ASHLEY", indomie: 1107784, other: 8123390, total: 9231174, target: 16434085, pct: 56.2 },
   { name: "Naushad", indomie: 1268602, other: 2980989, total: 4249591, target: 6324722,  pct: 67.2 },
   { name: "Hadi",    indomie: 642298,  other: 2537244, total: 3179542, target: 5684963,  pct: 55.9 },
   { name: "Affan",   indomie: 1499721, other: 795933,  total: 2295654, target: 8337001,  pct: 27.5 },
