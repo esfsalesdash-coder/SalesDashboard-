@@ -212,7 +212,7 @@ export default function Dashboard() {
               </svg>
             </div>
             <div>
-              <h1 className="text-xl font-extrabold tracking-tight leading-tight"
+              <h1 className="text-2xl font-extrabold tracking-tight leading-tight"
                 style={{ background: "linear-gradient(90deg,#fff 0%,#bfdbfe 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
                 Sales vs. Target Dashboard
               </h1>
