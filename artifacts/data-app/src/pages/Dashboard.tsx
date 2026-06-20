@@ -219,7 +219,8 @@ export default function Dashboard() {
   const brandFiltered = brandData.filter(b => b.target > 0 || b.mtd > 0);
 
   return (
-    <div className="min-h-screen bg-background">
+    <>
+    <div className="screen-only min-h-screen bg-background">
       {/* Header */}
       <header className="border-b border-border bg-card px-6 py-4">
         <div className="max-w-[1400px] mx-auto flex items-center justify-between">
@@ -246,6 +247,18 @@ export default function Dashboard() {
                 </>
               ) : null}
             </div>
+            {/* PDF download */}
+            <button
+              onClick={() => window.print()}
+              title="Download PDF report"
+              className="h-8 px-3 rounded-lg bg-primary/10 border border-primary/20 flex items-center gap-1.5 hover:bg-primary/20 transition-colors text-xs font-medium text-primary"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                <line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/>
+              </svg>
+              PDF
+            </button>
             <button
               onClick={refetch}
               title="Refresh data"
@@ -1218,5 +1231,197 @@ export default function Dashboard() {
         </div>
       </footer>
     </div>
+
+    {/* ── PRINT REPORT ─────────────────────────────────────────────────── */}
+    <div className="print-only" style={{ fontFamily: "system-ui,sans-serif", color: "#111", background: "#fff", padding: "0" }}>
+
+      {/* Report header */}
+      <div style={{ borderBottom: "2px solid #334155", paddingBottom: 10, marginBottom: 16 }}>
+        <div style={{ fontSize: 18, fontWeight: 700 }}>Sales vs. Target — Executive Report</div>
+        <div style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>
+          Retail Channel · {reportDate} · Time Gone: {timeGonePct}% ({daysGone}/{daysTotal} days)
+        </div>
+      </div>
+
+      {/* 1 — Overall KPIs */}
+      <div className="pr-section">
+        <h2>Overall KPIs</h2>
+        <div className="pr-kpi-grid">
+          <div className="pr-kpi">
+            <div className="label">Total Target</div>
+            <div className="value">AED {fmt(overallKPIs.totalTarget)}</div>
+            <div className="sub">June 2026</div>
+          </div>
+          <div className="pr-kpi">
+            <div className="label">MTD Sales</div>
+            <div className="value pr-blue">AED {fmt(achievedMTD)}</div>
+            <div className="sub">as of {reportDate}</div>
+          </div>
+          <div className="pr-kpi">
+            <div className="label">% Achieved</div>
+            <div className={`value ${overallKPIs.achievementPct >= timeGonePct ? "pr-green" : overallKPIs.achievementPct >= 35 ? "pr-amber" : "pr-red"}`}>
+              {overallKPIs.achievementPct.toFixed(1)}%
+            </div>
+            <div className="sub">vs. {timeGonePct}% time gone</div>
+          </div>
+          <div className="pr-kpi">
+            <div className="label">Balance to Go</div>
+            <div className="value pr-amber">AED {fmt(bal(overallKPIs.totalTarget, achievedMTD))}</div>
+            <div className="sub">in {daysRemaining} days remaining</div>
+          </div>
+        </div>
+        <div className="pr-kpi-grid">
+          <div className="pr-kpi">
+            <div className="label">Projected Month-End</div>
+            <div className={`value ${projectedPct >= 100 ? "pr-green" : projectedPct >= 80 ? "pr-amber" : "pr-red"}`}>{projectedPct.toFixed(1)}%</div>
+            <div className="sub">AED {fmt(projectedSales)}</div>
+          </div>
+          <div className="pr-kpi">
+            <div className="label">Required Daily Rate</div>
+            <div className="value">AED {fmt(requiredDaily)}</div>
+            <div className="sub">to hit 100% in {daysRemaining} days</div>
+          </div>
+          <div className="pr-kpi">
+            <div className="label">Actual Daily Average</div>
+            <div className="value pr-blue">AED {fmt(actualDaily)}</div>
+            <div className="sub">over {daysGone} days so far</div>
+          </div>
+          <div className="pr-kpi">
+            <div className="label">Daily Gap</div>
+            <div className={`value ${runRateGap <= 0 ? "pr-green" : "pr-red"}`}>
+              {runRateGap <= 0 ? "▲" : "▼"} AED {fmt(Math.abs(runRateGap))}
+            </div>
+            <div className="sub">{runRateGap <= 0 ? "above required pace" : "extra per day needed"}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* 2 — Manager Performance */}
+      <div className="pr-section">
+        <h2>Manager Performance</h2>
+        <table className="pr-table">
+          <thead>
+            <tr>
+              <th>Manager</th>
+              <th className="r">Target</th>
+              <th className="r">MTD Sales</th>
+              <th className="r">Balance</th>
+              <th className="r">% Achieved</th>
+              <th className="r">Projected EOM</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...managerData].sort((a,b) => b.pct - a.pct).map(mg => {
+              const mgProj = daysGone > 0 && mg.target > 0 ? +((mg.mtd/daysGone)*daysTotal/mg.target*100).toFixed(1) : 0;
+              return (
+                <tr key={mg.name}>
+                  <td style={{ fontWeight: 600 }}>{mg.name}</td>
+                  <td className="r">AED {fmtFull(mg.target)}</td>
+                  <td className="r pr-blue">AED {fmtFull(mg.mtd)}</td>
+                  <td className="r pr-amber">AED {fmtFull(bal(mg.target, mg.mtd))}</td>
+                  <td className={`r ${mg.pct >= timeGonePct ? "pr-green" : mg.pct >= 35 ? "pr-amber" : "pr-red"}`} style={{ fontWeight:700 }}>{mg.pct.toFixed(1)}%</td>
+                  <td className={`r ${mgProj >= 100 ? "pr-green" : mgProj >= 80 ? "pr-amber" : "pr-red"}`} style={{ fontWeight:600 }}>{mgProj.toFixed(1)}%</td>
+                </tr>
+              );
+            })}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>Total</td>
+              <td className="r">AED {fmtFull(overallKPIs.totalTarget)}</td>
+              <td className="r pr-blue">AED {fmtFull(overallKPIs.totalMTD)}</td>
+              <td className="r pr-amber">AED {fmtFull(bal(overallKPIs.totalTarget, overallKPIs.totalMTD))}</td>
+              <td className="r" style={{ fontWeight:700 }}>{overallKPIs.achievementPct.toFixed(1)}%</td>
+              <td className="r" style={{ fontWeight:700 }}>{projectedPct.toFixed(1)}%</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      {/* 3 — Supervisor Performance */}
+      <div className="pr-section pr-page-break">
+        <h2>Supervisor Performance</h2>
+        <table className="pr-table">
+          <thead>
+            <tr>
+              <th>Supervisor</th>
+              <th className="r">Target</th>
+              <th className="r">MTD Sales</th>
+              <th className="r">Balance</th>
+              <th className="r">% Achieved</th>
+              <th className="r">Projected EOM</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...supervisorWithProj].sort((a,b) => b.pct - a.pct).map(sv => (
+              <tr key={sv.name}>
+                <td style={{ fontWeight:600 }}>{sv.name}</td>
+                <td className="r">AED {fmtFull(sv.target)}</td>
+                <td className="r pr-blue">AED {fmtFull(sv.mtd)}</td>
+                <td className="r pr-amber">AED {fmtFull(bal(sv.target, sv.mtd))}</td>
+                <td className={`r ${sv.pct >= timeGonePct ? "pr-green" : sv.pct >= 35 ? "pr-amber" : "pr-red"}`} style={{ fontWeight:700 }}>{sv.pct.toFixed(1)}%</td>
+                <td className={`r ${sv.proj >= 100 ? "pr-green" : sv.proj >= 80 ? "pr-amber" : "pr-red"}`} style={{ fontWeight:600 }}>{sv.proj.toFixed(1)}%</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>Total</td>
+              <td className="r">AED {fmtFull(overallKPIs.totalTarget)}</td>
+              <td className="r pr-blue">AED {fmtFull(overallKPIs.totalMTD)}</td>
+              <td className="r pr-amber">AED {fmtFull(bal(overallKPIs.totalTarget, overallKPIs.totalMTD))}</td>
+              <td className="r" style={{ fontWeight:700 }}>{overallKPIs.achievementPct.toFixed(1)}%</td>
+              <td className="r" style={{ fontWeight:700 }}>{projectedPct.toFixed(1)}%</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      {/* 4 — Key Account Managers */}
+      <div className="pr-section">
+        <h2>Key Account Managers</h2>
+        <table className="pr-table">
+          <thead>
+            <tr>
+              <th>KAM</th>
+              <th>Customer Group</th>
+              <th className="r">Target</th>
+              <th className="r">MTD Sales</th>
+              <th className="r">Balance</th>
+              <th className="r">% Achieved</th>
+            </tr>
+          </thead>
+          <tbody>
+            {keyAccountsData.map((ka, i) => (
+              <tr key={i}>
+                <td style={{ fontWeight:600 }}>{ka.kam}</td>
+                <td style={{ color:"#64748b", fontSize:9 }}>{ka.group}</td>
+                <td className="r">AED {fmtFull(ka.target)}</td>
+                <td className="r pr-blue">AED {fmtFull(ka.mtd)}</td>
+                <td className="r pr-amber">AED {fmtFull(bal(ka.target, ka.mtd))}</td>
+                <td className={`r ${ka.pct >= timeGonePct ? "pr-green" : ka.pct >= 35 ? "pr-amber" : "pr-red"}`} style={{ fontWeight:700 }}>{ka.pct.toFixed(1)}%</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colSpan={2}>Grand Total</td>
+              <td className="r">AED {fmtFull(keyAccountsData.reduce((s,d)=>s+d.target,0))}</td>
+              <td className="r pr-blue">AED {fmtFull(keyAccountsData.reduce((s,d)=>s+d.mtd,0))}</td>
+              <td className="r pr-amber">AED {fmtFull(keyAccountsData.reduce((s,d)=>s+bal(d.target,d.mtd),0))}</td>
+              <td className="r" style={{ fontWeight:700 }}>
+                {(keyAccountsData.reduce((s,d)=>s+d.mtd,0)/keyAccountsData.reduce((s,d)=>s+d.target,0)*100).toFixed(1)}%
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      {/* Report footer */}
+      <div style={{ borderTop: "1px solid #e2e8f0", paddingTop: 6, marginTop: 8, fontSize: 8, color: "#94a3b8" }}>
+        Generated from SALES_VS._TARGET Google Sheet · {reportDate} · Retail Channel
+      </div>
+    </div>
+    </>
   );
 }
