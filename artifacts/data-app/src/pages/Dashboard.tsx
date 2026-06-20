@@ -7,6 +7,8 @@ import {
 import {
   supervisorData,
   supervisorBrandSplit,
+  supervisorBrandTargetSplit,
+  managerData,
   keyAccountsData,
   brandData,
   salesExecData,
@@ -82,7 +84,7 @@ function KpiCard({
   );
 }
 
-type Tab = "overview" | "supervisors" | "brands" | "accounts";
+type Tab = "overview" | "managerkpi" | "supervisors" | "brands" | "accounts";
 
 export default function Dashboard() {
   const [activeTab, setActiveTab] = useState<Tab>("overview");
@@ -105,10 +107,11 @@ export default function Dashboard() {
     : [...new Set(salesExecData.filter(d => d.supervisor === execFilter).map(d => d.name))];
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: "overview",    label: "Overview" },
-    { id: "supervisors", label: "Supervisor Detail" },
-    { id: "brands",      label: "Brand Performance" },
-    { id: "accounts",    label: "Key Accounts" },
+    { id: "overview",   label: "Overview" },
+    { id: "managerkpi", label: "Manager KPI" },
+    { id: "supervisors",label: "Supervisor Detail" },
+    { id: "brands",     label: "Brand Performance" },
+    { id: "accounts",   label: "Key Accounts" },
   ];
 
   const achievedMTD = overallKPIs.totalMTD;
@@ -234,11 +237,11 @@ export default function Dashboard() {
 
               {/* Supervisor Target vs MTD */}
               <div className="lg:col-span-2 bg-card border border-border rounded-xl p-4">
-                <h2 className="text-sm font-semibold text-foreground mb-3">Supervisor: Target vs MTD Sales</h2>
+                <h2 className="text-sm font-semibold text-foreground mb-3">Manager: Target vs MTD Sales</h2>
                 <ResponsiveContainer width="100%" height={180}>
-                  <BarChart data={[...supervisorData].sort((a, b) => b.target - a.target)} barSize={12} barGap={2}>
+                  <BarChart data={[...managerData].sort((a, b) => b.target - a.target)} barSize={28} barGap={4}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
-                    <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+                    <XAxis dataKey="name" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
                     <YAxis tickFormatter={fmt} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={48} />
                     <Tooltip content={<CustomTooltip />} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
@@ -527,6 +530,114 @@ export default function Dashboard() {
               </div>
             </div>
           </>
+        )}
+
+        {/* ─── MANAGER KPI TAB ─── */}
+        {activeTab === "managerkpi" && (
+          <div className="space-y-6">
+            {/* Manager summary cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {[...managerData].sort((a, b) => b.target - a.target).map(mg => (
+                <div key={mg.name} className="bg-card border border-border rounded-xl p-4">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs text-muted-foreground uppercase tracking-wide">Manager</span>
+                    <span className={`text-sm font-bold ${pctColor(mg.pct)}`}>{mg.pct.toFixed(1)}%</span>
+                  </div>
+                  <p className="text-lg font-bold text-foreground">{mg.name}</p>
+                  <div className="mt-3 space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-muted-foreground">Target</span>
+                      <span className="font-medium text-foreground">AED {fmt(mg.target)}</span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-muted-foreground">MTD Sales</span>
+                      <span className="font-medium text-blue-600">AED {fmt(mg.mtd)}</span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-muted-foreground">Balance</span>
+                      <span className="font-medium text-amber-600">AED {fmt(mg.target - mg.mtd)}</span>
+                    </div>
+                  </div>
+                  <div className="mt-3 h-2 bg-muted rounded-full overflow-hidden">
+                    <div className={`h-full rounded-full ${pctBg(mg.pct)}`} style={{ width: `${Math.min(mg.pct, 100)}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Indomie vs Other Brands TARGET stacked bar */}
+            <div className="bg-card border border-border rounded-xl p-5">
+              <h2 className="text-sm font-semibold text-foreground mb-1">Indomie vs Other Brands — Target by Supervisor</h2>
+              <p className="text-xs text-muted-foreground mb-4">Grouped by manager · all 13 supervisors</p>
+              <ResponsiveContainer width="100%" height={420}>
+                <BarChart data={supervisorBrandTargetSplit} barSize={20} layout="vertical">
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
+                  <XAxis type="number" tickFormatter={fmt} tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
+                  <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={90} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Bar dataKey="indomie" name="Indomie Target"      stackId="a" fill={COLORS.blue}   radius={[0,0,0,0]} />
+                  <Bar dataKey="other"   name="Other Brands Target" stackId="a" fill={COLORS.purple} radius={[0,3,3,0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Brand target breakdown table */}
+            <div className="bg-card border border-border rounded-xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-border">
+                <h2 className="text-sm font-semibold text-foreground">Brand Target Breakdown by Supervisor</h2>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm table-fixed">
+                  <thead>
+                    <tr className="bg-muted/50">
+                      <th className="text-left px-5 py-3 font-medium text-muted-foreground w-24">Manager</th>
+                      <th className="text-left px-5 py-3 font-medium text-muted-foreground w-28">Supervisor</th>
+                      <th className="text-right px-5 py-3 font-medium text-muted-foreground w-[22%]">Indomie Target</th>
+                      <th className="text-right px-5 py-3 font-medium text-muted-foreground w-[22%]">Other Brands Target</th>
+                      <th className="text-right px-5 py-3 font-medium text-muted-foreground w-[18%]">Total Target</th>
+                      <th className="text-right px-5 py-3 font-medium text-muted-foreground w-[12%] whitespace-nowrap">Indomie %</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {supervisorBrandTargetSplit.map((sv, i) => (
+                      <tr key={sv.name} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
+                        <td className="px-5 py-3 text-xs font-medium text-muted-foreground">{sv.manager}</td>
+                        <td className="px-5 py-3 font-medium text-foreground">{sv.name}</td>
+                        <td className="px-5 py-3 text-right text-blue-600 whitespace-nowrap">AED {fmtFull(sv.indomie)}</td>
+                        <td className="px-5 py-3 text-right text-purple-600 whitespace-nowrap">AED {fmtFull(sv.other)}</td>
+                        <td className="px-5 py-3 text-right font-medium text-foreground whitespace-nowrap">AED {fmtFull(sv.total)}</td>
+                        <td className="px-5 py-3 text-right text-muted-foreground whitespace-nowrap">
+                          {sv.total > 0 ? `${((sv.indomie / sv.total) * 100).toFixed(0)}%` : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="border-t border-border">
+                    <tr className="bg-muted/50 font-semibold">
+                      <td className="px-5 py-3 text-foreground" colSpan={2}>Total</td>
+                      <td className="px-5 py-3 text-right text-blue-600 whitespace-nowrap">
+                        AED {fmtFull(supervisorBrandTargetSplit.reduce((s, d) => s + d.indomie, 0))}
+                      </td>
+                      <td className="px-5 py-3 text-right text-purple-600 whitespace-nowrap">
+                        AED {fmtFull(supervisorBrandTargetSplit.reduce((s, d) => s + d.other, 0))}
+                      </td>
+                      <td className="px-5 py-3 text-right text-foreground whitespace-nowrap">
+                        AED {fmtFull(supervisorBrandTargetSplit.reduce((s, d) => s + d.total, 0))}
+                      </td>
+                      <td className="px-5 py-3 text-right text-muted-foreground whitespace-nowrap">
+                        {(() => {
+                          const ti = supervisorBrandTargetSplit.reduce((s, d) => s + d.indomie, 0);
+                          const tt = supervisorBrandTargetSplit.reduce((s, d) => s + d.total, 0);
+                          return `${((ti / tt) * 100).toFixed(0)}%`;
+                        })()}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
         )}
 
         {/* ─── BRAND PERFORMANCE TAB ─── */}

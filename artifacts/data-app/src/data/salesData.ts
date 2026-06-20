@@ -113,6 +113,30 @@ export const salesExecData = [
   { supervisor: "Sara Moeel", name: "E-COMMERCE", zone: "Z0500", target: 13172068, mtd: 7431206, pct: 56.4 },
 ];
 
+export const managerData = [
+  { name: "Richard",  target: 22119048, mtd: 12410716, pct: 56.1 },
+  { name: "Jihad",   target: 11998694, mtd: 6858065,  pct: 57.2 },
+  { name: "Dario",   target: 19149030, mtd: 6953633,  pct: 36.3 },
+  { name: "Sarah M.",target: 13172068, mtd: 7431206,  pct: 56.4 },
+];
+
+// Indomie Target + Other Brands Target per supervisor (from Manager KPI / Supervisor Summary sheets)
+export const supervisorBrandTargetSplit = [
+  { name: "Richard",   manager: "Richard",  indomie: 2873614,  other: 13560471, total: 16434085 },
+  { name: "Hadi",     manager: "Richard",  indomie: 1649177,  other: 4035786,  total: 5684963  },
+  { name: "Naushad",  manager: "Jihad",    indomie: 2164715,  other: 4160007,  total: 6324722  },
+  { name: "Fares",    manager: "Jihad",    indomie: 1024077,  other: 1611122,  total: 2635199  },
+  { name: "Tehsin",   manager: "Jihad",    indomie: 857113,   other: 1159987,  total: 2017100  },
+  { name: "Reza",     manager: "Jihad",    indomie: 516870,   other: 504803,   total: 1021673  },
+  { name: "Latheef",  manager: "Dario",    indomie: 2527245,  other: 1932304,  total: 4459549  },
+  { name: "Ivica",    manager: "Dario",    indomie: 784950,   other: 1547026,  total: 2331976  },
+  { name: "Sajith",   manager: "Dario",    indomie: 895220,   other: 945780,   total: 1841000  },
+  { name: "Affan",    manager: "Dario",    indomie: 3632858,  other: 4704143,  total: 8337001  },
+  { name: "Hani",     manager: "Dario",    indomie: 72191,    other: 1407313,  total: 1479504  },
+  { name: "OOH/Dario",manager: "Dario",    indomie: 0,        other: 700000,   total: 700000   },
+  { name: "Sara Moeel",manager: "Sarah M.",indomie: 1326696,  other: 11845372, total: 13172068 },
+];
+
 export const supervisorBrandSplit = [
   { name: "Richard",  indomie: 1107784, other: 8123390, total: 9231174, target: 16434085, pct: 56.2 },
   { name: "Naushad", indomie: 1268602, other: 2980989, total: 4249591, target: 6324722,  pct: 67.2 },
