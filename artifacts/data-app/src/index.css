@@ -391,6 +391,15 @@
   }
 }
 
+/* ── Card shadows ───────────────────────────────────────────────────── */
+.bg-card.border,
+.bg-card.border-border {
+  box-shadow:
+    0 1px 3px 0 rgb(0 0 0 / 0.10),
+    0 4px 12px -2px rgb(0 0 0 / 0.10),
+    0 0 0 1px rgb(0 0 0 / 0.03);
+}
+
 /* ── Print / PDF styles ─────────────────────────────────────────────── */
 .screen-only { display: block; }
 .print-only  { display: none;  }
