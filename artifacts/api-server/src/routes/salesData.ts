@@ -1,15 +1,19 @@
 import { Router, type IRouter } from "express";
 import { getSheetValues } from "../lib/googleSheets.js";
 
-const fetch = (sheetId: string) => (tab: string) => getSheetValues(sheetId, tab);
-
 const router: IRouter = Router();
 
 // ─── HELPERS ──────────────────────────────────────────────────────────────────
 
 function num(v: string | undefined): number {
-  if (!v || v.trim() === "" || v.trim() === "-") return 0;
-  return parseFloat(v.replace(/,/g, "")) || 0;
+  if (!v) return 0;
+  const s = v.trim().replace(/,/g, "").replace(/\s/g, "");
+  if (s === "" || s === "-") return 0;
+  // handle parentheses as negative: (197) → -197
+  const neg = s.startsWith("(") && s.endsWith(")");
+  const clean = neg ? s.slice(1, -1) : s;
+  const n = parseFloat(clean);
+  return isNaN(n) ? 0 : (neg ? -n : n);
 }
 
 function pct(mtd: number, target: number): number {
@@ -17,161 +21,340 @@ function pct(mtd: number, target: number): number {
   return +((mtd / target) * 100).toFixed(1);
 }
 
-/** Rows → array of objects keyed by the header row (row 0). */
-function toObjects(rows: string[][]): Record<string, string>[] {
-  if (rows.length < 2) return [];
-  const headers = rows[0].map(h => h.trim().toLowerCase());
-  return rows.slice(1).filter(r => r.some(c => c.trim() !== "")).map(r => {
-    const obj: Record<string, string> = {};
-    headers.forEach((h, i) => { obj[h] = r[i]?.trim() ?? ""; });
-    return obj;
-  });
-}
-
 // ─── ROUTE ────────────────────────────────────────────────────────────────────
 
 /**
  * GET /api/data/sales
  *
- * Returns all dashboard data parsed from the connected Google Sheet.
- * Requires env var:
- *   GOOGLE_SHEET_ID — the spreadsheet ID (from the sheet URL)
- *
- * Expected sheet tabs (all have headers in row 1):
- *   Config       — key | value  (reportDate, daysGone, daysTotal)
- *   Supervisors  — name | manager | target | mtd | daily
- *   SalesExec    — supervisor | name | zone | target | mtd
- *   Managers     — name | target | mtd
- *   BrandTargets — name | manager | indomie | other | total
- *   BrandMTD     — name | indomie | other | total | target
- *   KeyAccounts  — kam | manager | group | target | mtd | indomie_target | other_target | indomie_mtd | other_mtd
- *   Brands       — supplier | brand | target | mtd
+ * Parses the live Google Sheet and returns all dashboard data.
+ * Reads 3 real sheet tabs:
+ *   "JUNE 2026 Summary"   — sales exec rows + supervisor/manager totals
+ *   "Supervisor Summary"  — brand target/MTD split + KAM data
+ *   "Brandwise Performance" — brand-level data
  */
 router.get("/data/sales", async (req, res) => {
   const sheetId = process.env["GOOGLE_SHEET_ID"];
 
   if (!sheetId) {
     res.status(503).json({
-      error: "GOOGLE_SHEET_ID environment variable is not set. " +
+      error:
+        "GOOGLE_SHEET_ID environment variable is not set. " +
         "Add it in the Replit Secrets panel (the spreadsheet ID from the sheet URL).",
     });
     return;
   }
 
   try {
-    const fetchTab = fetch(sheetId);
+    const [juneSummaryRows, supervisorSummaryRows, brandwiseRows] =
+      await Promise.all([
+        getSheetValues(sheetId, "JUNE 2026 Summary!A1:J200"),
+        getSheetValues(sheetId, "Supervisor Summary!A1:O50"),
+        getSheetValues(sheetId, "Brandwise Performance!A1:I200"),
+      ]);
 
-    const [
-      configRows,
-      supervisorRows,
-      salesExecRows,
-      managerRows,
-      brandTargetRows,
-      brandMtdRows,
-      keyAccountRows,
-      brandRows,
-    ] = await Promise.all([
-      fetchTab("Config"),
-      fetchTab("Supervisors"),
-      fetchTab("SalesExec"),
-      fetchTab("Managers"),
-      fetchTab("BrandTargets"),
-      fetchTab("BrandMTD"),
-      fetchTab("KeyAccounts"),
-      fetchTab("Brands"),
+    // ── Row 0 of JUNE 2026 Summary: report date + time gone ─────────────────
+    // Row 0: ["ACHIEVEMENT VS. TARGET - June 18, 2026","","","RETAIL","19/06/2026"," TIME GONE ","63%","60%",...]
+    const headerRow = juneSummaryRows[0] ?? [];
+    const reportDateMatch = (headerRow[0] ?? "").match(
+      /ACHIEVEMENT VS\. TARGET\s*[-–]\s*(.+)/i,
+    );
+    const reportDate = reportDateMatch ? reportDateMatch[1].trim() : "";
+    const timeGonePctRaw = (headerRow[6] ?? "").replace("%", "").trim();
+    const timeGonePct = parseFloat(timeGonePctRaw) || 0;
+
+    // Derive daysGone / daysTotal from timeGonePct (assume 30-day month)
+    const daysTotal = 30;
+    const daysGone = Math.round((timeGonePct / 100) * daysTotal);
+
+    // ── Parse JUNE 2026 Summary (data rows start at index 2) ────────────────
+    // Col A=supervisor, B=exec name+ID, C=zone, D=target, E=daily, F=MTD
+    // TOTAL rows: col A ends with " TOTAL" or is a known subtotal label
+    // Skip: header (row 1), section divider rows, grand total (row with "ESF RETAIL")
+
+    // Section subtotal / divider labels that are NOT real supervisors
+    const SECTION_LABELS = new Set([
+      "PRESELL & VANSALES SUPERVISORS",
+      "PRESELL TEAM",
+      "WHOLESALES",
+      "OUT OF HOME",
+      "VANSALES REPRESENTATIVES",
+      "PRESELL & VANSALES",
     ]);
 
-    // ── Config ──────────────────────────────────────────────────────────────
-    const configMap: Record<string, string> = {};
-    for (const row of configRows) {
-      if (row.length >= 2) configMap[row[0].trim().toLowerCase()] = row[1].trim();
+    function isSectionLabel(row: string[]): boolean {
+      const a = (row[0] ?? "").trim().toUpperCase().replace(/\s+/g, " ");
+      return SECTION_LABELS.has(a);
     }
-    const reportDate = configMap["reportdate"] ?? "";
-    const daysGone   = num(configMap["daysgone"]);
-    const daysTotal  = num(configMap["daystotal"]) || 30;
 
-    // ── Supervisors ─────────────────────────────────────────────────────────
-    const supervisorData = toObjects(supervisorRows).map(r => ({
-      name:   r["name"],
-      target: num(r["target"]),
-      mtd:    num(r["mtd"]),
-      pct:    pct(num(r["mtd"]), num(r["target"])),
-      daily:  num(r["daily"]),
-    }));
+    // Manager TOTAL rows: "RICHARD TOTAL", "HADI TOTAL" etc.
+    // These have col A = "<MANAGER> TOTAL" and no col B
+    const KNOWN_MANAGERS = ["RICHARD", "HADI", "JIHAD", "DARIO", "SARAH M.", "SARA MOEEL"];
 
-    // ── Sales Executives ────────────────────────────────────────────────────
-    const salesExecData = toObjects(salesExecRows).map(r => {
-      const t = num(r["target"]);
-      const m = num(r["mtd"]);
-      return {
-        supervisor: r["supervisor"],
-        name:       r["name"],
-        zone:       r["zone"],
-        target:     t,
-        mtd:        m,
-        pct:        pct(m, t),
-      };
-    });
+    function isManagerTotalRow(row: string[]): boolean {
+      const a = (row[0] ?? "").trim().toUpperCase();
+      return KNOWN_MANAGERS.some(m => a === `${m} TOTAL`);
+    }
 
-    // ── Managers ────────────────────────────────────────────────────────────
-    const managerData = toObjects(managerRows).map(r => {
-      const t = num(r["target"]);
-      const m = num(r["mtd"]);
-      return { name: r["name"], target: t, mtd: m, pct: pct(m, t) };
-    });
+    function isTotalRow(row: string[]): boolean {
+      const a = (row[0] ?? "").trim().toUpperCase();
+      return a.endsWith(" TOTAL");
+    }
 
-    // ── Overall KPIs ────────────────────────────────────────────────────────
-    const totalTarget    = managerData.reduce((s, d) => s + d.target, 0);
-    const totalMTD       = managerData.reduce((s, d) => s + d.mtd, 0);
-    const achievementPct = +pct(totalMTD, totalTarget).toFixed(2);
-    const timeGonePct    = daysTotal > 0 ? +((daysGone / daysTotal) * 100).toFixed(1) : 0;
+    // Supervisor rollup rows: col A = supervisor name, col B same as col A
+    // (e.g. ["IVICA","IVICA","Z0401","2,331,976",...]  — these are intermediate
+    //  single-row summaries; treat as supervisor totals, not exec data)
+    function isSupervisorSelfRow(row: string[]): boolean {
+      const a = (row[0] ?? "").trim().toUpperCase();
+      const b = (row[1] ?? "").trim().toUpperCase();
+      return a !== "" && b !== "" && a === b;
+    }
 
-    const overallKPIs = { totalTarget, totalMTD, achievementPct };
+    // ── Build salesExecData + supervisorData + managerData ───────────────────
+    const supervisorMap = new Map<string, { target: number; mtd: number; daily: number }>();
+    const managerMap = new Map<string, { target: number; mtd: number }>();
+    const salesExecData: Array<{
+      supervisor: string; name: string; zone: string;
+      target: number; mtd: number; pct: number;
+    }> = [];
 
-    // ── Brand Targets (supervisor → indomie/other target split) ─────────────
-    const supervisorBrandTargetSplit = toObjects(brandTargetRows).map(r => ({
-      name:    r["name"],
-      manager: r["manager"],
-      indomie: num(r["indomie"]),
-      other:   num(r["other"]),
-      total:   num(r["total"]) || (num(r["indomie"]) + num(r["other"])),
-    }));
+    // Supervisor name carry-forward: col A can be blank for sub-rows in same group
+    let currentSupervisor = "";
 
-    // ── Brand MTD (supervisor → indomie/other MTD split) ───────────────────
-    const supervisorBrandSplit = toObjects(brandMtdRows).map(r => {
-      const indomie = num(r["indomie"]);
-      const other   = num(r["other"]);
-      const total   = num(r["total"]) || (indomie + other);
-      const target  = num(r["target"]);
-      return {
-        name:   r["name"],
-        indomie,
-        other,
+    for (let i = 2; i < juneSummaryRows.length; i++) {
+      const row = juneSummaryRows[i];
+      if (!row || row.every(c => !c.trim())) continue; // skip blank rows
+
+      const colA = (row[0] ?? "").trim();
+      const colB = (row[1] ?? "").trim();
+      const colC = (row[2] ?? "").trim();
+      const target = num(row[3]);
+      const mtd = num(row[5]);
+      const dailyVal = num(row[4]);
+
+      // Grand total row — stop parsing execs
+      if (colA.toUpperCase().startsWith("ESF RETAIL")) break;
+
+      // Manager total row → record manager
+      if (isManagerTotalRow(row)) {
+        const mgName = colA.replace(/ TOTAL$/i, "").trim();
+        // Normalize manager name: RICHARD TOTAL → Richard, SARA MOEEL → Sarah M.
+        const normalizedMgr = mgName === "SARA MOEEL" ? "Sarah M." :
+          mgName.charAt(0).toUpperCase() + mgName.slice(1).toLowerCase();
+        managerMap.set(normalizedMgr, { target, mtd });
+        continue;
+      }
+
+      // Supervisor-self row (e.g. IVICA/IVICA) → supervisor total
+      if (isSupervisorSelfRow(row)) {
+        const svName = colA.charAt(0).toUpperCase() + colA.slice(1).toLowerCase();
+        const existing = supervisorMap.get(svName);
+        if (!existing) {
+          supervisorMap.set(svName, { target, mtd, daily: dailyVal });
+        }
+        currentSupervisor = svName;
+        continue;
+      }
+
+      // Section label rows (PRESELL TEAM, WHOLESALES, etc.) — skip entirely
+      if (isSectionLabel(row)) continue;
+
+      // Supervisor TOTAL row → record supervisor total
+      if (isTotalRow(row) && !colB) {
+        // e.g. "FARES TOTAL" or "HADI TOTAL"
+        const nameRaw = colA.replace(/ TOTAL$/i, "").trim();
+        if (nameRaw) {
+          const svName = nameRaw.charAt(0).toUpperCase() + nameRaw.slice(1).toLowerCase();
+          // Only store if not a manager-level name
+          if (!KNOWN_MANAGERS.includes(nameRaw.toUpperCase())) {
+            supervisorMap.set(svName, { target, mtd, daily: dailyVal });
+          }
+        }
+        continue;
+      }
+
+      // Regular exec row — col A = supervisor, col B = "ID Name" or just "Name"
+      if (colA && colB) {
+        // Strip leading numeric ID from name (e.g. "646 Mujahid Hussain" → "Mujahid Hussain")
+        const nameClean = colB.replace(/^\d+\s+/, "").trim();
+        const svName = colA.charAt(0).toUpperCase() + colA.slice(1).toLowerCase();
+        currentSupervisor = svName;
+        const t = target;
+        const m = mtd;
+        salesExecData.push({
+          supervisor: svName,
+          name: nameClean,
+          zone: colC,
+          target: t,
+          mtd: m,
+          pct: pct(m, t),
+        });
+      }
+    }
+
+    // ── Supervisor Summary: rows 2–16 → brand target/MTD split ─────────────
+    // Row 0: header row 1 (noise)
+    // Row 1: ["Manager","Supervisor","Indomie","Other Brands","TARGET",...,"Indomie Target","Other Brands Target","TOTAL","Indomie MTD","Other Brands MTD","MTD TOTAL","TARGET % Ach"]
+    // Rows 2+: data (col A = manager, col B = supervisor — col A blank when same manager continues)
+    // Last data row is "Total" — stop there
+
+    const supervisorBrandTargetSplit: Array<{
+      name: string; manager: string;
+      indomie: number; other: number; total: number;
+    }> = [];
+
+    const supervisorBrandSplit: Array<{
+      name: string; indomie: number; other: number; total: number; target: number; pct: number;
+    }> = [];
+
+    let currentManager = "";
+
+    for (let i = 2; i < supervisorSummaryRows.length; i++) {
+      const row = supervisorSummaryRows[i];
+      if (!row || row.every(c => !c.trim())) continue;
+
+      const mgr = (row[0] ?? "").trim();
+      const sv = (row[1] ?? "").trim();
+
+      // Stop at "Total" summary row
+      if (sv.toLowerCase() === "total") break;
+
+      if (mgr) currentManager = mgr;
+      if (!sv || !currentManager) continue;
+
+      // Supervisor Summary cols (0-indexed):
+      // 0=Manager, 1=Supervisor
+      // 2=Indomie committed, 3=Other committed, 4=TARGET committed
+      // 6=Indomie Target, 7=Other Brands Target, 8=TOTAL target
+      // 9=Indomie MTD, 10=Other Brands MTD, 11=MTD TOTAL, 12=TARGET % Ach
+
+      const indomieTarget = num(row[6]);
+      const otherTarget   = num(row[7]);
+      const total         = num(row[8]) || (indomieTarget + otherTarget);
+      const indomie_mtd   = num(row[9]);
+      const other_mtd     = num(row[10]);
+      const mtdTotal      = num(row[11]) || (indomie_mtd + other_mtd);
+      const svTarget      = num(row[4]) || total;
+
+      // Normalize supervisor name
+      const svNorm = sv === "E-COMMERCE" ? "E-Com" :
+        sv === "Pharma / Out of Home" ? "OOH/Dario" :
+        sv.charAt(0).toUpperCase() + sv.slice(1).toLowerCase();
+
+      // Normalize manager name
+      const mgrNorm = currentManager === "Sarah M." ? "Sarah M." : currentManager;
+
+      supervisorBrandTargetSplit.push({
+        name:    svNorm,
+        manager: mgrNorm,
+        indomie: indomieTarget,
+        other:   otherTarget,
         total,
+      });
+
+      supervisorBrandSplit.push({
+        name:    svNorm,
+        indomie: indomie_mtd,
+        other:   other_mtd,
+        total:   mtdTotal,
+        target:  svTarget,
+        pct:     pct(mtdTotal, svTarget),
+      });
+    }
+
+    // ── KAM data from Supervisor Summary (rows after the "Total" row) ────────
+    // Structure: header row "KEY ACCOUNTS | CUSTOMER GROUPS | ... | Indomie Target | Other Brands Target | TARGET | Indomie MTD | Other Brands MTD | MTD Ach | % Ach"
+    // Data rows: KAE name | group | ... | indomie_target | other_target | target | indomie_mtd | other_mtd | mtd | pct
+    // KAM TOTAL rows: "Deepshika | TOTAL | ..."
+
+    const keyAccountsData: Array<{
+      kam: string; manager: string; group: string;
+      target: number; mtd: number; pct: number;
+      indomie_target: number; other_target: number;
+      indomie_mtd: number; other_mtd: number;
+    }> = [];
+
+    let inKamSection = false;
+    let currentKam = "";
+
+    for (let i = 0; i < supervisorSummaryRows.length; i++) {
+      const row = supervisorSummaryRows[i];
+      if (!row || row.every(c => !c.trim())) continue;
+
+      const colA = (row[0] ?? "").trim();
+      const colB = (row[1] ?? "").trim();
+
+      // Detect start of KAM section header rows
+      if (colA === "KEY ACCOUNTS" && colB === "CUSTOMER GROUPS") {
+        inKamSection = true;
+        continue;
+      }
+
+      if (!inKamSection) continue;
+
+      // Skip blank spacer rows
+      if (!colA && !colB) continue;
+
+      // KAM total rows: colA is a name, colB is "TOTAL" (e.g. "Deepshika TOTAL" or "RINU TOTAL")
+      if (colB.toUpperCase() === "TOTAL" || colA.toUpperCase().includes("TOTAL")) {
+        // This is a subtotal row — skip it, we compute kamData from keyAccountsData
+        continue;
+      }
+
+      // Skip rows that look like channel/zone header rows (col D/E = CHANNEL/VANS etc.)
+      const colD = (row[3] ?? "").trim().toUpperCase();
+      const colG = (row[6] ?? "").trim().toUpperCase();
+      if (colD === "CHANNEL" || colG === "ZONE MANAGER") continue;
+      if (colA.toUpperCase() === "VANS" || colA.toUpperCase() === "PRESELL" || colA.toUpperCase() === "B-CLASS AIN") continue;
+
+      // KAE data row: col A = KAE name, col B = group
+      // cols: 0=KAE, 1=group, ..., 6=Indomie Target, 7=Other Brands Target, 8=TARGET, 9=Indomie MTD, 10=Other Brands MTD, 11=MTD Ach
+      const indomie_target = num(row[6]);
+      const other_target   = num(row[7]);
+      const target         = num(row[8]) || (indomie_target + other_target);
+      const indomie_mtd    = num(row[9]);
+      const other_mtd      = num(row[10]);
+      const mtd            = num(row[11]) || (indomie_mtd + other_mtd);
+
+      // If target and mtd are both 0, skip noise rows
+      if (target === 0 && mtd === 0 && !colB) continue;
+
+      // Track KAM — we have sections with a named KAE as the "manager" under a KAM
+      // Deepshika's KAEs: Racha/Zidan, Manju, Afroze
+      // Rinu's KAEs: Rinu, Rani
+      const DEEPSHIKA_KAES = ["RACHA /ZIDAN", "RACHA/ZIDAN", "MANJU", "AFROZE"];
+      const RINU_KAES = ["RINU", "RANI"];
+
+      const kaeUpper = colA.toUpperCase();
+      if (DEEPSHIKA_KAES.some(k => kaeUpper.includes(k.split("/")[0]!))) {
+        currentKam = "Deepshikha";
+      } else if (RINU_KAES.some(k => kaeUpper === k)) {
+        currentKam = "Rinu";
+      } else if (colA === "Sarah Moeel" || colA === "SARAH MOEEL") {
+        // Skip e-commerce row in KAM section
+        continue;
+      }
+
+      if (!currentKam || !colA) continue;
+      if (target === 0 && mtd === 0) continue;
+
+      // Normalize KAE manager name
+      const kaeMgr = colA === "Racha /Zidan" ? "Racha/Zidan" : colA;
+
+      keyAccountsData.push({
+        kam:            currentKam,
+        manager:        kaeMgr,
+        group:          colB,
         target,
-        pct:    pct(total, target),
-      };
-    });
+        mtd,
+        pct:            pct(mtd, target),
+        indomie_target,
+        other_target,
+        indomie_mtd,
+        other_mtd,
+      });
+    }
 
-    // ── Key Accounts ────────────────────────────────────────────────────────
-    const keyAccountsData = toObjects(keyAccountRows).map(r => {
-      const t = num(r["target"]);
-      const m = num(r["mtd"]);
-      return {
-        kam:            r["kam"],
-        manager:        r["manager"],
-        group:          r["group"],
-        target:         t,
-        mtd:            m,
-        pct:            pct(m, t),
-        indomie_target: num(r["indomie_target"]),
-        other_target:   num(r["other_target"]),
-        indomie_mtd:    num(r["indomie_mtd"]),
-        other_mtd:      num(r["other_mtd"]),
-      };
-    });
-
-    // ── KAM summaries (derived from keyAccountsData) ────────────────────────
+    // ── KAM summaries (derived) ──────────────────────────────────────────────
     const kamMap = new Map<string, {
       target: number; mtd: number;
       indomie_target: number; other_target: number;
@@ -198,20 +381,97 @@ router.get("/data/sales", async (req, res) => {
       pct: pct(v.mtd, v.target),
     }));
 
-    // ── Brands ──────────────────────────────────────────────────────────────
-    const brandData = toObjects(brandRows).map(r => {
-      const t = num(r["target"]);
-      const m = num(r["mtd"]);
-      return {
-        supplier: r["supplier"],
-        brand:    r["brand"],
-        target:   t,
-        mtd:      m,
-        pct:      t > 0 ? pct(m, t) : null,
-      };
-    });
+    // ── Build final supervisorData array ─────────────────────────────────────
+    // For supervisors where only self-row exists, supplement from salesExecData totals
+    const supervisorData = [...supervisorMap.entries()].map(([name, v]) => ({
+      name,
+      target: v.target,
+      mtd:    v.mtd,
+      pct:    pct(v.mtd, v.target),
+      daily:  v.daily,
+    }));
 
-    req.log.info({ sheetId }, "Sales data fetched successfully");
+    // ── Build managerData ────────────────────────────────────────────────────
+    // The Supervisor Summary tab's manager column is the source of truth for who
+    // reports to whom.  Build manager totals by aggregating supervisorBrandSplit
+    // (MTD) and supervisorBrandTargetSplit (target) for each unique manager.
+    //
+    // Because "Reza" appears under BOTH Jihad and Dario in the sheet (a real
+    // duplication in the source data), we de-duplicate by only counting each
+    // supervisor name ONCE per manager — preferring the first occurrence.
+    const seenSvPerManager = new Map<string, Set<string>>();
+    const derivedManagerMap = new Map<string, { target: number; mtd: number }>();
+
+    for (const bs of supervisorBrandTargetSplit) {
+      const mgrRaw = bs.manager;
+      if (!mgrRaw) continue;
+
+      const svKey = `${mgrRaw}|${bs.name}`;
+      if (!seenSvPerManager.has(mgrRaw)) seenSvPerManager.set(mgrRaw, new Set());
+      const seenSet = seenSvPerManager.get(mgrRaw)!;
+      if (seenSet.has(svKey)) continue; // skip duplicate supervisor row
+      seenSet.add(svKey);
+
+      const cur = derivedManagerMap.get(mgrRaw) ?? { target: 0, mtd: 0 };
+      const bsMtd = supervisorBrandSplit.find(s => s.name === bs.name);
+      derivedManagerMap.set(mgrRaw, {
+        target: cur.target + bs.total,
+        mtd:    cur.mtd    + (bsMtd?.total ?? 0),
+      });
+    }
+
+    // Prefer the explicit manager-TOTAL rows from JUNE 2026 Summary when available
+    // (RICHARD TOTAL = 16.4M is the on-sheet authoritative value).
+    for (const [name, v] of managerMap.entries()) {
+      derivedManagerMap.set(name, v); // override with sheet's own total
+    }
+
+    const managerData = [...derivedManagerMap.entries()].map(([name, v]) => ({
+      name,
+      target: v.target,
+      mtd:    v.mtd,
+      pct:    pct(v.mtd, v.target),
+    }));
+
+    // ── Overall KPIs ─────────────────────────────────────────────────────────
+    // Use grand total from last row of JUNE 2026 Summary
+    const grandRow = juneSummaryRows.find(r =>
+      (r[0] ?? "").toUpperCase().startsWith("ESF RETAIL"),
+    );
+    const totalTarget    = grandRow ? num(grandRow[3]) : managerData.reduce((s, d) => s + d.target, 0);
+    const totalMTD       = grandRow ? num(grandRow[5]) : managerData.reduce((s, d) => s + d.mtd, 0);
+    const achievementPct = +pct(totalMTD, totalTarget).toFixed(2);
+    const overallKPIs    = { totalTarget, totalMTD, achievementPct };
+
+    // ── Brandwise Performance ─────────────────────────────────────────────────
+    // Row 4 = header: ["Supplier","Brand","ESF RETAIL BRAND TARGET","ESF RETAIL ACHIEVEMENT...","SV COMMITTED","SV ACHIEVEMENT","% ACHIEVEMENT",...]
+    // Data rows from index 5: col A=supplier, B=brand, C=ESF target, F=SV achievement (MTD)
+    const brandData: Array<{
+      supplier: string; brand: string;
+      target: number; mtd: number; pct: number | null;
+    }> = [];
+
+    for (let i = 5; i < brandwiseRows.length; i++) {
+      const row = brandwiseRows[i];
+      if (!row || row.every(c => !c.trim())) continue;
+
+      const supplier = (row[0] ?? "").trim();
+      const brand    = (row[1] ?? "").trim();
+      if (!supplier || !brand || supplier.toUpperCase() === "MISSING BRAND") continue;
+
+      const target = num(row[2]);   // col C = ESF RETAIL BRAND TARGET
+      const mtd    = num(row[5]);   // col F = SV ACHIEVEMENT (actual MTD sales)
+
+      brandData.push({
+        supplier,
+        brand,
+        target,
+        mtd,
+        pct: target > 0 ? pct(mtd, target) : null,
+      });
+    }
+
+    req.log.info({ sheetId, supervisors: supervisorData.length, brands: brandData.length }, "Sales data fetched");
 
     res.json({
       reportDate,

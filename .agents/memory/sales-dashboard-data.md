@@ -1,22 +1,41 @@
 ---
-name: Sales dashboard data quirks (data-app)
-description: Non-obvious source-Excel parsing rules and where Richard's supervisor target comes from (Supervisor Summary sheet) for the Sales vs Target dashboard.
+name: Sales dashboard data quirks
+description: Real Google Sheet tab structure for the Sales vs Target Dashboard live parser
 ---
 
-Source: `attached_assets/SALES_VS._TARGET_*.xlsx`, sheet "JUNE 2026 Summary". Cols: A=SUPERVISOR group, B=SALES EXECUTIVE/ID, C=ZONE, D=TARGET, E=Daily Sales, F=MTD, G=% ACHIEVED. Blocks end in "[NAME] TOTAL" rows. Static data lives in `artifacts/data-app/src/data/salesData.ts`.
+## Sheet tabs used
+- **JUNE 2026 Summary** — row 0 = title+date+timeGonePct (col 6), row 1 = header, data rows start row 2
+- **Supervisor Summary** — row 0 = subheader, row 1 = real header, data rows 2–16 (manager col A carries forward), rows 20+ = KAM sections
+- **Brandwise Performance** — row 4 = header, data rows from row 5 (col A=supplier, B=brand, C=ESF target, F=SV achievement MTD)
 
-## Executive drill-down: exclude rollup rows
-Some supervisors (Ivica, Reza, Sajith, Hani) appear as a **rollup row where col A == col B** (e.g. "IVICA | IVICA | Z0401") that already equals the supervisor total, AND their individual execs are listed separately. Including both double-counts.
-**Rule:** when building `salesExecData`, skip rows where `colB.toUpperCase() === colA.toUpperCase()`. After this, each group's exec rows sum exactly to its supervisor total.
-**Why:** the architect caught Ivica/Reza/Sajith ~doubled vs `supervisorData`; verified the individual execs sum to the rollup.
+## JUNE 2026 Summary row types
+- **Exec rows**: col A = supervisor, col B = "ID Name" or "Name", col C = zone (Z0XXX), col D = target, col F = MTD
+- **Supervisor TOTAL rows**: col A = "FARES TOTAL" etc., no col B — only FARES, TEHSIN, NAUSHAD, LATHEEF, RICHARD, HADI have explicit TOTAL rows
+- **Supervisor self-rows**: col A = col B (e.g. "IVICA"/"IVICA") — single-row summary for IVICA, REZA, SAJITH, HANI
+- **Section labels** (skip, not real supervisors): "PRESELL & VANSALES SUPERVISORS", "PRESELL TEAM", "WHOLESALES", "OUT OF HOME", "VANSALES REPRESENTATIVES"
+- **Grand total row**: starts with "ESF RETAIL" — stop parsing here
 
-## Richard's supervisor target comes from the "Supervisor Summary" sheet
-Richard's per-executive rows all have target=0 in the "JUNE 2026 Summary" sheet (target only at group level). The authoritative supervisor target is in the **"Supervisor Summary" sheet, TARGET section**: Indomie Target + Other Brands Target = TOTAL. Richard's TOTAL = **16,434,085** (Indomie 2,873,614 + Other 13,560,471). Grand TOTAL of that section = 66,425,000.
-**Decision (current):** in `supervisorData`, Richard's `target` = 16434085, `pct` = 56.2 (9,231,174 / 16,434,085). He appears normally in the table and BOTH achievement-% charts. `supervisorData` is plain numbers (no `null`); an earlier "leave it empty / null" treatment was reversed per user — always source Richard's target from the Supervisor Summary sheet.
-**Drill-down caveat:** `salesExecData` Richard execs still have target=0 (no per-exec breakdown exists). Only the supervisor-level target is known.
+## Manager groupings (from Supervisor Summary col A)
+- Richard: ATEIA/ASHLEY, Hadi
+- Jihad: Naushad, Fares, Tehsin, Reza ← NOTE: Reza also appears under Dario (sheet duplication)
+- Dario: Latheef, Ivica, Reza, Sajith, Affan, Hani, Pharma/Out of Home
+- Sarah M.: E-COMMERCE
+- Manager totals from JUNE 2026 Summary TOTAL rows override the derived values (RICHARD = 16,434,085 is authoritative)
 
-## Supervisor universe
-13 groups exist in the source: Richard, Naushad, Hadi, Latheef, Affan, Fares, Tehsin, Ivica, Reza, Sajith, OOH/Dario, Hani, E-Commerce (=SARA MOEEL). `overallKPIs.totalTarget` already accounts for all 13 (incl. Hani 1.48M + E-Commerce 13.17M). Keep `supervisorData` and the drill-down groups in sync with this set.
+**Why:** Manager data is built from supervisorBrandTargetSplit; RICHARD/HADI TOTAL rows from JUNE 2026 Summary override since they are the sheet's own totals.
 
-## Tooling note
-xlsx parsing for analysis: `node` with `require('/home/runner/workspace/node_modules/xlsx/xlsx.js')` (the code_execution sandbox XLSX import and /tmp require both fail — use the full node_modules path).
+## KAM sections (Supervisor Summary, after Total row ~row 17)
+- Sections delimited by "KEY ACCOUNTS / CUSTOMER GROUPS" header rows
+- Deepshikha's KAEs: Racha/Zidan (C4), Manju (SPINNEYS/TCS), Afroze (AL WAFA etc.)
+- Rinu's KAEs: Rinu (AL MAYA/EMKE/UNION COOP), Rani (AJMAN COOP etc.)
+- Skip Sarah Moeel row and RINU TOTAL/channel header rows
+
+## Number formatting in sheets
+- Comma thousands: "2,635,199" — strip commas
+- Negative parentheses: "(197)" → -197
+- Spaces in cells: trim aggressively
+- #ERROR! cells: parse as 0
+- Percentages stored as "63%" strings — strip % and parse
+
+## Richard's supervisor target
+Richard's per-exec rows in JUNE 2026 Summary all have target=0. Authoritative target = 16,434,085 from RICHARD TOTAL row. `salesExecData` for Richard execs still have target=0 (no per-exec breakdown in sheet).
