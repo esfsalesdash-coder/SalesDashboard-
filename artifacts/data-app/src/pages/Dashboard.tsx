@@ -100,6 +100,18 @@ export default function Dashboard() {
     return { name: bs.name, manager: bs.manager, pct: sv?.pct ?? 0, mtd: sv?.mtd ?? 0, target: bs.total };
   });
 
+  // Join MTD brand split (supervisorBrandSplit) with TARGET brand split, in manager order
+  const brandPerfData = supervisorBrandTargetSplit
+    .map(bs => {
+      const splitName = bs.name === "Sara Moeel" ? "E-Com" : bs.name;
+      const ms = supervisorBrandSplit.find(s => s.name === splitName);
+      if (!ms) return null;
+      const indomie_pct = bs.indomie > 0 ? +(ms.indomie / bs.indomie * 100).toFixed(1) : 0;
+      const other_pct   = bs.other   > 0 ? +(ms.other   / bs.other   * 100).toFixed(1) : 0;
+      return { name: bs.name, manager: bs.manager, indomie_pct, other_pct, indomie_mtd: ms.indomie, other_mtd: ms.other, indomie_target: bs.indomie, other_target: bs.other };
+    })
+    .filter((d): d is NonNullable<typeof d> => d !== null);
+
   const supervisors = [...new Set(salesExecData.map(d => d.supervisor))];
   const filteredExecs = execFilter === "All"
     ? salesExecData
@@ -571,27 +583,56 @@ export default function Dashboard() {
             </div>
 
             {/* Indomie vs Other Brands TARGET stacked bar */}
-            <div className="bg-card border border-border rounded-xl p-5">
-              <h2 className="text-sm font-semibold text-foreground mb-1">MTD Achievement % by Supervisor vs Time Gone</h2>
-              <p className="text-xs text-muted-foreground mb-4">Grouped by manager · dashed line = {timeGonePct}% time elapsed ({daysGone}/{daysTotal} days)</p>
-              <ResponsiveContainer width="100%" height={420}>
-                <BarChart data={supervisorByManager} barSize={20} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
-                  <XAxis type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
-                  <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={90} />
-                  <Tooltip formatter={(v: number) => [`${v.toFixed(1)}%`, "% Achieved"]} />
-                  <ReferenceLine x={timeGonePct} stroke={COLORS.amber} strokeDasharray="5 3" strokeWidth={2}
-                    label={{ value: `${timeGonePct}% pace`, position: "insideTopRight", fontSize: 10, fill: COLORS.amber }} />
-                  <Bar dataKey="pct" name="% Achieved" radius={[0, 3, 3, 0]}>
-                    {supervisorByManager.map(entry => (
-                      <Cell
-                        key={entry.name}
-                        fill={entry.pct >= timeGonePct ? COLORS.green : entry.pct >= 40 ? COLORS.amber : COLORS.red}
-                      />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {/* Indomie Achievement % */}
+              <div className="bg-card border border-border rounded-xl p-5">
+                <h2 className="text-sm font-semibold text-foreground mb-1">Indomie — % Achievement vs Time Gone</h2>
+                <p className="text-xs text-muted-foreground mb-3">Indomie MTD ÷ Indomie Target · dashed = {timeGonePct}% pace</p>
+                <ResponsiveContainer width="100%" height={340}>
+                  <BarChart data={brandPerfData} barSize={18} layout="vertical">
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
+                    <XAxis type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
+                    <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={90} />
+                    <Tooltip formatter={(v: number, _: string, p) => {
+                      const d = p.payload as typeof brandPerfData[0];
+                      return [`${v.toFixed(1)}% (AED ${fmtFull(d.indomie_mtd)} / ${fmtFull(d.indomie_target)})`, "Indomie"];
+                    }} />
+                    <ReferenceLine x={timeGonePct} stroke={COLORS.amber} strokeDasharray="5 3" strokeWidth={2}
+                      label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 9, fill: COLORS.amber }} />
+                    <Bar dataKey="indomie_pct" name="Indomie %" radius={[0, 3, 3, 0]}>
+                      {brandPerfData.map(entry => (
+                        <Cell key={entry.name}
+                          fill={entry.indomie_pct >= timeGonePct ? COLORS.green : entry.indomie_pct >= 40 ? COLORS.amber : COLORS.red} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Other Brands Achievement % */}
+              <div className="bg-card border border-border rounded-xl p-5">
+                <h2 className="text-sm font-semibold text-foreground mb-1">Other Brands — % Achievement vs Time Gone</h2>
+                <p className="text-xs text-muted-foreground mb-3">Other Brands MTD ÷ Other Target · dashed = {timeGonePct}% pace</p>
+                <ResponsiveContainer width="100%" height={340}>
+                  <BarChart data={brandPerfData} barSize={18} layout="vertical">
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
+                    <XAxis type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
+                    <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={90} />
+                    <Tooltip formatter={(v: number, _: string, p) => {
+                      const d = p.payload as typeof brandPerfData[0];
+                      return [`${v.toFixed(1)}% (AED ${fmtFull(d.other_mtd)} / ${fmtFull(d.other_target)})`, "Other Brands"];
+                    }} />
+                    <ReferenceLine x={timeGonePct} stroke={COLORS.amber} strokeDasharray="5 3" strokeWidth={2}
+                      label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 9, fill: COLORS.amber }} />
+                    <Bar dataKey="other_pct" name="Other Brands %" radius={[0, 3, 3, 0]}>
+                      {brandPerfData.map(entry => (
+                        <Cell key={entry.name}
+                          fill={entry.other_pct >= timeGonePct ? COLORS.green : entry.other_pct >= 40 ? COLORS.amber : COLORS.red} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             </div>
 
             {/* Brand target breakdown table */}
