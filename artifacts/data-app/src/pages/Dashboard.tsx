@@ -161,7 +161,7 @@ export default function Dashboard() {
   // Join MTD brand split (supervisorBrandSplit) with TARGET brand split, in manager order
   const brandPerfData = supervisorBrandTargetSplit
     .map(bs => {
-      const splitName = bs.name === "Sara Moeel" ? "E-Com" : bs.name;
+      const splitName = bs.name;
       const ms = supervisorBrandSplit.find(s => s.name === splitName);
       if (!ms) return null;
       const indomie_pct = bs.indomie > 0 ? +(ms.indomie / bs.indomie * 100).toFixed(1) : 0;

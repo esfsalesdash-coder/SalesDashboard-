@@ -73,7 +73,7 @@ Canonical source for the manager → supervisor hierarchy and supervisor-level b
 | Richard | ATEIA/ASHLEY, Hadi |
 | Jihad | Naushad, Fares, Tehsin, Reza |
 | Dario | Latheef, Ivica, Reza*, Sajith, Affan, Hani |
-| Sarah M. | E-COMMERCE (channel only — no supervisor card shown) |
+| Sarah M. | E-COMMERCE |
 
 \* Reza appears under both Jihad and Dario in the sheet; the dashboard de-duplicates and keeps the first occurrence.
 

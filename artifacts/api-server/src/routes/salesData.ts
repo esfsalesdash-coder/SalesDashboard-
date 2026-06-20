@@ -367,8 +367,8 @@ router.get("/data/sales", async (req, res) => {
         currentKam = "Deepshikha";
       } else if (RINU_KAES.some(k => kaeUpper === k)) {
         currentKam = "Rinu";
-      } else if (colA === "Sarah Moeel" || colA === "SARAH MOEEL") {
-        // Skip e-commerce row in KAM section
+      } else if (/^sara[h]?\s+moeel$/i.test(colA)) {
+        // Sara Moeel / Sarah Moeel = Sarah M. (manager, not a KAM) — skip
         continue;
       }
 
@@ -422,11 +422,12 @@ router.get("/data/sales", async (req, res) => {
     // ── Build final supervisorData array ─────────────────────────────────────
     // Use the Supervisor Summary tab as the canonical source — it has the complete
     // list: ATEIA/ASHLEY, Hadi, Naushad, Fares, Tehsin, Reza, Latheef, Ivica,
-    // Sajith, Affan, Hani (and pseudo-labels E-Com / OOH/Dario excluded below).
+    // Sajith, Affan, Hani, E-Com (E-COMMERCE, Sarah M.'s supervisor).
+    // OOH/Dario is a channel label, not a real supervisor — exclude it.
     //
     // Reza appears under BOTH Jihad and Dario in the sheet (real duplication);
     // de-duplicate by keeping only the first occurrence by supervisor name.
-    const PSEUDO_SUPERVISORS = new Set(["E-Com", "OOH/Dario"]);
+    const PSEUDO_SUPERVISORS = new Set(["OOH/Dario"]);
     const seenSvNames = new Set<string>();
     const supervisorData = supervisorBrandSplit
       .filter(sv => {
