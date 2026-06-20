@@ -734,10 +734,7 @@ export default function Dashboard() {
                   </tbody>
                   <tfoot className="border-t border-border">
                     <tr className="bg-muted/50 font-semibold">
-                      <td className="px-5 py-3 text-foreground" colSpan={3}>
-                        {execFilter === "All" ? "All Groups" : execFilter}
-                        {execIndividual !== "All" ? ` · ${execIndividual}` : ""} — {groupExecs.length} record{groupExecs.length !== 1 ? "s" : ""}
-                      </td>
+                      <td className="px-5 py-3 text-foreground" colSpan={3}>Total</td>
                       <td className="px-5 py-3 text-right text-foreground">{fmtFull(groupExecs.reduce((s, d) => s + d.target, 0))}</td>
                       <td className="px-5 py-3 text-right text-blue-600">{fmtFull(groupExecs.reduce((s, d) => s + d.mtd, 0))}</td>
                       <td className="px-5 py-3 text-right font-bold text-foreground">
