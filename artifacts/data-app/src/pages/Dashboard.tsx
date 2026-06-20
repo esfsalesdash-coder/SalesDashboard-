@@ -462,7 +462,7 @@ export default function Dashboard() {
                   <Legend
                     payload={[
                       { value: "% Achieved", type: "square", color: COLORS.green },
-                      { value: `Time Gone %`, type: "plainline", color: COLORS.red },
+                      { value: `Time Gone %`, type: "line", color: COLORS.red },
                     ]}
                     wrapperStyle={{ fontSize: 12 }}
                   />
