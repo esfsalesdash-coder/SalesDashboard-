@@ -203,6 +203,14 @@ export default function Dashboard() {
     ? Math.max(0, overallKPIs.totalTarget - achievedMTD) / daysRemaining
     : 0;
   const runRateGap     = requiredDaily - actualDaily; // positive = need to accelerate
+
+  // Per-supervisor month-end projection
+  const supervisorWithProj = supervisorData.map(sv => ({
+    ...sv,
+    proj: daysGone > 0 && sv.target > 0
+      ? +((sv.mtd / daysGone) * daysTotal / sv.target * 100).toFixed(1)
+      : 0,
+  }));
   const pieData = [
     { name: "Achieved", value: overallKPIs.achievementPct },
     { name: "Balance",  value: balancePct < 0 ? 0 : balancePct },
@@ -498,28 +506,33 @@ export default function Dashboard() {
         {/* ─── SUPERVISOR DETAIL TAB ─── */}
         {activeTab === "supervisors" && (
           <>
-            {/* Achievement % vs Time Gone chart */}
+            {/* Achievement % vs Time Gone + Projected EOM chart */}
             <div className="bg-card border border-border rounded-xl p-5">
-              <h2 className="text-sm font-semibold text-foreground mb-1">
-                Achievement % vs Time Gone ({timeGonePct}%)
-              </h2>
+              <div className="flex items-center justify-between mb-1">
+                <h2 className="text-sm font-semibold text-foreground">
+                  Achievement % vs Time Gone ({timeGonePct}%)
+                </h2>
+                <span className="text-xs text-muted-foreground">Striped = Projected EOM at current pace</span>
+              </div>
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart
-                  data={[...supervisorData].sort((a, b) => b.pct - a.pct)}
-                  barSize={32}
+                  data={[...supervisorWithProj].sort((a, b) => b.pct - a.pct)}
+                  barSize={18}
+                  barGap={2}
                   margin={{ top: 16, right: 16, left: 0, bottom: 8 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
                   <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={40} />
                   <Tooltip
-                    formatter={(v: number) => [`${v.toFixed(1)}%`, "% Achieved"]}
+                    formatter={(v: number, name: string) => [`${v.toFixed(1)}%`, name]}
                     cursor={{ fill: "hsl(214 32% 94%)" }}
                   />
                   <Legend
                     payload={[
-                      { value: "% Achieved", type: "square", color: COLORS.green },
-                      { value: `Time Gone %`, type: "line", color: COLORS.red },
+                      { value: "MTD %", type: "square", color: COLORS.blue },
+                      { value: "Projected EOM %", type: "square", color: COLORS.slate },
+                      { value: "Time Gone %", type: "line", color: COLORS.red },
                     ]}
                     wrapperStyle={{ fontSize: 12 }}
                   />
@@ -530,22 +543,26 @@ export default function Dashboard() {
                     strokeWidth={2}
                     label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 10, fill: COLORS.red }}
                   />
-                  <Bar dataKey="pct" name="% Achieved" radius={[3, 3, 0, 0]}>
-                    {[...supervisorData].sort((a, b) => b.pct - a.pct).map(entry => (
+                  <Bar dataKey="pct" name="MTD %" radius={[3, 3, 0, 0]}>
+                    {[...supervisorWithProj].sort((a, b) => b.pct - a.pct).map(entry => (
                       <Cell
                         key={entry.name}
-                        fill={
-                          entry.pct >= timeGonePct ? COLORS.green :
-                          entry.pct >= 35          ? COLORS.amber :
-                                                     COLORS.red
-                        }
+                        fill={entry.pct >= timeGonePct ? COLORS.green : entry.pct >= 35 ? COLORS.amber : COLORS.red}
+                      />
+                    ))}
+                  </Bar>
+                  <Bar dataKey="proj" name="Projected EOM %" radius={[3, 3, 0, 0]} opacity={0.45}>
+                    {[...supervisorWithProj].sort((a, b) => b.pct - a.pct).map(entry => (
+                      <Cell
+                        key={entry.name}
+                        fill={entry.proj >= 100 ? COLORS.green : entry.proj >= 80 ? COLORS.amber : COLORS.red}
                       />
                     ))}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
               <p className="text-xs text-muted-foreground mt-1">
-                Green = on/above pace · Amber = below pace · Red = significantly behind
+                Color = MTD pace · Faded bar = Projected EOM · Green ≥ 100% · Amber ≥ 80% · Red &lt; 80%
               </p>
             </div>
 
@@ -563,17 +580,21 @@ export default function Dashboard() {
                       <th className="text-right px-5 py-3 font-medium text-muted-foreground">MTD Sales</th>
                       <th className="text-right px-5 py-3 font-medium text-muted-foreground">Balance</th>
                       <th className="text-right px-5 py-3 font-medium text-muted-foreground">% Achieved</th>
+                      <th className="text-right px-5 py-3 font-medium text-muted-foreground">Projected EOM</th>
                       <th className="px-5 py-3 font-medium text-muted-foreground">Progress</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {[...supervisorData].sort((a, b) => b.pct - a.pct).map((sv, i) => (
+                    {[...supervisorWithProj].sort((a, b) => b.pct - a.pct).map((sv, i) => (
                       <tr key={sv.name} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
                         <td className="px-5 py-3 font-medium text-foreground">{sv.name}</td>
                         <td className="px-5 py-3 text-right text-foreground">AED {fmtFull(sv.target)}</td>
                         <td className="px-5 py-3 text-right text-foreground">AED {fmtFull(sv.mtd)}</td>
                         <td className="px-5 py-3 text-right text-amber-600">AED {fmtFull(bal(sv.target, sv.mtd))}</td>
                         <td className={`px-5 py-3 text-right font-bold ${pctColor(sv.pct)}`}>{sv.pct.toFixed(1)}%</td>
+                        <td className={`px-5 py-3 text-right font-semibold ${sv.proj >= 100 ? "text-emerald-600" : sv.proj >= 80 ? "text-amber-600" : "text-red-600"}`}>
+                          {sv.proj.toFixed(1)}%
+                        </td>
                         <td className="px-5 py-3">
                           <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
                             <div className={`h-full rounded-full ${pctBg(sv.pct)}`} style={{ width: `${Math.min(sv.pct, 100)}%` }} />
@@ -592,6 +613,9 @@ export default function Dashboard() {
                       </td>
                       <td className={`px-5 py-3 text-right font-bold ${pctColor(overallKPIs.achievementPct)}`}>
                         {overallKPIs.achievementPct.toFixed(1)}%
+                      </td>
+                      <td className={`px-5 py-3 text-right font-bold ${projectedPct >= 100 ? "text-emerald-600" : projectedPct >= 80 ? "text-amber-600" : "text-red-600"}`}>
+                        {projectedPct.toFixed(1)}%
                       </td>
                       <td />
                     </tr>
