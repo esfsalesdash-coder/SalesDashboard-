@@ -86,9 +86,8 @@ router.get("/data/sales", async (req, res) => {
       return SECTION_LABELS.has(a);
     }
 
-    // Manager TOTAL rows: "RICHARD TOTAL", "HADI TOTAL" etc.
-    // These have col A = "<MANAGER> TOTAL" and no col B
-    const KNOWN_MANAGERS = ["RICHARD", "HADI", "JIHAD", "DARIO", "SARAH M.", "SARA MOEEL"];
+    // The 4 real managers in this org (Hadi is a supervisor under Richard, not a manager)
+    const KNOWN_MANAGERS = ["RICHARD", "JIHAD", "DARIO", "SARAH M.", "SARA MOEEL"];
 
     function isManagerTotalRow(row: string[]): boolean {
       const a = (row[0] ?? "").trim().toUpperCase();
@@ -382,14 +381,28 @@ router.get("/data/sales", async (req, res) => {
     }));
 
     // ── Build final supervisorData array ─────────────────────────────────────
-    // For supervisors where only self-row exists, supplement from salesExecData totals
-    const supervisorData = [...supervisorMap.entries()].map(([name, v]) => ({
-      name,
-      target: v.target,
-      mtd:    v.mtd,
-      pct:    pct(v.mtd, v.target),
-      daily:  v.daily,
-    }));
+    // Use the Supervisor Summary tab as the canonical source — it has the complete
+    // list: ATEIA/ASHLEY, Hadi, Naushad, Fares, Tehsin, Reza, Latheef, Ivica,
+    // Sajith, Affan, Hani (and pseudo-labels E-Com / OOH/Dario excluded below).
+    //
+    // Reza appears under BOTH Jihad and Dario in the sheet (real duplication);
+    // de-duplicate by keeping only the first occurrence by supervisor name.
+    const PSEUDO_SUPERVISORS = new Set(["E-Com", "OOH/Dario"]);
+    const seenSvNames = new Set<string>();
+    const supervisorData = supervisorBrandSplit
+      .filter(sv => {
+        if (PSEUDO_SUPERVISORS.has(sv.name)) return false;
+        if (seenSvNames.has(sv.name)) return false;
+        seenSvNames.add(sv.name);
+        return true;
+      })
+      .map(sv => ({
+        name:   sv.name,
+        target: sv.target,
+        mtd:    sv.total,
+        pct:    sv.pct,
+        daily:  0,
+      }));
 
     // ── Build managerData ────────────────────────────────────────────────────
     // The Supervisor Summary tab's manager column is the source of truth for who
@@ -420,11 +433,10 @@ router.get("/data/sales", async (req, res) => {
       });
     }
 
-    // Prefer the explicit manager-TOTAL rows from JUNE 2026 Summary when available
-    // (RICHARD TOTAL = 16.4M is the on-sheet authoritative value).
-    for (const [name, v] of managerMap.entries()) {
-      derivedManagerMap.set(name, v); // override with sheet's own total
-    }
+    // managerMap (from JUNE 2026 Summary TOTAL rows) is intentionally NOT used
+    // to override derivedManagerMap. The "RICHARD TOTAL" row in that sheet only
+    // captures ATEIA/ASHLEY's portion (16.4M), not Richard's full team total
+    // (which includes Hadi's 5.7M). The Supervisor Summary derivation is correct.
 
     const managerData = [...derivedManagerMap.entries()].map(([name, v]) => ({
       name,
