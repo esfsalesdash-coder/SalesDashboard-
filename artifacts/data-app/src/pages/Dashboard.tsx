@@ -87,6 +87,7 @@ type Tab = "overview" | "supervisors" | "brands" | "accounts";
 export default function Dashboard() {
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [execFilter, setExecFilter] = useState<string>("All");
+  const [execIndividual, setExecIndividual] = useState<string>("All");
   const [brandSearch, setBrandSearch] = useState<string>("");
   const [brandAchievement, setBrandAchievement] = useState<string>("All");
   const [brandSortCol, setBrandSortCol] = useState<"brand" | "target" | "mtd" | "pct">("brand");
@@ -96,6 +97,12 @@ export default function Dashboard() {
   const filteredExecs = execFilter === "All"
     ? salesExecData
     : salesExecData.filter(d => d.supervisor === execFilter);
+  const groupExecs = execFilter === "All"
+    ? filteredExecs
+    : filteredExecs.filter(d => execIndividual === "All" || d.name === execIndividual);
+  const individuals = execFilter === "All"
+    ? []
+    : [...new Set(salesExecData.filter(d => d.supervisor === execFilter).map(d => d.name))];
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "overview",    label: "Overview" },
@@ -406,48 +413,116 @@ export default function Dashboard() {
 
             {/* Sales Executive drill-down */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-border flex items-center justify-between">
+              <div className="px-5 py-4 border-b border-border space-y-3">
                 <h2 className="text-sm font-semibold text-foreground">Sales Executive Drill-Down</h2>
-                <div className="flex gap-2 flex-wrap">
-                  {["All", ...supervisors].map(s => (
-                    <button
-                      key={s}
-                      onClick={() => setExecFilter(s)}
-                      className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
-                        execFilter === s
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {s}
-                    </button>
-                  ))}
+                {/* Level 1 — filter by group (supervisor) */}
+                <div className="flex items-start gap-3">
+                  <span className="text-xs font-medium text-muted-foreground w-16 shrink-0 pt-1.5">Group</span>
+                  <div className="flex gap-2 flex-wrap">
+                    {["All", ...supervisors].map(s => (
+                      <button
+                        key={s}
+                        onClick={() => { setExecFilter(s); setExecIndividual("All"); }}
+                        className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+                          execFilter === s
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-muted text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
                 </div>
+                {/* Level 2 — filter by individual within the chosen group */}
+                {execFilter !== "All" && (
+                  <div className="flex items-start gap-3">
+                    <span className="text-xs font-medium text-muted-foreground w-16 shrink-0 pt-1.5">Executive</span>
+                    <div className="flex gap-2 flex-wrap">
+                      {["All", ...individuals].map(s => (
+                        <button
+                          key={s}
+                          onClick={() => setExecIndividual(s)}
+                          className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+                            execIndividual === s
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-muted text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
+
+              {/* Chart — visualizes the current group/executive selection */}
+              {execFilter !== "All" && groupExecs.length > 0 && (
+                <div className="px-5 py-4 border-b border-border">
+                  <ResponsiveContainer width="100%" height={Math.max(180, groupExecs.length * 38)}>
+                    <BarChart
+                      data={[...groupExecs].sort((a, b) => b.mtd - a.mtd)}
+                      layout="vertical"
+                      margin={{ left: 20, right: 30 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
+                      <XAxis type="number" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={(v) => fmt(v)} />
+                      <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+                      <Tooltip content={<CustomTooltip />} />
+                      <Legend wrapperStyle={{ fontSize: 12 }} />
+                      <Bar dataKey="target" name="Target" fill={COLORS.slate} radius={[0, 3, 3, 0]} barSize={11} />
+                      <Bar dataKey="mtd" name="MTD Sales" fill={COLORS.blue} radius={[0, 3, 3, 0]} barSize={11} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-muted/50">
                       <th className="text-left px-5 py-3 font-medium text-muted-foreground">Sales Executive</th>
                       <th className="text-left px-5 py-3 font-medium text-muted-foreground">Supervisor</th>
+                      <th className="text-left px-5 py-3 font-medium text-muted-foreground">Zone</th>
                       <th className="text-right px-5 py-3 font-medium text-muted-foreground">Target</th>
                       <th className="text-right px-5 py-3 font-medium text-muted-foreground">MTD Sales</th>
                       <th className="text-right px-5 py-3 font-medium text-muted-foreground">% Achieved</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {[...filteredExecs].sort((a, b) => b.pct - a.pct).map((ex, i) => (
+                    {[...groupExecs].sort((a, b) => b.mtd - a.mtd).map((ex, i) => (
                       <tr key={i} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
                         <td className="px-5 py-3 font-medium text-foreground">{ex.name}</td>
                         <td className="px-5 py-3 text-muted-foreground">{ex.supervisor}</td>
-                        <td className="px-5 py-3 text-right text-foreground">AED {fmtFull(ex.target)}</td>
+                        <td className="px-5 py-3 text-muted-foreground">{ex.zone}</td>
+                        <td className="px-5 py-3 text-right text-foreground">{ex.target > 0 ? `AED ${fmtFull(ex.target)}` : "—"}</td>
                         <td className={`px-5 py-3 text-right font-medium ${ex.mtd < 0 ? "text-red-600" : "text-foreground"}`}>
                           AED {fmtFull(ex.mtd)}
                         </td>
-                        <td className={`px-5 py-3 text-right font-bold ${pctColor(ex.pct)}`}>{ex.pct.toFixed(1)}%</td>
+                        <td className={`px-5 py-3 text-right font-bold ${ex.target === 0 ? "text-muted-foreground" : pctColor(ex.pct)}`}>
+                          {ex.target === 0 ? "—" : `${ex.pct.toFixed(1)}%`}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
+                  <tfoot className="border-t border-border">
+                    <tr className="bg-muted/50 font-semibold">
+                      <td className="px-5 py-3 text-foreground" colSpan={3}>
+                        {execFilter === "All" ? "All Groups" : execFilter}
+                        {execIndividual !== "All" ? ` · ${execIndividual}` : ""} — {groupExecs.length} record{groupExecs.length !== 1 ? "s" : ""}
+                      </td>
+                      <td className="px-5 py-3 text-right text-foreground">AED {fmtFull(groupExecs.reduce((s, d) => s + d.target, 0))}</td>
+                      <td className="px-5 py-3 text-right text-blue-600">AED {fmtFull(groupExecs.reduce((s, d) => s + d.mtd, 0))}</td>
+                      <td className="px-5 py-3 text-right font-bold text-foreground">
+                        {(() => {
+                          const t = groupExecs.reduce((s, d) => s + d.target, 0);
+                          const m = groupExecs.reduce((s, d) => s + d.mtd, 0);
+                          return t > 0 ? `${(m / t * 100).toFixed(1)}%` : "—";
+                        })()}
+                      </td>
+                    </tr>
+                  </tfoot>
                 </table>
               </div>
             </div>
@@ -543,9 +618,9 @@ export default function Dashboard() {
                 .filter(br => {
                   if (brandAchievement === "All")    return true;
                   if (brandAchievement === "none")   return br.target === 0;
-                  if (brandAchievement === "onpace") return br.target > 0 && br.pct >= timeGonePct;
-                  if (brandAchievement === "mid")    return br.target > 0 && br.pct >= 50 && br.pct < timeGonePct;
-                  if (brandAchievement === "low")    return br.target > 0 && br.pct < 50;
+                  if (brandAchievement === "onpace") return br.target > 0 && (br.pct ?? 0) >= timeGonePct;
+                  if (brandAchievement === "mid")    return br.target > 0 && (br.pct ?? 0) >= 50 && (br.pct ?? 0) < timeGonePct;
+                  if (brandAchievement === "low")    return br.target > 0 && (br.pct ?? 0) < 50;
                   return true;
                 })
                 .sort((a, b) => {
@@ -553,7 +628,7 @@ export default function Dashboard() {
                   if (brandSortCol === "brand")  cmp = a.brand.localeCompare(b.brand);
                   if (brandSortCol === "target") cmp = a.target - b.target;
                   if (brandSortCol === "mtd")    cmp = a.mtd - b.mtd;
-                  if (brandSortCol === "pct")    cmp = a.pct - b.pct;
+                  if (brandSortCol === "pct")    cmp = (a.pct ?? 0) - (b.pct ?? 0);
                   return brandSortDir === "asc" ? cmp : -cmp;
                 });
               return (
@@ -584,22 +659,22 @@ export default function Dashboard() {
                         ) : filtered.map((br, i) => (
                           <tr key={br.brand} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
                             <td className="px-5 py-3 font-medium text-foreground">{br.brand}</td>
-                            <td className="px-5 py-3 text-muted-foreground">{br.principal}</td>
+                            <td className="px-5 py-3 text-muted-foreground">{br.supplier}</td>
                             <td className="px-5 py-3 text-right text-foreground">
                               {br.target > 0 ? `AED ${fmtFull(br.target)}` : "—"}
                             </td>
                             <td className={`px-5 py-3 text-right font-medium ${br.mtd < 0 ? "text-red-600" : "text-foreground"}`}>
                               AED {fmtFull(br.mtd)}
                             </td>
-                            <td className={`px-5 py-3 text-right font-bold ${br.target > 0 ? pctColor(br.pct) : "text-muted-foreground"}`}>
-                              {br.target > 0 ? `${br.pct.toFixed(1)}%` : "—"}
+                            <td className={`px-5 py-3 text-right font-bold ${br.target > 0 ? pctColor(br.pct ?? 0) : "text-muted-foreground"}`}>
+                              {br.target > 0 ? `${(br.pct ?? 0).toFixed(1)}%` : "—"}
                             </td>
                             <td className="px-5 py-3">
-                              {br.target > 0 && br.pct >= 0 && (
+                              {br.target > 0 && (br.pct ?? 0) >= 0 && (
                                 <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
                                   <div
-                                    className={`h-full rounded-full ${pctBg(br.pct)}`}
-                                    style={{ width: `${Math.min(br.pct, 100)}%` }}
+                                    className={`h-full rounded-full ${pctBg(br.pct ?? 0)}`}
+                                    style={{ width: `${Math.min(br.pct ?? 0, 100)}%` }}
                                   />
                                 </div>
                               )}
