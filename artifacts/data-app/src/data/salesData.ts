@@ -135,9 +135,9 @@ export const supervisorBrandSplit = [
 export const keyAccountsData = [
   { manager: "Racha/Zidan", group: "C4",                          target: 12042000, mtd: 6752608, pct: 56.1 },
   { manager: "Manju",       group: "Spinneys & TCS",              target: 3875325,  mtd: 3409615, pct: 88.0 },
-  { manager: "Afroze",      group: "Al Wafa / GMG / Grandiose",   target: 3703500,  mtd: 2164064, pct: 58.4 },
-  { manager: "Rinu",        group: "Al Maya / EMKE / Union Coop", target: 4200924,  mtd: 2554651, pct: 60.8 },
-  { manager: "Rani",        group: "Ajman Coop / Al Safeer / WZ", target: 2650000,  mtd: 896440,  pct: 33.8 },
+  { manager: "Afroze",      group: "Al Wafa / GMG / Grandiose / All Day / Cosmo",                           target: 3703500,  mtd: 2164064, pct: 58.4 },
+  { manager: "Rinu",        group: "Al Maya / EMKE / Union Coop",                                            target: 4200924,  mtd: 2554651, pct: 60.8 },
+  { manager: "Rani",        group: "Ajman Coop / Al Safeer Intl / EMI Coop / Lifco / SHJ Coop / WMart / WZ", target: 2650000,  mtd: 896440,  pct: 33.8 },
 ];
 
 // Full brand data from Brandwise Performance sheet
