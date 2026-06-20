@@ -953,16 +953,25 @@ export default function Dashboard() {
                 <h2 className="text-sm font-semibold text-foreground">Key Accounts Detail by KAM</h2>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm table-fixed min-w-[820px]">
+                  <colgroup>
+                    <col className="w-28" />
+                    <col className="w-24" />
+                    <col />
+                    <col className="w-36" />
+                    <col className="w-36" />
+                    <col className="w-36" />
+                    <col className="w-20" />
+                  </colgroup>
                   <thead>
                     <tr className="bg-muted/50">
-                      <th className="text-left px-5 py-3 font-medium text-muted-foreground w-28">KAM</th>
-                      <th className="text-left px-5 py-3 font-medium text-muted-foreground w-24">KAE</th>
-                      <th className="text-left px-5 py-3 font-medium text-muted-foreground">Customer Group</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground whitespace-nowrap">Target</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground whitespace-nowrap">MTD Sales</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground whitespace-nowrap">Balance</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground whitespace-nowrap">% Ach</th>
+                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">KAM</th>
+                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">KAE</th>
+                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Customer Group</th>
+                      <th className="text-right px-4 py-3 font-medium text-muted-foreground">Target</th>
+                      <th className="text-right px-4 py-3 font-medium text-muted-foreground">MTD Sales</th>
+                      <th className="text-right px-4 py-3 font-medium text-muted-foreground">Balance</th>
+                      <th className="text-right px-4 py-3 font-medium text-muted-foreground">% Ach</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -972,32 +981,32 @@ export default function Dashboard() {
                       return [
                         ...kaes.map((ka, i) => (
                           <tr key={ka.manager} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
-                            <td className="px-5 py-3 text-xs text-muted-foreground">{i === 0 ? kamName : ""}</td>
-                            <td className="px-5 py-3 font-medium text-foreground">{ka.manager}</td>
-                            <td className="px-5 py-3 text-muted-foreground text-xs leading-relaxed">{ka.group}</td>
-                            <td className="px-5 py-3 text-right text-foreground whitespace-nowrap">AED {fmtFull(ka.target)}</td>
-                            <td className="px-5 py-3 text-right text-foreground whitespace-nowrap">AED {fmtFull(ka.mtd)}</td>
-                            <td className="px-5 py-3 text-right text-amber-600 whitespace-nowrap">AED {fmtFull(ka.target - ka.mtd)}</td>
-                            <td className={`px-5 py-3 text-right font-bold whitespace-nowrap ${pctColor(ka.pct)}`}>{ka.pct.toFixed(1)}%</td>
+                            <td className="px-4 py-3 text-xs text-muted-foreground">{i === 0 ? kamName : ""}</td>
+                            <td className="px-4 py-3 font-medium text-foreground">{ka.manager}</td>
+                            <td className="px-4 py-3 text-muted-foreground text-xs leading-relaxed">{ka.group}</td>
+                            <td className="px-4 py-3 text-right text-foreground">AED {fmtFull(ka.target)}</td>
+                            <td className="px-4 py-3 text-right text-foreground">AED {fmtFull(ka.mtd)}</td>
+                            <td className="px-4 py-3 text-right text-amber-600">AED {fmtFull(ka.target - ka.mtd)}</td>
+                            <td className={`px-4 py-3 text-right font-bold ${pctColor(ka.pct)}`}>{ka.pct.toFixed(1)}%</td>
                           </tr>
                         )),
                         <tr key={`${kamName}-total`} className="bg-muted/40 font-semibold border-t border-border">
-                          <td className="px-5 py-2.5 text-foreground text-xs" colSpan={3}>{kamName} Total</td>
-                          <td className="px-5 py-2.5 text-right text-foreground whitespace-nowrap">AED {fmtFull(kamTotals.target)}</td>
-                          <td className="px-5 py-2.5 text-right text-blue-600 whitespace-nowrap">AED {fmtFull(kamTotals.mtd)}</td>
-                          <td className="px-5 py-2.5 text-right text-amber-600 whitespace-nowrap">AED {fmtFull(kamTotals.target - kamTotals.mtd)}</td>
-                          <td className={`px-5 py-2.5 text-right font-bold whitespace-nowrap ${pctColor(kamTotals.pct)}`}>{kamTotals.pct.toFixed(1)}%</td>
+                          <td className="px-4 py-2.5 text-foreground text-xs" colSpan={3}>{kamName} Total</td>
+                          <td className="px-4 py-2.5 text-right text-foreground">AED {fmtFull(kamTotals.target)}</td>
+                          <td className="px-4 py-2.5 text-right text-blue-600">AED {fmtFull(kamTotals.mtd)}</td>
+                          <td className="px-4 py-2.5 text-right text-amber-600">AED {fmtFull(kamTotals.target - kamTotals.mtd)}</td>
+                          <td className={`px-4 py-2.5 text-right font-bold ${pctColor(kamTotals.pct)}`}>{kamTotals.pct.toFixed(1)}%</td>
                         </tr>,
                       ];
                     })}
                   </tbody>
                   <tfoot className="border-t-2 border-border">
                     <tr className="bg-muted/50 font-semibold">
-                      <td className="px-5 py-3 text-foreground" colSpan={3}>Grand Total</td>
-                      <td className="px-5 py-3 text-right text-foreground">AED {fmtFull(keyAccountsData.reduce((s,d) => s+d.target, 0))}</td>
-                      <td className="px-5 py-3 text-right text-blue-600">AED {fmtFull(keyAccountsData.reduce((s,d) => s+d.mtd, 0))}</td>
-                      <td className="px-5 py-3 text-right text-amber-600">AED {fmtFull(keyAccountsData.reduce((s,d) => s+(d.target-d.mtd), 0))}</td>
-                      <td className={`px-5 py-3 text-right font-bold ${pctColor(
+                      <td className="px-4 py-3 text-foreground" colSpan={3}>Grand Total</td>
+                      <td className="px-4 py-3 text-right text-foreground">AED {fmtFull(keyAccountsData.reduce((s,d) => s+d.target, 0))}</td>
+                      <td className="px-4 py-3 text-right text-blue-600">AED {fmtFull(keyAccountsData.reduce((s,d) => s+d.mtd, 0))}</td>
+                      <td className="px-4 py-3 text-right text-amber-600">AED {fmtFull(keyAccountsData.reduce((s,d) => s+(d.target-d.mtd), 0))}</td>
+                      <td className={`px-4 py-3 text-right font-bold ${pctColor(
                         keyAccountsData.reduce((s,d) => s+d.mtd,0) / keyAccountsData.reduce((s,d) => s+d.target,0) * 100
                       )}`}>
                         {(keyAccountsData.reduce((s,d) => s+d.mtd,0) / keyAccountsData.reduce((s,d) => s+d.target,0) * 100).toFixed(1)}%
