@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ResponsiveContainer, Cell,
@@ -75,32 +75,11 @@ function KpiCard({
 
 type Tab = "overview" | "managerkpi" | "supervisors" | "brands" | "accounts";
 
-function useRelativeTime(date: Date | null): string {
-  const [label, setLabel] = useState("");
-  const rafRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  useEffect(() => {
-    function update() {
-      if (!date) { setLabel(""); return; }
-      const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
-      if (diffSec < 10)  { setLabel("just now"); return; }
-      if (diffSec < 60)  { setLabel(`${diffSec}s ago`); return; }
-      const diffMin = Math.floor(diffSec / 60);
-      if (diffMin < 60)  { setLabel(`${diffMin}m ago`); return; }
-      setLabel(date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
-    }
-    update();
-    rafRef.current = setInterval(update, 10_000);
-    return () => { if (rafRef.current) clearInterval(rafRef.current); };
-  }, [date]);
-
-  return label;
-}
 
 export default function Dashboard() {
-  const { data, loading, refreshing, lastUpdated, error, refetch } = useSalesData();
+  const { data, loading, error } = useSalesData();
   const [activeTab, setActiveTab] = useState<Tab>("overview");
-  const relativeTime = useRelativeTime(lastUpdated);
   const [execFilter, setExecFilter] = useState<string>("All");
   const [execIndividual, setExecIndividual] = useState<string>("All");
   const [brandSearch, setBrandSearch] = useState<string>("");
@@ -129,7 +108,7 @@ export default function Dashboard() {
           <h2 className="text-base font-semibold text-foreground">Could not load dashboard data</h2>
           <p className="text-sm text-muted-foreground whitespace-pre-wrap">{error ?? "An unknown error occurred."}</p>
           <button
-            onClick={refetch}
+            onClick={() => window.location.reload()}
             className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
           >
             Try again
@@ -222,7 +201,7 @@ export default function Dashboard() {
     <>
     <div className="screen-only min-h-screen bg-background">
       {/* Header */}
-      <header className="px-6 py-5" style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #3730a3 100%)" }}>
+      <header className="header-animated px-6 py-5">
         <div className="max-w-[1400px] mx-auto flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold text-white tracking-tight drop-shadow">
@@ -233,20 +212,6 @@ export default function Dashboard() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            {/* Last updated */}
-            <div className="text-right hidden sm:block">
-              {refreshing ? (
-                <div className="flex items-center gap-1.5 text-xs text-blue-200">
-                  <span className="w-3 h-3 border border-white/60 border-t-transparent rounded-full animate-spin inline-block" />
-                  <span>Refreshing…</span>
-                </div>
-              ) : relativeTime ? (
-                <>
-                  <p className="text-xs text-blue-300">Last updated</p>
-                  <p className="text-xs font-medium text-white">{relativeTime}</p>
-                </>
-              ) : null}
-            </div>
             {/* PDF download */}
             <button
               onClick={() => window.print()}
@@ -258,18 +223,6 @@ export default function Dashboard() {
                 <line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/>
               </svg>
               PDF
-            </button>
-            <button
-              onClick={refetch}
-              title="Refresh data"
-              className="h-8 w-8 rounded-full bg-white/10 border border-white/20 flex items-center justify-center hover:bg-white/20 transition-colors"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
-                <path d="M21 3v5h-5" />
-                <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
-                <path d="M3 21v-5h5" />
-              </svg>
             </button>
             <div className="flex items-center gap-2.5 bg-white/10 border border-white/20 rounded-lg px-3 py-1.5">
               <div className="text-right">
