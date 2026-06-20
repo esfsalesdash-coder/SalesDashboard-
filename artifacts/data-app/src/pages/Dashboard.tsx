@@ -300,7 +300,7 @@ export default function Dashboard() {
             {/* Key Accounts summary */}
             <div className="bg-card border border-border rounded-xl p-5">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-semibold text-foreground">Key Accounts Summary</h2>
+                <h2 className="text-sm font-semibold text-foreground">Key Account Managers: Target vs MTD Sales</h2>
                 <span className="text-xs text-muted-foreground">Pace: {timeGonePct}% ({daysGone}/{daysTotal} days)</span>
               </div>
 
