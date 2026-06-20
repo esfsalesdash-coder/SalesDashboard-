@@ -9,14 +9,8 @@ export const overallKPIs = {
   achievementPct: 50.66,
 };
 
-export const supervisorData: {
-  name: string;
-  target: number | null;
-  mtd: number;
-  pct: number | null;
-  daily: number;
-}[] = [
-  { name: "Richard",   target: null,     mtd: 9231174, pct: null, daily: 937146 },
+export const supervisorData = [
+  { name: "Richard",   target: 16434085, mtd: 9231174, pct: 56.2, daily: 937146 },
   { name: "Naushad",  target: 6324722,  mtd: 4249591, pct: 67.2, daily: 326710 },
   { name: "Hadi",     target: 5684963,  mtd: 3179542, pct: 55.9, daily: 308963 },
   { name: "Latheef",  target: 4459549,  mtd: 1300935, pct: 29.2, daily: 134611 },

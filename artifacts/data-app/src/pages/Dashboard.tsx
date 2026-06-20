@@ -254,7 +254,6 @@ export default function Dashboard() {
               <h2 className="text-sm font-semibold text-foreground mb-4">Achievement % by Supervisor</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {[...supervisorData]
-                  .filter((sv): sv is typeof sv & { pct: number; target: number } => sv.pct !== null)
                   .sort((a, b) => b.pct - a.pct)
                   .map(sv => (
                   <div key={sv.name} className="flex flex-col gap-1">
@@ -347,19 +346,17 @@ export default function Dashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {[...supervisorData].sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1)).map((sv, i) => (
+                    {[...supervisorData].sort((a, b) => b.pct - a.pct).map((sv, i) => (
                       <tr key={sv.name} className={i % 2 === 0 ? "bg-card" : "bg-muted/20"}>
                         <td className="px-5 py-3 font-medium text-foreground">{sv.name}</td>
-                        <td className="px-5 py-3 text-right text-foreground">{sv.target !== null ? `AED ${fmtFull(sv.target)}` : "—"}</td>
+                        <td className="px-5 py-3 text-right text-foreground">AED {fmtFull(sv.target)}</td>
                         <td className="px-5 py-3 text-right text-foreground">AED {fmtFull(sv.mtd)}</td>
-                        <td className="px-5 py-3 text-right text-amber-600">{sv.target !== null ? `AED ${fmtFull(sv.target - sv.mtd)}` : "—"}</td>
-                        <td className={`px-5 py-3 text-right font-bold ${sv.pct !== null ? pctColor(sv.pct) : "text-muted-foreground"}`}>{sv.pct !== null ? `${sv.pct.toFixed(1)}%` : "—"}</td>
+                        <td className="px-5 py-3 text-right text-amber-600">AED {fmtFull(sv.target - sv.mtd)}</td>
+                        <td className={`px-5 py-3 text-right font-bold ${pctColor(sv.pct)}`}>{sv.pct.toFixed(1)}%</td>
                         <td className="px-5 py-3">
-                          {sv.pct !== null && (
-                            <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
-                              <div className={`h-full rounded-full ${pctBg(sv.pct)}`} style={{ width: `${Math.min(sv.pct, 100)}%` }} />
-                            </div>
-                          )}
+                          <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
+                            <div className={`h-full rounded-full ${pctBg(sv.pct)}`} style={{ width: `${Math.min(sv.pct, 100)}%` }} />
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -380,23 +377,20 @@ export default function Dashboard() {
                   </tfoot>
                 </table>
               </div>
-              <div className="px-5 py-3 border-t border-border text-xs text-muted-foreground">
-                Richard has no per-supervisor target assigned, so his row shows MTD sales only and he is excluded from achievement % rankings. Company totals are unaffected.
-              </div>
             </div>
 
             {/* Composed chart — achievement vs time gone */}
             <div className="bg-card border border-border rounded-xl p-5">
               <h2 className="text-sm font-semibold text-foreground mb-4">Achievement % vs Time Gone ({timeGonePct}%)</h2>
               <ResponsiveContainer width="100%" height={260}>
-                <ComposedChart data={supervisorData.filter((sv): sv is typeof sv & { pct: number } => sv.pct !== null).sort((a, b) => b.pct - a.pct)}>
+                <ComposedChart data={[...supervisorData].sort((a, b) => b.pct - a.pct)}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
                   <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} unit="%" domain={[0, 100]} />
                   <Tooltip content={<CustomTooltip />} />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
                   <Bar dataKey="pct" name="% Achieved" fill={COLORS.blue} radius={[4, 4, 0, 0]} barSize={28}>
-                    {supervisorData.filter((sv): sv is typeof sv & { pct: number } => sv.pct !== null).sort((a, b) => b.pct - a.pct).map((entry) => (
+                    {[...supervisorData].sort((a, b) => b.pct - a.pct).map((entry) => (
                       <Cell
                         key={entry.name}
                         fill={entry.pct >= timeGonePct ? COLORS.green : entry.pct >= 40 ? COLORS.amber : COLORS.red}
