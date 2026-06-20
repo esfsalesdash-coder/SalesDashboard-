@@ -39,6 +39,8 @@ function pctBg(pct: number) {
   return "bg-red-500";
 }
 
+const bal = (target: number, mtd: number) => Math.max(0, target - mtd);
+
 interface TooltipProps {
   active?: boolean;
   payload?: Array<{ name: string; value: number; color: string }>;
@@ -198,7 +200,7 @@ export default function Dashboard() {
     ? (projectedSales / overallKPIs.totalTarget) * 100
     : 0;
   const requiredDaily  = daysRemaining > 0
-    ? (overallKPIs.totalTarget - achievedMTD) / daysRemaining
+    ? Math.max(0, overallKPIs.totalTarget - achievedMTD) / daysRemaining
     : 0;
   const runRateGap     = requiredDaily - actualDaily; // positive = need to accelerate
   const pieData = [
@@ -307,7 +309,7 @@ export default function Dashboard() {
               />
               <KpiCard
                 label="Balance to Go"
-                value={`AED ${fmt(overallKPIs.totalTarget - achievedMTD)}`}
+                value={`AED ${fmt(bal(overallKPIs.totalTarget, achievedMTD))}`}
                 sub={`in ${daysTotal - daysGone} days remaining`}
                 accent="text-amber-600 dark:text-amber-400"
               />
@@ -388,7 +390,7 @@ export default function Dashboard() {
                   </div>
                   <div className="bg-muted rounded-lg p-2 text-center">
                     <p className="text-xs text-muted-foreground">Balance</p>
-                    <p className="text-sm font-bold text-amber-600">AED {fmt(overallKPIs.totalTarget - achievedMTD)}</p>
+                    <p className="text-sm font-bold text-amber-600">AED {fmt(bal(overallKPIs.totalTarget, achievedMTD))}</p>
                   </div>
                 </div>
               </div>
@@ -455,7 +457,7 @@ export default function Dashboard() {
                     </div>
                     <div className="text-right">
                       <p className={`text-xl font-bold ${pctColor(kam.pct)}`}>{kam.pct.toFixed(1)}%</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">AED {fmt(kam.target - kam.mtd)} left</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">AED {fmt(bal(kam.target, kam.mtd))} left</p>
                     </div>
                   </div>
                 ))}
@@ -570,7 +572,7 @@ export default function Dashboard() {
                         <td className="px-5 py-3 font-medium text-foreground">{sv.name}</td>
                         <td className="px-5 py-3 text-right text-foreground">AED {fmtFull(sv.target)}</td>
                         <td className="px-5 py-3 text-right text-foreground">AED {fmtFull(sv.mtd)}</td>
-                        <td className="px-5 py-3 text-right text-amber-600">AED {fmtFull(sv.target - sv.mtd)}</td>
+                        <td className="px-5 py-3 text-right text-amber-600">AED {fmtFull(bal(sv.target, sv.mtd))}</td>
                         <td className={`px-5 py-3 text-right font-bold ${pctColor(sv.pct)}`}>{sv.pct.toFixed(1)}%</td>
                         <td className="px-5 py-3">
                           <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
@@ -586,7 +588,7 @@ export default function Dashboard() {
                       <td className="px-5 py-3 text-right text-foreground">AED {fmtFull(overallKPIs.totalTarget)}</td>
                       <td className="px-5 py-3 text-right text-blue-600">AED {fmtFull(overallKPIs.totalMTD)}</td>
                       <td className="px-5 py-3 text-right text-amber-600">
-                        AED {fmtFull(overallKPIs.totalTarget - overallKPIs.totalMTD)}
+                        AED {fmtFull(bal(overallKPIs.totalTarget, overallKPIs.totalMTD))}
                       </td>
                       <td className={`px-5 py-3 text-right font-bold ${pctColor(overallKPIs.achievementPct)}`}>
                         {overallKPIs.achievementPct.toFixed(1)}%
@@ -739,7 +741,7 @@ export default function Dashboard() {
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Balance</span>
-                      <span className="font-medium text-amber-600">AED {fmt(mg.target - mg.mtd)}</span>
+                      <span className="font-medium text-amber-600">AED {fmt(bal(mg.target, mg.mtd))}</span>
                     </div>
                   </div>
                   <div className="mt-3 h-2 bg-muted rounded-full overflow-hidden">
@@ -1152,7 +1154,7 @@ export default function Dashboard() {
                             <td className="px-4 py-3 text-muted-foreground text-xs leading-relaxed">{ka.group}</td>
                             <td className="px-4 py-3 text-right text-foreground">AED {fmtFull(ka.target)}</td>
                             <td className="px-4 py-3 text-right text-foreground">AED {fmtFull(ka.mtd)}</td>
-                            <td className="px-4 py-3 text-right text-amber-600">AED {fmtFull(ka.target - ka.mtd)}</td>
+                            <td className="px-4 py-3 text-right text-amber-600">AED {fmtFull(bal(ka.target, ka.mtd))}</td>
                             <td className={`px-4 py-3 text-right font-bold ${pctColor(ka.pct)}`}>{ka.pct.toFixed(1)}%</td>
                           </tr>
                         )),
@@ -1160,7 +1162,7 @@ export default function Dashboard() {
                           <td className="px-4 py-2.5 text-foreground text-xs" colSpan={3}>{kamName} Total</td>
                           <td className="px-4 py-2.5 text-right text-foreground">AED {fmtFull(kamTotals.target)}</td>
                           <td className="px-4 py-2.5 text-right text-blue-600">AED {fmtFull(kamTotals.mtd)}</td>
-                          <td className="px-4 py-2.5 text-right text-amber-600">AED {fmtFull(kamTotals.target - kamTotals.mtd)}</td>
+                          <td className="px-4 py-2.5 text-right text-amber-600">AED {fmtFull(bal(kamTotals.target, kamTotals.mtd))}</td>
                           <td className={`px-4 py-2.5 text-right font-bold ${pctColor(kamTotals.pct)}`}>{kamTotals.pct.toFixed(1)}%</td>
                         </tr>,
                       ];
@@ -1171,7 +1173,7 @@ export default function Dashboard() {
                       <td className="px-4 py-3 text-foreground" colSpan={3}>Grand Total</td>
                       <td className="px-4 py-3 text-right text-foreground">AED {fmtFull(keyAccountsData.reduce((s,d) => s+d.target, 0))}</td>
                       <td className="px-4 py-3 text-right text-blue-600">AED {fmtFull(keyAccountsData.reduce((s,d) => s+d.mtd, 0))}</td>
-                      <td className="px-4 py-3 text-right text-amber-600">AED {fmtFull(keyAccountsData.reduce((s,d) => s+(d.target-d.mtd), 0))}</td>
+                      <td className="px-4 py-3 text-right text-amber-600">AED {fmtFull(keyAccountsData.reduce((s,d) => s+bal(d.target,d.mtd), 0))}</td>
                       <td className={`px-4 py-3 text-right font-bold ${pctColor(
                         keyAccountsData.reduce((s,d) => s+d.mtd,0) / keyAccountsData.reduce((s,d) => s+d.target,0) * 100
                       )}`}>
