@@ -773,7 +773,7 @@ export default function Dashboard() {
                       <th className="text-right px-5 py-3 font-medium text-muted-foreground w-[18%]">Target</th>
                       <th className="text-right px-5 py-3 font-medium text-muted-foreground w-[18%]">MTD Sales</th>
                       <th className="text-right px-5 py-3 font-medium text-muted-foreground w-[18%]">Balance</th>
-                      <th className="text-right px-5 py-3 font-medium text-muted-foreground w-[12%]">% Achieved</th>
+                      <th className="text-right px-5 py-3 font-medium text-muted-foreground w-[14%] whitespace-nowrap">% Achieved</th>
                     </tr>
                   </thead>
                   <tbody>
