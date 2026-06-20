@@ -87,9 +87,9 @@ type Tab = "overview" | "supervisors" | "brands" | "accounts";
 export default function Dashboard() {
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [execFilter, setExecFilter] = useState<string>("All");
-  const [brandPrincipal, setBrandPrincipal] = useState<string>("All");
   const [brandSearch, setBrandSearch] = useState<string>("");
   const [brandAchievement, setBrandAchievement] = useState<string>("All");
+  const [brandSort, setBrandSort] = useState<"az" | "za">("az");
 
   const supervisors = [...new Set(salesExecData.map(d => d.supervisor))];
   const filteredExecs = execFilter === "All"
@@ -474,21 +474,21 @@ export default function Dashboard() {
                   </button>
                 )}
               </div>
-              {/* Filter by principal */}
+              {/* Sort A→Z / Z→A */}
               <div className="flex items-center gap-3 flex-wrap">
-                <span className="text-xs font-medium text-muted-foreground w-24 shrink-0">Principal</span>
-                <div className="flex gap-2 flex-wrap">
-                  {["All", ...Array.from(new Set(brandData.map(b => b.principal))).sort()].map(p => (
+                <span className="text-xs font-medium text-muted-foreground w-24 shrink-0">Sort</span>
+                <div className="flex gap-2">
+                  {([{ label: "A → Z", value: "az" }, { label: "Z → A", value: "za" }] as const).map(opt => (
                     <button
-                      key={p}
-                      onClick={() => setBrandPrincipal(p)}
+                      key={opt.value}
+                      onClick={() => setBrandSort(opt.value)}
                       className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
-                        brandPrincipal === p
+                        brandSort === opt.value
                           ? "bg-primary text-primary-foreground"
                           : "bg-muted text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      {p}
+                      {opt.label}
                     </button>
                   ))}
                 </div>
@@ -523,7 +523,6 @@ export default function Dashboard() {
             {/* Brand table */}
             {(() => {
               const filtered = brandData
-                .filter(br => brandPrincipal === "All" || br.principal === brandPrincipal)
                 .filter(br => brandSearch === "" || br.brand.toLowerCase().includes(brandSearch.toLowerCase()))
                 .filter(br => {
                   if (brandAchievement === "All")    return true;
@@ -533,7 +532,9 @@ export default function Dashboard() {
                   if (brandAchievement === "low")    return br.target > 0 && br.pct < 50;
                   return true;
                 })
-                .sort((a, b) => b.mtd - a.mtd);
+                .sort((a, b) => brandSort === "az"
+                  ? a.brand.localeCompare(b.brand)
+                  : b.brand.localeCompare(a.brand));
               return (
                 <div className="bg-card border border-border rounded-xl overflow-hidden">
                   <div className="px-5 py-4 border-b border-border flex items-center justify-between">
