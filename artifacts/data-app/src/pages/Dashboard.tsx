@@ -89,7 +89,8 @@ export default function Dashboard() {
   const [execFilter, setExecFilter] = useState<string>("All");
   const [brandSearch, setBrandSearch] = useState<string>("");
   const [brandAchievement, setBrandAchievement] = useState<string>("All");
-  const [brandSort, setBrandSort] = useState<"az" | "za">("az");
+  const [brandSortCol, setBrandSortCol] = useState<"brand" | "target" | "mtd" | "pct">("brand");
+  const [brandSortDir, setBrandSortDir] = useState<"asc" | "desc">("asc");
 
   const supervisors = [...new Set(salesExecData.map(d => d.supervisor))];
   const filteredExecs = execFilter === "All"
@@ -474,21 +475,36 @@ export default function Dashboard() {
                   </button>
                 )}
               </div>
-              {/* Sort A→Z / Z→A */}
+              {/* Sort column */}
               <div className="flex items-center gap-3 flex-wrap">
-                <span className="text-xs font-medium text-muted-foreground w-24 shrink-0">Sort</span>
-                <div className="flex gap-2">
-                  {([{ label: "A → Z", value: "az" }, { label: "Z → A", value: "za" }] as const).map(opt => (
+                <span className="text-xs font-medium text-muted-foreground w-24 shrink-0">Sort by</span>
+                <div className="flex gap-2 flex-wrap">
+                  {([
+                    { label: "Brand",      value: "brand" },
+                    { label: "Target",     value: "target" },
+                    { label: "MTD Sales",  value: "mtd" },
+                    { label: "% Achieved", value: "pct" },
+                  ] as const).map(col => (
                     <button
-                      key={opt.value}
-                      onClick={() => setBrandSort(opt.value)}
-                      className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
-                        brandSort === opt.value
+                      key={col.value}
+                      onClick={() => {
+                        if (brandSortCol === col.value) {
+                          setBrandSortDir(d => d === "asc" ? "desc" : "asc");
+                        } else {
+                          setBrandSortCol(col.value);
+                          setBrandSortDir("asc");
+                        }
+                      }}
+                      className={`px-3 py-1 rounded-md text-xs font-medium transition-colors flex items-center gap-1 ${
+                        brandSortCol === col.value
                           ? "bg-primary text-primary-foreground"
                           : "bg-muted text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      {opt.label}
+                      {col.label}
+                      {brandSortCol === col.value && (
+                        <span>{brandSortDir === "asc" ? "↑" : "↓"}</span>
+                      )}
                     </button>
                   ))}
                 </div>
@@ -532,9 +548,14 @@ export default function Dashboard() {
                   if (brandAchievement === "low")    return br.target > 0 && br.pct < 50;
                   return true;
                 })
-                .sort((a, b) => brandSort === "az"
-                  ? a.brand.localeCompare(b.brand)
-                  : b.brand.localeCompare(a.brand));
+                .sort((a, b) => {
+                  let cmp = 0;
+                  if (brandSortCol === "brand")  cmp = a.brand.localeCompare(b.brand);
+                  if (brandSortCol === "target") cmp = a.target - b.target;
+                  if (brandSortCol === "mtd")    cmp = a.mtd - b.mtd;
+                  if (brandSortCol === "pct")    cmp = a.pct - b.pct;
+                  return brandSortDir === "asc" ? cmp : -cmp;
+                });
               return (
                 <div className="bg-card border border-border rounded-xl overflow-hidden">
                   <div className="px-5 py-4 border-b border-border flex items-center justify-between">
