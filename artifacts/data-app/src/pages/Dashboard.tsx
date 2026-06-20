@@ -396,7 +396,7 @@ export default function Dashboard() {
                   <Tooltip content={<CustomTooltip />} />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
                   <Bar dataKey="pct" name="% Achieved" fill={COLORS.blue} radius={[4, 4, 0, 0]} barSize={28}>
-                    {supervisorData.filter((sv): sv is typeof sv & { pct: number } => sv.pct !== null).map((entry) => (
+                    {supervisorData.filter((sv): sv is typeof sv & { pct: number } => sv.pct !== null).sort((a, b) => b.pct - a.pct).map((entry) => (
                       <Cell
                         key={entry.name}
                         fill={entry.pct >= timeGonePct ? COLORS.green : entry.pct >= 40 ? COLORS.amber : COLORS.red}
