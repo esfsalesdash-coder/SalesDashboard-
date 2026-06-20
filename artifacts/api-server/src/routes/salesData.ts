@@ -1,6 +1,8 @@
 import { Router, type IRouter } from "express";
 import { getSheetValues } from "../lib/googleSheets.js";
 
+const fetch = (sheetId: string) => (tab: string) => getSheetValues(sheetId, tab);
+
 const router: IRouter = Router();
 
 // ─── HELPERS ──────────────────────────────────────────────────────────────────
@@ -32,9 +34,8 @@ function toObjects(rows: string[][]): Record<string, string>[] {
  * GET /api/data/sales
  *
  * Returns all dashboard data parsed from the connected Google Sheet.
- * Requires env vars:
- *   GOOGLE_SHEET_ID              — the spreadsheet ID
- *   GOOGLE_SHEETS_CONNECTION_ID  — the Replit connector connection ID
+ * Requires env var:
+ *   GOOGLE_SHEET_ID — the spreadsheet ID (from the sheet URL)
  *
  * Expected sheet tabs (all have headers in row 1):
  *   Config       — key | value  (reportDate, daysGone, daysTotal)
@@ -47,8 +48,7 @@ function toObjects(rows: string[][]): Record<string, string>[] {
  *   Brands       — supplier | brand | target | mtd
  */
 router.get("/data/sales", async (req, res) => {
-  const sheetId      = process.env["GOOGLE_SHEET_ID"];
-  const connectionId = process.env["GOOGLE_SHEETS_CONNECTION_ID"];
+  const sheetId = process.env["GOOGLE_SHEET_ID"];
 
   if (!sheetId) {
     res.status(503).json({
@@ -57,16 +57,9 @@ router.get("/data/sales", async (req, res) => {
     });
     return;
   }
-  if (!connectionId) {
-    res.status(503).json({
-      error: "GOOGLE_SHEETS_CONNECTION_ID environment variable is not set. " +
-        "Complete the Google Sheets OAuth setup in the Replit integration panel.",
-    });
-    return;
-  }
 
   try {
-    const fetch = (tab: string) => getSheetValues(sheetId, tab, connectionId);
+    const fetchTab = fetch(sheetId);
 
     const [
       configRows,
@@ -78,14 +71,14 @@ router.get("/data/sales", async (req, res) => {
       keyAccountRows,
       brandRows,
     ] = await Promise.all([
-      fetch("Config"),
-      fetch("Supervisors"),
-      fetch("SalesExec"),
-      fetch("Managers"),
-      fetch("BrandTargets"),
-      fetch("BrandMTD"),
-      fetch("KeyAccounts"),
-      fetch("Brands"),
+      fetchTab("Config"),
+      fetchTab("Supervisors"),
+      fetchTab("SalesExec"),
+      fetchTab("Managers"),
+      fetchTab("BrandTargets"),
+      fetchTab("BrandMTD"),
+      fetchTab("KeyAccounts"),
+      fetchTab("Brands"),
     ]);
 
     // ── Config ──────────────────────────────────────────────────────────────
