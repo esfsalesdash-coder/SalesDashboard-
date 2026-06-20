@@ -415,20 +415,18 @@ router.get("/data/sales", async (req, res) => {
     // (MTD) and supervisorBrandTargetSplit (target) for each unique manager.
     //
     // Because "Reza" appears under BOTH Jihad and Dario in the sheet (a real
-    // duplication in the source data), we de-duplicate by only counting each
-    // supervisor name ONCE per manager — preferring the first occurrence.
-    const seenSvPerManager = new Map<string, Set<string>>();
+    // duplication in the source data), we de-duplicate GLOBALLY by supervisor
+    // name — the first occurrence wins (Reza → Jihad).  Using a per-manager
+    // seen-set would still count Reza twice (once for each manager).
+    const seenSvGlobally = new Set<string>();
     const derivedManagerMap = new Map<string, { target: number; mtd: number }>();
 
     for (const bs of supervisorBrandTargetSplit) {
       const mgrRaw = bs.manager;
       if (!mgrRaw) continue;
 
-      const svKey = `${mgrRaw}|${bs.name}`;
-      if (!seenSvPerManager.has(mgrRaw)) seenSvPerManager.set(mgrRaw, new Set());
-      const seenSet = seenSvPerManager.get(mgrRaw)!;
-      if (seenSet.has(svKey)) continue; // skip duplicate supervisor row
-      seenSet.add(svKey);
+      if (seenSvGlobally.has(bs.name)) continue; // skip globally duplicated supervisor
+      seenSvGlobally.add(bs.name);
 
       const cur = derivedManagerMap.get(mgrRaw) ?? { target: 0, mtd: 0 };
       const bsMtd = supervisorBrandSplit.find(s => s.name === bs.name);
