@@ -827,28 +827,39 @@ export default function Dashboard() {
             {/* Manager summary cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {[...managerData].sort((a, b) => b.target - a.target).map(mg => (
-                <div key={mg.name} className="bg-card border border-border rounded-xl p-4">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs text-muted-foreground uppercase tracking-wide">Manager</span>
-                    <span className={`text-sm font-bold ${pctColor(mg.pct)}`}>{mg.pct.toFixed(1)}%</span>
-                  </div>
-                  <p className="text-lg font-bold text-foreground">{mg.name}</p>
-                  <div className="mt-3 space-y-1">
-                    <div className="flex justify-between text-xs">
-                      <span className="text-muted-foreground">Target</span>
-                      <span className="font-medium text-foreground">AED {fmt(mg.target)}</span>
+                <div key={mg.name} className="bg-card border border-border rounded-xl overflow-hidden flex flex-col">
+                  <div className={`h-1 ${pctBg(mg.pct)}`} />
+                  <div className="p-4 flex flex-col gap-3 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Manager</span>
+                        <p className="text-[17px] font-bold text-foreground mt-0.5 leading-tight truncate">{mg.name}</p>
+                      </div>
+                      <span className={`shrink-0 mt-0.5 text-sm font-bold tabular-nums px-2.5 py-1 rounded-lg ${
+                        mg.pct >= 70 ? "bg-emerald-100 text-emerald-700" :
+                        mg.pct >= 50 ? "bg-blue-100 text-blue-700" :
+                                       "bg-red-100 text-red-600"
+                      }`}>{mg.pct.toFixed(1)}%</span>
                     </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-muted-foreground">MTD Sales</span>
-                      <span className="font-medium text-blue-600">AED {fmt(mg.mtd)}</span>
+
+                    <div className="space-y-1.5">
+                      <div className="flex justify-between items-baseline gap-2">
+                        <span className="text-[11px] text-muted-foreground">Target</span>
+                        <span className="text-[11px] font-semibold text-foreground tabular-nums">AED {fmt(mg.target)}</span>
+                      </div>
+                      <div className="flex justify-between items-baseline gap-2">
+                        <span className="text-[11px] text-muted-foreground">MTD Sales</span>
+                        <span className="text-[11px] font-semibold text-blue-600 tabular-nums">AED {fmt(mg.mtd)}</span>
+                      </div>
+                      <div className="flex justify-between items-baseline gap-2">
+                        <span className="text-[11px] text-muted-foreground">Balance</span>
+                        <span className="text-[11px] font-semibold text-amber-600 tabular-nums">AED {fmt(bal(mg.target, mg.mtd))}</span>
+                      </div>
                     </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-muted-foreground">Balance</span>
-                      <span className="font-medium text-amber-600">AED {fmt(bal(mg.target, mg.mtd))}</span>
+
+                    <div className="h-1.5 bg-muted rounded-full overflow-hidden mt-auto">
+                      <div className={`h-full rounded-full transition-all ${pctBg(mg.pct)}`} style={{ width: `${Math.min(mg.pct, 100)}%` }} />
                     </div>
-                  </div>
-                  <div className="mt-3 h-2 bg-muted rounded-full overflow-hidden">
-                    <div className={`h-full rounded-full ${pctBg(mg.pct)}`} style={{ width: `${Math.min(mg.pct, 100)}%` }} />
                   </div>
                 </div>
               ))}
