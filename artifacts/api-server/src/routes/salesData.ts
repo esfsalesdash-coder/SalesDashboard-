@@ -367,8 +367,8 @@ router.get("/data/sales", async (req, res) => {
         currentKam = "Deepshikha";
       } else if (RINU_KAES.some(k => kaeUpper === k)) {
         currentKam = "Rinu";
-      } else if (/^sara[h]?\s+moeel$/i.test(colA)) {
-        // Sara Moeel / Sarah Moeel = Sarah M. (manager, not a KAM) — skip
+      } else if (/^sara[h]?\s+(m\.|moeel)$/i.test(colA)) {
+        // Sara M. / Sarah M. / Sara Moeel / Sarah Moeel = manager, not a KAM — skip
         continue;
       }
 
