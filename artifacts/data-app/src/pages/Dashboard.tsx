@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ResponsiveContainer, Cell,
@@ -73,9 +73,32 @@ function KpiCard({
 
 type Tab = "overview" | "managerkpi" | "supervisors" | "brands" | "accounts";
 
+function useRelativeTime(date: Date | null): string {
+  const [label, setLabel] = useState("");
+  const rafRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    function update() {
+      if (!date) { setLabel(""); return; }
+      const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
+      if (diffSec < 10)  { setLabel("just now"); return; }
+      if (diffSec < 60)  { setLabel(`${diffSec}s ago`); return; }
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60)  { setLabel(`${diffMin}m ago`); return; }
+      setLabel(date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+    }
+    update();
+    rafRef.current = setInterval(update, 10_000);
+    return () => { if (rafRef.current) clearInterval(rafRef.current); };
+  }, [date]);
+
+  return label;
+}
+
 export default function Dashboard() {
   const { data, loading, refreshing, lastUpdated, error, refetch } = useSalesData();
   const [activeTab, setActiveTab] = useState<Tab>("overview");
+  const relativeTime = useRelativeTime(lastUpdated);
   const [execFilter, setExecFilter] = useState<string>("All");
   const [execIndividual, setExecIndividual] = useState<string>("All");
   const [brandSearch, setBrandSearch] = useState<string>("");
@@ -188,31 +211,33 @@ export default function Dashboard() {
               Retail Performance · {reportDate}
             </p>
           </div>
-          <div className="flex items-center gap-4">
-            {/* Last updated + refresh indicator */}
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <div className="flex items-center gap-3">
+            {/* Last updated label — shows relative time, or a spinner while refreshing */}
+            <div className="text-right hidden sm:block">
               {refreshing ? (
-                <>
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <span className="w-3 h-3 border border-primary border-t-transparent rounded-full animate-spin inline-block" />
                   <span>Refreshing…</span>
-                </>
-              ) : lastUpdated ? (
+                </div>
+              ) : relativeTime ? (
                 <>
-                  <button
-                    onClick={refetch}
-                    title="Refresh now"
-                    className="w-3 h-3 opacity-40 hover:opacity-100 transition-opacity cursor-pointer"
-                  >
-                    {/* Refresh icon */}
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                      <path d="M3 3v5h5"/>
-                    </svg>
-                  </button>
-                  <span>Updated {lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                  <p className="text-xs text-muted-foreground">Last updated</p>
+                  <p className="text-xs font-medium text-foreground">{relativeTime}</p>
                 </>
               ) : null}
             </div>
+            <button
+              onClick={refetch}
+              title="Refresh data"
+              className="h-8 w-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center hover:bg-primary/20 transition-colors"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                <path d="M21 3v5h-5" />
+                <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+                <path d="M3 21v-5h5" />
+              </svg>
+            </button>
             <div className="flex items-center gap-3">
               <div className="text-right">
                 <p className="text-xs text-muted-foreground">Time Gone</p>

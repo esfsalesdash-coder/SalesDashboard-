@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 
 // ─── TYPES ────────────────────────────────────────────────────────────────────
 
@@ -125,6 +125,21 @@ export function useSalesData(): UseSalesDataResult {
   // (keep showing current data, show subtle indicator).
   const hasDataRef = useRef(false);
 
+  const timerRef  = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isHidden  = useRef(document.hidden);
+
+  // Schedule next poll measured from the end of the last fetch (not a fixed clock tick).
+  const scheduleNext = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      if (!document.hidden) {
+        setTick(t => t + 1);
+      }
+      // If hidden, the visibilitychange handler will trigger a fetch on return.
+    }, REFRESH_INTERVAL_MS);
+  }, []);
+
+  // Fetch data whenever tick changes
   useEffect(() => {
     let cancelled = false;
     const isBackground = hasDataRef.current;
@@ -138,7 +153,7 @@ export function useSalesData(): UseSalesDataResult {
 
     async function load() {
       try {
-        const res = await fetch("/api/data/sales");
+        const res  = await fetch("/api/data/sales");
         const json = await res.json() as SalesData & { error?: string };
         if (!res.ok || json.error) {
           throw new Error(json.error ?? `HTTP ${res.status}`);
@@ -167,18 +182,39 @@ export function useSalesData(): UseSalesDataResult {
         if (!cancelled) {
           setLoading(false);
           setRefreshing(false);
+          scheduleNext();
         }
       }
     }
 
     void load();
     return () => { cancelled = true; };
-  }, [tick]);
+  }, [tick, scheduleNext]);
 
-  // Auto-refresh on a fixed interval
+  // Pause/resume polling based on tab visibility
   useEffect(() => {
-    const id = setInterval(() => setTick(t => t + 1), REFRESH_INTERVAL_MS);
-    return () => clearInterval(id);
+    function onVisibilityChange() {
+      if (document.hidden) {
+        // Tab hidden — cancel the pending timer; we'll re-fetch on return
+        isHidden.current = true;
+        if (timerRef.current) {
+          clearTimeout(timerRef.current);
+          timerRef.current = null;
+        }
+      } else {
+        // Tab visible again — refresh immediately if we were hidden
+        if (isHidden.current) {
+          isHidden.current = false;
+          setTick(t => t + 1);
+        }
+      }
+    }
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
   }, []);
 
   return {
@@ -187,6 +223,9 @@ export function useSalesData(): UseSalesDataResult {
     refreshing,
     lastUpdated,
     error,
-    refetch: () => setTick(t => t + 1),
+    refetch: () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+      setTick(t => t + 1);
+    },
   };
 }
