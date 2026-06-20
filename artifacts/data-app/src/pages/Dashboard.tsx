@@ -2,7 +2,7 @@ import { useState } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ResponsiveContainer, RadialBarChart, RadialBar, Cell,
-  ComposedChart, Line, PieChart, Pie
+  ComposedChart, Line, PieChart, Pie, ReferenceLine
 } from "recharts";
 import {
   supervisorData,
@@ -94,6 +94,11 @@ export default function Dashboard() {
   const [brandAchievement, setBrandAchievement] = useState<string>("All");
   const [brandSortCol, setBrandSortCol] = useState<"brand" | "target" | "mtd" | "pct">("brand");
   const [brandSortDir, setBrandSortDir] = useState<"asc" | "desc">("asc");
+
+  const supervisorByManager = supervisorBrandTargetSplit.map(bs => {
+    const sv = supervisorData.find(s => s.name === bs.name);
+    return { name: bs.name, manager: bs.manager, pct: sv?.pct ?? 0, mtd: sv?.mtd ?? 0, target: bs.total };
+  });
 
   const supervisors = [...new Set(salesExecData.map(d => d.supervisor))];
   const filteredExecs = execFilter === "All"
@@ -567,17 +572,24 @@ export default function Dashboard() {
 
             {/* Indomie vs Other Brands TARGET stacked bar */}
             <div className="bg-card border border-border rounded-xl p-5">
-              <h2 className="text-sm font-semibold text-foreground mb-1">Indomie vs Other Brands — Target by Supervisor</h2>
-              <p className="text-xs text-muted-foreground mb-4">Grouped by manager · all 13 supervisors</p>
+              <h2 className="text-sm font-semibold text-foreground mb-1">MTD Achievement % by Supervisor vs Time Gone</h2>
+              <p className="text-xs text-muted-foreground mb-4">Grouped by manager · dashed line = {timeGonePct}% time elapsed ({daysGone}/{daysTotal} days)</p>
               <ResponsiveContainer width="100%" height={420}>
-                <BarChart data={supervisorBrandTargetSplit} barSize={20} layout="vertical">
+                <BarChart data={supervisorByManager} barSize={20} layout="vertical">
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
-                  <XAxis type="number" tickFormatter={fmt} tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
+                  <XAxis type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
                   <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={90} />
-                  <Tooltip content={<CustomTooltip />} />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="indomie" name="Indomie Target"      stackId="a" fill={COLORS.blue}   radius={[0,0,0,0]} />
-                  <Bar dataKey="other"   name="Other Brands Target" stackId="a" fill={COLORS.purple} radius={[0,3,3,0]} />
+                  <Tooltip formatter={(v: number) => [`${v.toFixed(1)}%`, "% Achieved"]} />
+                  <ReferenceLine x={timeGonePct} stroke={COLORS.amber} strokeDasharray="5 3" strokeWidth={2}
+                    label={{ value: `${timeGonePct}% pace`, position: "insideTopRight", fontSize: 10, fill: COLORS.amber }} />
+                  <Bar dataKey="pct" name="% Achieved" radius={[0, 3, 3, 0]}>
+                    {supervisorByManager.map(entry => (
+                      <Cell
+                        key={entry.name}
+                        fill={entry.pct >= timeGonePct ? COLORS.green : entry.pct >= 40 ? COLORS.amber : COLORS.red}
+                      />
+                    ))}
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
