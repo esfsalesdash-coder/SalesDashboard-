@@ -1,131 +1,84 @@
-# Google Sheet Template — Sales vs. Target Dashboard
+# Google Sheet Structure — Sales vs. Target Dashboard
+
+This document describes the **exact tab names and layout** the dashboard reads from your Google Sheet. Do not rename the tabs listed below.
+
+---
 
 ## Setup
 
-1. Create a new Google Sheet (or copy your existing data into one).
-2. Share it with the Google account you connected to Replit.
-3. Copy the **Spreadsheet ID** from the URL:
-   `https://docs.google.com/spreadsheets/d/**<SPREADSHEET_ID>**/edit`
-4. Add it as a Replit Secret named `GOOGLE_SHEET_ID`.
+1. Share your Google Sheet with the Google account connected to Replit.
+2. Copy the **Spreadsheet ID** from the URL:
+   `https://docs.google.com/spreadsheets/d/<SPREADSHEET_ID>/edit`
+3. Add it as a Replit Secret named `GOOGLE_SHEET_ID`.
 
 ---
 
-## Required Tabs
+## Required Tabs (exact names)
 
-The sheet must have **exactly these tab names** (case-sensitive).
-Each tab has headers in **row 1**; data starts from row 2.
+### Monthly Summary tab — `<MONTH> <YEAR> Summary`
 
----
+Name this tab after the reporting month, e.g. **`JUNE 2026 Summary`**. When the month rolls over, rename the tab (or add a new one) — the dashboard auto-discovers any tab ending in `"Summary"` that isn't one of the fixed structural tabs below.
 
-### Tab: `Config`
+**Row layout:**
 
-Key–value pairs. Column A = key, Column B = value.
+| Row | Contents |
+|-----|----------|
+| Row 1 | Title cell: `"ACHIEVEMENT VS. TARGET - June 18, 2026"` — the dashboard extracts the report date from here. Column G contains the time-gone percentage (e.g. `"63%"`). |
+| Row 2 | Column headers (supervisor, ID Name, zone, target, …, MTD) |
+| Rows 3+ | One row per sales executive. Col A = supervisor name (filled down), Col B = exec name (`"ID Name"` label in header), Col C = zone code (Z0XXX), Col D = individual target, Col F = MTD sales. |
 
-| A (key)    | B (value)   |
-|------------|-------------|
-| reportDate | June 18, 2026 |
-| daysGone   | 17          |
-| daysTotal  | 30          |
-
-> `daysTotal` defaults to 30 if blank. `totalTarget` and `totalMTD` are
-> computed automatically from the Managers tab — do not add them here.
-
----
-
-### Tab: `Supervisors`
-
-| name         | manager  | target   | mtd     | daily  |
-|--------------|----------|----------|---------|--------|
-| ATEIA/ASHLEY | Richard  | 16434085 | 9231174 | 937146 |
-| Naushad      | Jihad    | …        | …       | …      |
-
-- `daily` = daily run rate (can leave 0 if not tracked)
-- `pct` is computed automatically; do not add it as a column
+**Special rows (the parser handles these automatically):**
+- **TOTAL rows** (e.g. `"FARES TOTAL"`, `"HADI TOTAL"`) — skipped; supervisor totals are taken from the Supervisor Summary tab instead.
+- **Supervisor self-rows** where Col A = Col B (e.g. `"IVICA"` / `"IVICA"`) — treated as exec rows.
+- **Section labels** (`"PRESELL & VANSALES SUPERVISORS"`, `"WHOLESALES"`, `"OUT OF HOME"`, etc.) — skipped automatically.
+- **Grand total row** starting with `"ESF RETAIL"` — marks the end of exec data.
 
 ---
 
-### Tab: `SalesExec`
+### `Supervisor Summary`
 
-| supervisor   | name              | zone  | target  | mtd    |
-|--------------|-------------------|-------|---------|--------|
-| ATEIA/ASHLEY | Youssef Y. Zawaneh | Z0001 | 0       | 746940 |
-| Naushad      | Faisal Valiyakath  | Z0200 | 1817384 | 1057643 |
+Canonical source for the manager → supervisor hierarchy and supervisor-level brand split.
 
-- Leave `target` as 0 for executives without individual targets
+**Row layout:**
 
----
+| Row | Contents |
+|-----|----------|
+| Row 1 | Sub-header (ignored) |
+| Row 2 | Column headers |
+| Rows 3–16 | One row per supervisor. Col A = manager name (filled down), Col B = supervisor name, Col C = indomie ESF target, Col D = other brands ESF target, Col E = total ESF target, Col F = indomie MTD, Col G = other brands MTD, Col H = total MTD. |
+| Rows 18+ | KAM (Key Account Manager) sections — one row per KAE (Key Account Executive). |
 
-### Tab: `Managers`
+**Org structure (4 managers, 11 supervisors):**
 
-| name     | target   | mtd      |
-|----------|----------|----------|
-| Richard  | 22119048 | 12410716 |
-| Jihad    | 11998694 | 6858065  |
-| Dario    | 19149030 | 6953633  |
-| Sarah M. | 13172068 | 7431206  |
+| Manager | Supervisors |
+|---------|-------------|
+| Richard | ATEIA/ASHLEY, Hadi |
+| Jihad | Naushad, Fares, Tehsin, Reza |
+| Dario | Latheef, Ivica, Reza*, Sajith, Affan, Hani |
+| Sarah M. | E-COMMERCE (channel only — no supervisor card shown) |
 
-> Overall KPIs (Total Target, Total MTD, % Achieved) are derived from this tab.
-
----
-
-### Tab: `BrandTargets`
-
-Indomie vs. Other Brands **target** split per supervisor.
-
-| name         | manager | indomie | other    | total    |
-|--------------|---------|---------|----------|----------|
-| ATEIA/ASHLEY | Richard | 2873614 | 13560471 | 16434085 |
-
-- `total` can be left blank; it will be computed as `indomie + other`
+\* Reza appears under both Jihad and Dario in the sheet; the dashboard de-duplicates and keeps the first occurrence.
 
 ---
 
-### Tab: `BrandMTD`
+### `Brandwise Performance`
 
-Indomie vs. Other Brands **MTD actuals** per supervisor.
+One row per brand/SKU.
 
-| name         | indomie | other   | total   | target   |
-|--------------|---------|---------|---------|----------|
-| ATEIA/ASHLEY | 1107784 | 8123390 | 9231174 | 16434085 |
-| E-Com        | 747626  | 6683580 | 7431206 | 13172068 |
+**Row layout:**
 
-- Use `E-Com` for the e-commerce / Sara Moeel row (matches the chart label)
-- `total` can be left blank; computed as `indomie + other`
-
----
-
-### Tab: `KeyAccounts`
-
-One row per KAE (Key Account Executive).
-
-| kam         | manager      | group                       | target   | mtd     | indomie_target | other_target | indomie_mtd | other_mtd |
-|-------------|--------------|-----------------------------|----------|---------|----------------|--------------|-------------|-----------|
-| Deepshikha  | Racha/Zidan  | C4                          | 12042000 | 6752608 | 1980000        | 10062000     | 876465      | 5876143   |
-| Deepshikha  | Manju        | Spinneys & TCS              | 3875325  | 3409615 | 144000         | 3731325      | 134393      | 3275223   |
-| Rinu        | Rinu         | Al Maya / EMKE / Union Coop | 4200924  | 2554651 | 1497600        | 2703324      | 662294      | 1892357   |
-
-- KAM summary cards are computed automatically by summing KAE rows per `kam`
-
----
-
-### Tab: `Brands`
-
-One row per brand/SKU from the Brandwise Performance sheet.
-
-| supplier | brand     | target   | mtd     |
-|----------|-----------|----------|---------|
-| ALPRO    | ALPRO DRNK | 4600000 | 3143168 |
-| BARILLA  | BAR. PASTA | 2500000 | 1223312 |
-
-- Leave `target` as 0 for brands with no target set
-- `pct` is computed automatically
+| Row | Contents |
+|-----|----------|
+| Rows 1–4 | Title and metadata rows (ignored) |
+| Row 5 | Column headers |
+| Rows 6+ | Col A = supplier, Col B = brand name, Col C = ESF target, Col F = MTD sales. |
 
 ---
 
 ## Updating Daily
 
 1. Open your Google Sheet.
-2. Paste the new numbers into the relevant tabs.
+2. Update the relevant cells with the latest numbers.
 3. Refresh the dashboard in the browser — it fetches live data on every load.
 
-No code changes are needed.
+**When a new month starts:** rename the monthly summary tab to the new month (e.g. `JULY 2026 Summary`). No code changes needed — the dashboard auto-discovers it.

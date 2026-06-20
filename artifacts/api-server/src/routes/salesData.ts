@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { getSheetValues } from "../lib/googleSheets.js";
+import { getSheetValues, getSheetTabNames, findMonthlySummaryTab } from "../lib/googleSheets.js";
 
 const router: IRouter = Router();
 
@@ -45,9 +45,14 @@ router.get("/data/sales", async (req, res) => {
   }
 
   try {
+    // Auto-discover the monthly summary tab (e.g. "JUNE 2026 Summary").
+    // This makes the dashboard resilient to month rollovers without code changes.
+    const allTabs = await getSheetTabNames(sheetId);
+    const monthlySummaryTab = findMonthlySummaryTab(allTabs);
+
     const [juneSummaryRows, supervisorSummaryRows, brandwiseRows] =
       await Promise.all([
-        getSheetValues(sheetId, "JUNE 2026 Summary!A1:J200"),
+        getSheetValues(sheetId, `${monthlySummaryTab}!A1:J200`),
         getSheetValues(sheetId, "Supervisor Summary!A1:O50"),
         getSheetValues(sheetId, "Brandwise Performance!A1:I200"),
       ]);
