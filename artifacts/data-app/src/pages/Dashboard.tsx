@@ -4,7 +4,7 @@ import {
   ResponsiveContainer, Cell,
   ComposedChart, Line, PieChart, Pie, ReferenceLine
 } from "recharts";
-import { useExcelData } from "@/hooks/useExcelData";
+import { useExcelData, getDataDate } from "@/hooks/useExcelData";
 import type { KeyAccountRow, KamRow } from "@/hooks/useSalesData";
 
 const COLORS = {
@@ -104,7 +104,8 @@ type Tab = "overview" | "managerkpi" | "supervisors" | "brands" | "accounts";
 
 
 export default function Dashboard() {
-  const { data, loading, error, fileName, dataDate, loadFile } = useExcelData();
+  const { data, loading, error, fileName, loadFile } = useExcelData();
+  const dataDate = data ? getDataDate(data) : null;
   const [staleAlertDismissed, setStaleAlertDismissed] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState<Tab>("overview");

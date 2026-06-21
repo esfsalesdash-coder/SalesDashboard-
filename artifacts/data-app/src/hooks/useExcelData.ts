@@ -341,14 +341,11 @@ function parseDataDate(reportDate: string, summaryTab: string): Date | null {
   return new Date(year, monthIdx, 1);
 }
 
-const STORAGE_DATA_DATE_KEY = "svt_dashboard_data_date";
-
 export interface UseExcelDataResult {
   data: SalesData | null;
   loading: boolean;
   error: string | null;
   fileName: string | null;
-  dataDate: Date | null;
   loadFile: (file: File) => Promise<void>;
 }
 
@@ -357,12 +354,6 @@ export function useExcelData(): UseExcelDataResult {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(() => loadFromStorage().fileName);
-  const [dataDate, setDataDate] = useState<Date | null>(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_DATA_DATE_KEY);
-      return stored ? new Date(stored) : null;
-    } catch { return null; }
-  });
 
   const loadFile = useCallback(async (file: File) => {
     setLoading(true);
@@ -382,14 +373,9 @@ export function useExcelData(): UseExcelDataResult {
       }
 
       const parsed = parseWorkbook(wb, validation.summaryTab);
-      const resolvedDate = parseDataDate(parsed.reportDate, validation.summaryTab);
       setData(parsed);
-      setDataDate(resolvedDate);
       setError(null);
       saveToStorage(parsed, file.name);
-      try {
-        if (resolvedDate) localStorage.setItem(STORAGE_DATA_DATE_KEY, resolvedDate.toISOString());
-      } catch { /* ignore */ }
     } catch {
       setError("Dashboard cannot read this file — expected a Sales vs. Target data file.");
       setData(null);
@@ -398,5 +384,11 @@ export function useExcelData(): UseExcelDataResult {
     }
   }, []);
 
-  return { data, loading, error, fileName, dataDate, loadFile };
+  return { data, loading, error, fileName, loadFile };
+}
+
+// Exported helper — derive the report Date from a loaded SalesData.
+// Dashboard uses this on every render so stale-data check works on refresh.
+export function getDataDate(data: SalesData, summaryTabHint?: string): Date | null {
+  return parseDataDate(data.reportDate, summaryTabHint ?? data.reportDate);
 }
