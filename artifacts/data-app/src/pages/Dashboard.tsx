@@ -1928,6 +1928,13 @@ export default function Dashboard() {
         if (kaeTop) cards.push({ kind:"positive", headline:`Top KAE: ${kaeTop.name} at ${(kaeTop.pct??0).toFixed(1)}%`, detail:`Leading key account executive. MTD AED ${fmt(kaeTop.mtd)} vs AED ${fmt(kaeTop.target)} target.` });
         if (kaeBottom && kaeBottom.name !== kaeTop?.name)
           cards.push({ kind:"neutral", headline:`KAE to watch: ${kaeBottom.name} at ${(kaeBottom.pct??0).toFixed(1)}%`, detail:`MTD AED ${fmt(kaeBottom.mtd)} vs AED ${fmt(kaeBottom.target)} target.` });
+        const brandsWithTarget = brandData.filter(b => b.target > 0);
+        const topBrand   = [...brandsWithTarget].sort((a,b) => (b.pct??0) - (a.pct??0))[0];
+        const worstBrand = [...brandsWithTarget].sort((a,b) => (a.pct??0) - (b.pct??0))[0];
+        if (topBrand)
+          cards.push({ kind:"positive", headline:`Top brand: ${topBrand.brand} at ${(topBrand.pct??0).toFixed(1)}%`, detail:`Leading brand by achievement. MTD AED ${fmt(topBrand.mtd)} vs AED ${fmt(topBrand.target)} target.` });
+        if (worstBrand && worstBrand.brand !== topBrand?.brand)
+          cards.push({ kind: (worstBrand.pct??0) < timeGonePct - 15 ? "negative" : "neutral", headline:`Brand to watch: ${worstBrand.brand} at ${(worstBrand.pct??0).toFixed(1)}%`, detail:`${(timeGonePct - (worstBrand.pct??0)).toFixed(1)} pts below pace. MTD AED ${fmt(worstBrand.mtd)} vs AED ${fmt(worstBrand.target)} target.` });
         const cardClass = { positive:"pr-insight-positive", negative:"pr-insight-negative", neutral:"pr-insight-neutral" };
         const badgeLabel = { positive:"POSITIVE", negative:"RISK", neutral:"INFO" };
         return (
