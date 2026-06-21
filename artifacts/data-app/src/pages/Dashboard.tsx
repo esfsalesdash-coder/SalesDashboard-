@@ -61,14 +61,39 @@ function CustomTooltip({ active, payload, label }: TooltipProps) {
   );
 }
 
+const KPI_GRAD: Record<string, string> = {
+  indigo:  "from-indigo-500 to-indigo-700",
+  blue:    "from-blue-500 to-blue-700",
+  emerald: "from-emerald-500 to-emerald-700",
+  slate:   "from-slate-500 to-slate-700",
+  amber:   "from-amber-400 to-orange-600",
+  violet:  "from-violet-500 to-violet-700",
+  rose:    "from-rose-500 to-rose-700",
+};
+
 function KpiCard({
-  label, value, sub, accent,
-}: { label: string; value: string; sub?: string; accent?: string }) {
+  label, value, sub, accent, icon, color = "indigo",
+}: {
+  label: string; value: string; sub?: string; accent?: string;
+  icon?: React.ReactNode;
+  color?: keyof typeof KPI_GRAD;
+}) {
+  const grad = KPI_GRAD[color] ?? KPI_GRAD.indigo;
   return (
-    <div className="bg-card border border-border rounded-xl p-4 flex flex-col gap-1">
-      <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{label}</span>
-      <span className={`text-2xl font-bold ${accent ?? "text-foreground"}`}>{value}</span>
-      {sub && <span className="text-xs text-muted-foreground">{sub}</span>}
+    <div className="bg-card border border-border rounded-xl overflow-hidden">
+      <div className={`h-[3px] bg-gradient-to-r ${grad}`} />
+      <div className="px-5 py-4 flex items-start justify-between gap-3">
+        <div className="flex-1 min-w-0">
+          <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-[0.08em]">{label}</span>
+          <p className={`text-2xl font-extrabold mt-1.5 tabular-nums leading-tight ${accent ?? "text-foreground"}`}>{value}</p>
+          {sub && <p className="text-xs text-muted-foreground mt-1.5">{sub}</p>}
+        </div>
+        {icon && (
+          <div className={`h-11 w-11 rounded-xl bg-gradient-to-br ${grad} shadow-md flex items-center justify-center flex-shrink-0`}>
+            {icon}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -1170,8 +1195,29 @@ export default function Dashboard() {
           <>
             {/* KAM summary — totals row */}
             <div className="grid grid-cols-2 gap-4">
-              <KpiCard label="Total KA Target" value={`AED ${fmt(keyAccountsData.reduce((s,d) => s+d.target,0))}`} sub="June 2026" />
-              <KpiCard label="Total KA MTD"    value={`AED ${fmt(keyAccountsData.reduce((s,d) => s+d.mtd,0))}`} sub={reportDate} accent="text-blue-600 dark:text-blue-400" />
+              <KpiCard
+                label="Total KA Target"
+                value={`AED ${fmt(keyAccountsData.reduce((s,d) => s+d.target,0))}`}
+                sub="June 2026"
+                color="slate"
+                icon={
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+                  </svg>
+                }
+              />
+              <KpiCard
+                label="Total KA MTD Sales"
+                value={`AED ${fmt(keyAccountsData.reduce((s,d) => s+d.mtd,0))}`}
+                sub={reportDate}
+                accent="text-blue-600 dark:text-blue-400"
+                color="blue"
+                icon={
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
+                  </svg>
+                }
+              />
             </div>
 
             {/* KAM chart + individual KAM cards side by side */}
@@ -1201,18 +1247,64 @@ export default function Dashboard() {
 
               {/* Individual KAM cards stacked */}
               <div className="flex flex-col gap-4">
-                {kamData.map(kam => (
-                  <div key={kam.name} className="bg-card border border-border rounded-xl p-4 flex-1">
-                    <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">{kam.name}</p>
-                    <p className="text-2xl font-bold text-foreground">AED {fmt(kam.mtd)}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">Target: AED {fmt(kam.target)}</p>
-                    <p className={`text-sm font-semibold mt-1.5 ${pctColor(kam.pct)}`}>{kam.pct.toFixed(1)}% achieved</p>
-                    <div className="mt-2.5 h-2 rounded-full bg-muted overflow-hidden">
-                      <div className={`h-full rounded-full ${kam.pct >= timeGonePct ? "bg-emerald-500" : kam.pct >= 40 ? "bg-amber-500" : "bg-red-500"}`}
-                        style={{ width: `${Math.min(kam.pct, 100)}%` }} />
+                {kamData.map((kam, idx) => {
+                  const isOnPace = kam.pct >= timeGonePct;
+                  const avatarGrads = ["from-violet-500 to-purple-700", "from-rose-500 to-pink-700"];
+                  const barGrad = isOnPace
+                    ? "from-emerald-400 to-teal-500"
+                    : kam.pct >= 40 ? "from-amber-400 to-orange-500" : "from-red-400 to-red-600";
+                  const accentBar = isOnPace
+                    ? "from-emerald-500 to-teal-500"
+                    : kam.pct >= 40 ? "from-amber-400 to-orange-500" : "from-red-500 to-red-600";
+                  return (
+                    <div key={kam.name} className="bg-card border border-border rounded-xl overflow-hidden flex-1 shadow-sm">
+                      <div className={`h-[3px] bg-gradient-to-r ${accentBar}`} />
+                      <div className="p-4">
+                        {/* Header: avatar + name + status pill */}
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className={`h-10 w-10 rounded-xl bg-gradient-to-br ${avatarGrads[idx % 2]} shadow-sm flex items-center justify-center flex-shrink-0`}>
+                            <span className="text-white font-bold text-base">{kam.name.charAt(0)}</span>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-bold text-foreground leading-tight">{kam.name}</p>
+                            <p className="text-[10px] text-muted-foreground uppercase tracking-wide font-medium">Key Account Manager</p>
+                          </div>
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${
+                            isOnPace ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400"
+                                     : "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400"
+                          }`}>
+                            {isOnPace ? "✓ On Pace" : "↓ Behind"}
+                          </span>
+                        </div>
+                        {/* MTD value + target */}
+                        <p className="text-2xl font-extrabold text-foreground tabular-nums">AED {fmt(kam.mtd)}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">Target: AED {fmt(kam.target)}</p>
+                        {/* Achievement % */}
+                        <p className={`text-sm font-bold mt-2 ${pctColor(kam.pct)}`}>{kam.pct.toFixed(1)}% achieved</p>
+                        {/* Gradient progress bar */}
+                        <div className="mt-2 h-2 rounded-full bg-muted overflow-hidden">
+                          <div
+                            className={`h-full rounded-full bg-gradient-to-r ${barGrad} transition-all`}
+                            style={{ width: `${Math.min(kam.pct, 100)}%` }}
+                          />
+                        </div>
+                        {/* Pace tick */}
+                        <div className="relative h-4 mt-0.5">
+                          <div
+                            className="absolute top-0 w-px h-2.5 bg-blue-400/70"
+                            style={{ left: `${Math.min(timeGonePct, 100)}%` }}
+                          />
+                          <span
+                            className="absolute text-[9px] text-blue-400/80 font-semibold"
+                            style={{ left: `${Math.min(timeGonePct, 100)}%`, top: "10px", transform: "translateX(-50%)" }}
+                          >
+                            {timeGonePct}% pace
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
