@@ -373,7 +373,8 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {/* ─── EXECUTIVE ALERT STRIP ─── */}
+      {/* ─── EXECUTIVE ALERT STRIP ─── (desktop only) */}
+      <div className="hidden sm:block">
       {(() => {
         const atRiskSupervisors = supervisorData.filter(s => s.pct < timeGonePct - 10);
         const topPerformer      = [...supervisorData].sort((a,b) => b.pct - a.pct)[0];
@@ -423,15 +424,42 @@ export default function Dashboard() {
           </div>
         );
       })()}
+      </div>
 
-      {/* Tabs */}
-      <div className="border-b border-border bg-white shadow-sm overflow-x-auto scrollbar-none">
-        <div className="max-w-[1400px] mx-auto px-3 sm:px-6 flex min-w-max sm:min-w-0">
+      {/* ─── MOBILE TAB GRID (xs only) ─── */}
+      <div className="sm:hidden border-b border-border bg-white px-3 pt-3 pb-2">
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            { id: "overview"   as Tab, label: "Overview",     short: "Overview" },
+            { id: "managerkpi" as Tab, label: "Managers KPI", short: "Managers KPI" },
+            { id: "supervisors"as Tab, label: "Supervisors",  short: "Supervisors" },
+            { id: "accounts"   as Tab, label: "KA Managers",  short: "KA Managers" },
+            { id: "brands"     as Tab, label: "Brands",       short: "Brands" },
+          ].map(t => (
+            <button
+              key={t.id}
+              onClick={() => setActiveTab(t.id)}
+              className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                activeTab === t.id
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "bg-muted text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <span className="flex-shrink-0">{tabIcons[t.id]}</span>
+              <span className="truncate">{t.short}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* ─── DESKTOP TAB STRIP (sm+) ─── */}
+      <div className="hidden sm:block border-b border-border bg-white shadow-sm">
+        <div className="max-w-[1400px] mx-auto px-6 flex">
           {tabs.map(t => (
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`px-3 sm:px-4 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors flex items-center gap-1 sm:gap-1.5 whitespace-nowrap ${
+              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                 activeTab === t.id
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground"
@@ -1271,26 +1299,26 @@ export default function Dashboard() {
                 </div>
               </div>
               <div className="table-scroll-wrap">
-                <table className="w-full text-sm table-fixed">
+                <table className="w-full text-sm min-w-[680px]">
                   <thead>
                     <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
-                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 w-24">Manager</th>
-                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 w-28">Supervisor</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 w-[22%]">Indomie Target (AED)</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 w-[22%]">Other Brands Target (AED)</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 w-[18%]">Total Target (AED)</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 w-[12%] whitespace-nowrap">Indomie %</th>
+                      <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Manager</th>
+                      <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Supervisor</th>
+                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Indomie Target (AED)</th>
+                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Other Brands Target (AED)</th>
+                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Total Target (AED)</th>
+                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Indomie %</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/40">
                     {supervisorBrandTargetSplit.map((sv, i) => (
                       <tr key={sv.name} className={i % 2 === 0 ? "bg-card hover:bg-blue-50/40 transition-colors" : "bg-muted/40 hover:bg-blue-50/60 transition-colors"}>
-                        <td className="px-5 py-3 text-xs font-medium text-muted-foreground">{sv.manager}</td>
-                        <td className="px-5 py-3 font-medium text-foreground">{sv.name}</td>
-                        <td className="px-5 py-3 text-right text-blue-600 whitespace-nowrap">{fmtFull(sv.indomie)}</td>
-                        <td className="px-5 py-3 text-right text-purple-600 whitespace-nowrap">{fmtFull(sv.other)}</td>
-                        <td className="px-5 py-3 text-right font-medium text-foreground whitespace-nowrap">{fmtFull(sv.total)}</td>
-                        <td className="px-5 py-3 text-right text-muted-foreground whitespace-nowrap">
+                        <td className="px-4 py-3 text-xs font-medium text-muted-foreground whitespace-nowrap">{sv.manager}</td>
+                        <td className="px-4 py-3 font-medium text-foreground whitespace-nowrap">{sv.name}</td>
+                        <td className="px-4 py-3 text-right text-blue-600 whitespace-nowrap">{fmtFull(sv.indomie)}</td>
+                        <td className="px-4 py-3 text-right text-purple-600 whitespace-nowrap">{fmtFull(sv.other)}</td>
+                        <td className="px-4 py-3 text-right font-medium text-foreground whitespace-nowrap">{fmtFull(sv.total)}</td>
+                        <td className="px-4 py-3 text-right text-muted-foreground whitespace-nowrap">
                           {sv.total > 0 ? `${((sv.indomie / sv.total) * 100).toFixed(0)}%` : "—"}
                         </td>
                       </tr>
@@ -1298,17 +1326,17 @@ export default function Dashboard() {
                   </tbody>
                   <tfoot className="border-t border-border">
                     <tr className="bg-muted/50 font-semibold">
-                      <td className="px-5 py-3 text-foreground" colSpan={2}>Total</td>
-                      <td className="px-5 py-3 text-right text-blue-600 whitespace-nowrap">
+                      <td className="px-4 py-3 text-foreground whitespace-nowrap" colSpan={2}>Total</td>
+                      <td className="px-4 py-3 text-right text-blue-600 whitespace-nowrap">
                         {fmtFull(supervisorBrandTargetSplit.reduce((s, d) => s + d.indomie, 0))}
                       </td>
-                      <td className="px-5 py-3 text-right text-purple-600 whitespace-nowrap">
+                      <td className="px-4 py-3 text-right text-purple-600 whitespace-nowrap">
                         {fmtFull(supervisorBrandTargetSplit.reduce((s, d) => s + d.other, 0))}
                       </td>
-                      <td className="px-5 py-3 text-right text-foreground whitespace-nowrap">
+                      <td className="px-4 py-3 text-right text-foreground whitespace-nowrap">
                         {fmtFull(supervisorBrandTargetSplit.reduce((s, d) => s + d.total, 0))}
                       </td>
-                      <td className="px-5 py-3 text-right text-muted-foreground whitespace-nowrap">
+                      <td className="px-4 py-3 text-right text-muted-foreground whitespace-nowrap">
                         {(() => {
                           const ti = supervisorBrandTargetSplit.reduce((s, d) => s + d.indomie, 0);
                           const tt = supervisorBrandTargetSplit.reduce((s, d) => s + d.total, 0);
