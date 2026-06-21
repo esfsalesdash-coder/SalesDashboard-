@@ -534,6 +534,7 @@ export default function Dashboard() {
 
             {/* Key Accounts summary */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
+              {/* Card header */}
               <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-emerald-50 to-teal-50/40 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-sm flex items-center justify-center flex-shrink-0">
@@ -541,55 +542,122 @@ export default function Dashboard() {
                   </div>
                   <h2 className="text-sm font-semibold text-foreground tracking-tight">Key Account Managers: Target vs MTD Sales</h2>
                 </div>
-                <span className="text-xs text-muted-foreground">Pace: {timeGonePct}% ({daysGone}/{daysTotal} days)</span>
-              </div>
-              <div className="p-5">
-
-              {/* KAM-level totals */}
-              <div className="grid grid-cols-2 gap-3 mb-5">
-                {kamData.map(kam => (
-                  <div key={kam.name} className="bg-muted/30 rounded-lg px-4 py-3 flex items-center justify-between">
-                    <div>
-                      <p className="text-xs text-muted-foreground uppercase tracking-wide">{kam.name}</p>
-                      <p className="text-base font-bold text-foreground mt-0.5">AED {fmt(kam.mtd)}</p>
-                      <p className="text-xs text-muted-foreground">Tgt: AED {fmt(kam.target)}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className={`text-xl font-bold ${pctColor(kam.pct)}`}>{kam.pct.toFixed(1)}%</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">AED {fmt(bal(kam.target, kam.mtd))} left</p>
-                    </div>
-                  </div>
-                ))}
+                <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 rounded-full px-3 py-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Pace: {timeGonePct}%</span>
+                  <span className="text-[10px] text-slate-400">{daysGone}/{daysTotal} days</span>
+                </div>
               </div>
 
-              {/* KAE progress bars grouped by KAM */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-1">
-                {["Deepshikha", "Rinu"].map(kamName => (
-                  <div key={kamName}>
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{kamName}'s team</p>
-                    <div className="space-y-3">
-                      {keyAccountsData.filter(ka => ka.kam === kamName).map(ka => (
-                        <div key={ka.manager} className="flex flex-col gap-1">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2 min-w-0">
-                              <span className="text-sm font-medium text-foreground shrink-0">{ka.manager}</span>
-                              <span className="text-xs text-muted-foreground truncate">{ka.group}</span>
+              <div className="p-5 space-y-5">
+                {/* KAM summary chips */}
+                <div className="grid grid-cols-2 gap-4">
+                  {kamData.map((kam, idx) => {
+                    const isOnPace = kam.pct >= timeGonePct;
+                    const avatarGrads = ["from-violet-500 to-purple-700", "from-rose-500 to-pink-700"];
+                    const accentGrad = isOnPace
+                      ? "from-emerald-400 to-teal-500"
+                      : kam.pct >= 40 ? "from-amber-400 to-orange-500" : "from-red-400 to-red-600";
+                    return (
+                      <div key={kam.name} className="border border-border rounded-xl overflow-hidden bg-gradient-to-br from-slate-50/60 to-white dark:from-slate-900/40 dark:to-card">
+                        <div className={`h-[3px] bg-gradient-to-r ${accentGrad}`} />
+                        <div className="p-4">
+                          <div className="flex items-center gap-3 mb-3">
+                            <div className={`h-9 w-9 rounded-xl bg-gradient-to-br ${avatarGrads[idx]} shadow-sm flex items-center justify-center flex-shrink-0`}>
+                              <span className="text-white font-bold">{kam.name.charAt(0)}</span>
                             </div>
-                            <span className={`text-sm font-bold ml-2 shrink-0 ${pctColor(ka.pct)}`}>{ka.pct.toFixed(1)}%</span>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider leading-none">{kam.name}</p>
+                              <p className="text-[10px] text-muted-foreground mt-0.5">Key Account Manager</p>
+                            </div>
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                              isOnPace
+                                ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400"
+                                : "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400"
+                            }`}>
+                              {isOnPace ? "✓ On Pace" : "↓ Behind"}
+                            </span>
                           </div>
-                          <div className="h-2 bg-muted rounded-full overflow-hidden">
-                            <div className={`h-full rounded-full ${pctBg(ka.pct)}`} style={{ width: `${Math.min(ka.pct, 100)}%` }} />
+                          <div className="flex items-end justify-between gap-2">
+                            <div>
+                              <p className="text-[11px] text-muted-foreground font-medium">MTD Sales</p>
+                              <p className="text-xl font-extrabold text-foreground tabular-nums leading-tight">AED {fmt(kam.mtd)}</p>
+                              <p className="text-[11px] text-muted-foreground mt-0.5">Tgt: AED {fmt(kam.target)}</p>
+                            </div>
+                            <div className="text-right">
+                              <p className={`text-2xl font-extrabold tabular-nums leading-none ${pctColor(kam.pct)}`}>{kam.pct.toFixed(1)}%</p>
+                              <p className="text-[11px] text-muted-foreground mt-1">AED {fmt(bal(kam.target, kam.mtd))} left</p>
+                            </div>
                           </div>
-                          <div className="flex justify-between text-xs text-muted-foreground">
-                            <span>MTD: AED {fmt(ka.mtd)}</span>
-                            <span>Tgt: AED {fmt(ka.target)}</span>
+                          <div className="mt-3 h-1.5 rounded-full bg-muted overflow-hidden">
+                            <div
+                              className={`h-full rounded-full bg-gradient-to-r ${accentGrad} transition-all`}
+                              style={{ width: `${Math.min(kam.pct, 100)}%` }}
+                            />
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Divider */}
+                <div className="border-t border-border/60" />
+
+                {/* KAE team rows — 2-column grid */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-4">
+                  {["Deepshikha", "Rinu"].map((kamName, kamIdx) => {
+                    const teamColors = [
+                      { dot: "bg-violet-500", label: "text-violet-700 dark:text-violet-400", bg: "bg-violet-50 dark:bg-violet-950/30" },
+                      { dot: "bg-rose-500",   label: "text-rose-700 dark:text-rose-400",     bg: "bg-rose-50 dark:bg-rose-950/30" },
+                    ];
+                    const tc = teamColors[kamIdx];
+                    return (
+                      <div key={kamName}>
+                        {/* Team header */}
+                        <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg ${tc.bg} mb-3`}>
+                          <div className={`h-2 w-2 rounded-full ${tc.dot}`} />
+                          <p className={`text-[11px] font-bold uppercase tracking-widest ${tc.label}`}>{kamName}'s Team</p>
+                        </div>
+                        <div className="space-y-3.5">
+                          {keyAccountsData.filter(ka => ka.kam === kamName).map(ka => {
+                            const isGood = ka.pct >= timeGonePct;
+                            const barGrad = isGood
+                              ? "from-emerald-400 to-teal-500"
+                              : ka.pct >= 40 ? "from-amber-400 to-orange-500" : "from-red-400 to-red-600";
+                            return (
+                              <div key={ka.manager}>
+                                <div className="flex items-center justify-between gap-2 mb-1">
+                                  <div className="flex items-baseline gap-1.5 min-w-0">
+                                    <span className="text-sm font-bold text-foreground shrink-0">{ka.manager}</span>
+                                    <span className="text-[10px] text-muted-foreground truncate">{ka.group}</span>
+                                  </div>
+                                  <span className={`text-[11px] font-extrabold tabular-nums shrink-0 px-1.5 py-0.5 rounded ${
+                                    isGood
+                                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400"
+                                      : ka.pct >= 40
+                                        ? "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-400"
+                                        : "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-400"
+                                  }`}>{ka.pct.toFixed(1)}%</span>
+                                </div>
+                                <div className="h-2 bg-muted rounded-full overflow-hidden">
+                                  <div
+                                    className={`h-full rounded-full bg-gradient-to-r ${barGrad} transition-all`}
+                                    style={{ width: `${Math.min(ka.pct, 100)}%` }}
+                                  />
+                                </div>
+                                <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+                                  <span>MTD: AED {fmt(ka.mtd)}</span>
+                                  <span>Tgt: AED {fmt(ka.target)}</span>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </>
