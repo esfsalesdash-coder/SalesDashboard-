@@ -295,6 +295,30 @@ function parseWorkbook(wb: XLSX.WorkBook, summaryTab: string): SalesData {
   };
 }
 
+// ─── PERSISTENCE ──────────────────────────────────────────────────────────────
+
+const STORAGE_DATA_KEY = "svt_dashboard_data";
+const STORAGE_NAME_KEY = "svt_dashboard_filename";
+
+function loadFromStorage(): { data: SalesData | null; fileName: string | null } {
+  try {
+    const raw = localStorage.getItem(STORAGE_DATA_KEY);
+    const name = localStorage.getItem(STORAGE_NAME_KEY);
+    return { data: raw ? (JSON.parse(raw) as SalesData) : null, fileName: name };
+  } catch {
+    return { data: null, fileName: null };
+  }
+}
+
+function saveToStorage(data: SalesData, fileName: string) {
+  try {
+    localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(data));
+    localStorage.setItem(STORAGE_NAME_KEY, fileName);
+  } catch {
+    // Storage quota exceeded — silently skip
+  }
+}
+
 // ─── HOOK ─────────────────────────────────────────────────────────────────────
 
 export interface UseExcelDataResult {
@@ -306,10 +330,10 @@ export interface UseExcelDataResult {
 }
 
 export function useExcelData(): UseExcelDataResult {
-  const [data, setData] = useState<SalesData | null>(null);
+  const [data, setData] = useState<SalesData | null>(() => loadFromStorage().data);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [fileName, setFileName] = useState<string | null>(null);
+  const [fileName, setFileName] = useState<string | null>(() => loadFromStorage().fileName);
 
   const loadFile = useCallback(async (file: File) => {
     setLoading(true);
@@ -331,7 +355,8 @@ export function useExcelData(): UseExcelDataResult {
       const parsed = parseWorkbook(wb, validation.summaryTab);
       setData(parsed);
       setError(null);
-    } catch (err) {
+      saveToStorage(parsed, file.name);
+    } catch {
       setError("Dashboard cannot read this file — expected a Sales vs. Target data file.");
       setData(null);
     } finally {
