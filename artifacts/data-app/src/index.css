@@ -2,6 +2,32 @@
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Right-edge scroll hint for horizontally-scrollable table containers */
+.table-scroll-wrap {
+  position: relative;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 639px) {
+  .table-scroll-wrap::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 36px;
+    background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.85));
+    pointer-events: none;
+  }
+}
+
 @custom-variant dark (&:is(.dark *));
 @custom-variant hover (&:hover);
 
