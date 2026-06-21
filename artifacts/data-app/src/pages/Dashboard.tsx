@@ -104,7 +104,8 @@ type Tab = "overview" | "managerkpi" | "supervisors" | "brands" | "accounts";
 
 
 export default function Dashboard() {
-  const { data, loading, error, fileName, loadFile } = useExcelData();
+  const { data, loading, error, fileName, dataMonthDate, loadFile } = useExcelData();
+  const [staleAlertDismissed, setStaleAlertDismissed] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [execFilter, setExecFilter] = useState<string>("All");
@@ -372,6 +373,46 @@ export default function Dashboard() {
           </div>
         </div>
       </header>
+
+      {/* ─── STALE DATA BANNER ─── */}
+      {(() => {
+        if (!dataMonthDate || staleAlertDismissed) return null;
+        const today = new Date();
+        const dataYear = dataMonthDate.getFullYear();
+        const dataMonth = dataMonthDate.getMonth();
+        const todayYear = today.getFullYear();
+        const todayMonth = today.getMonth();
+        const monthsOld = (todayYear - dataYear) * 12 + (todayMonth - dataMonth);
+        if (monthsOld < 1) return null; // same month — no alert
+        const monthName = dataMonthDate.toLocaleString("en-US", { month: "long", year: "numeric" });
+        const ageLabel = monthsOld === 1 ? "1 month" : `${monthsOld} months`;
+        return (
+          <div className="bg-amber-50 border-b border-amber-200">
+            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-3 flex items-start gap-3">
+              <div className="flex-shrink-0 mt-0.5">
+                <div className="h-8 w-8 rounded-full bg-amber-100 border border-amber-300 flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                  </svg>
+                </div>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-amber-800">You are viewing data from {monthName}</p>
+                <p className="text-xs text-amber-700 mt-0.5 leading-snug">
+                  This report is <strong>{ageLabel} old</strong>. Targets accumulate over time, so achievement percentages and gap-vs-target figures will appear worse than the actual performance was at that point in the month. Upload the latest file for accurate insights.
+                </p>
+              </div>
+              <button
+                onClick={() => setStaleAlertDismissed(true)}
+                className="flex-shrink-0 text-amber-500 hover:text-amber-700 transition-colors mt-0.5"
+                aria-label="Dismiss"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* ─── EXECUTIVE ALERT STRIP ─── (desktop only) */}
       <div className="hidden sm:block">
