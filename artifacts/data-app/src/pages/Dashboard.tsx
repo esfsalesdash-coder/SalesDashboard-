@@ -302,6 +302,48 @@ export default function Dashboard() {
         </div>
       </header>
 
+      {/* ─── EXECUTIVE ALERT STRIP ─── */}
+      {(() => {
+        const atRiskSupervisors = supervisorData.filter(s => s.pct < timeGonePct - 10);
+        const topPerformer      = [...supervisorData].sort((a,b) => b.pct - a.pct)[0];
+        const bottomPerformer   = [...supervisorData].sort((a,b) => a.pct - b.pct)[0];
+        const overallBehind     = overallKPIs.achievementPct < timeGonePct;
+        const gapPts            = Math.abs(overallKPIs.achievementPct - timeGonePct).toFixed(1);
+        const alerts: { type: "danger"|"warn"|"good"; text: string }[] = [];
+        if (overallBehind) alerts.push({ type: "danger", text: `Overall behind pace by ${gapPts} pts — needs AED ${fmt(requiredDaily)}/day to recover` });
+        else               alerts.push({ type: "good",   text: `Overall on track — ${gapPts} pts ahead of ${timeGonePct}% pace` });
+        if (atRiskSupervisors.length)
+          alerts.push({ type: "warn", text: `${atRiskSupervisors.length} supervisor${atRiskSupervisors.length > 1 ? "s" : ""} significantly behind: ${atRiskSupervisors.map(s => s.name).join(", ")}` });
+        if (topPerformer)
+          alerts.push({ type: "good", text: `Top performer: ${topPerformer.name} at ${topPerformer.pct.toFixed(1)}%` });
+        if (bottomPerformer && bottomPerformer.name !== topPerformer?.name)
+          alerts.push({ type: "danger", text: `Most at risk: ${bottomPerformer.name} at ${bottomPerformer.pct.toFixed(1)}% (${(timeGonePct - bottomPerformer.pct).toFixed(1)} pts below pace)` });
+        const iconMap = {
+          danger: <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+          warn:   <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>,
+          good:   <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>,
+        };
+        const colorMap = {
+          danger: "bg-red-50 border-red-200 text-red-700 dark:bg-red-950/40 dark:border-red-900 dark:text-red-400",
+          warn:   "bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-950/40 dark:border-amber-900 dark:text-amber-400",
+          good:   "bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-400",
+        };
+        return (
+          <div className="border-b border-border bg-slate-50 dark:bg-slate-900/60">
+            <div className="max-w-[1400px] mx-auto px-6 py-2.5 flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-400 shrink-0 pr-1">Exec Alerts</span>
+              <div className="h-3.5 w-px bg-slate-300 dark:bg-slate-700 shrink-0" />
+              {alerts.map((a, i) => (
+                <span key={i} className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${colorMap[a.type]}`}>
+                  {iconMap[a.type]}
+                  {a.text}
+                </span>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Tabs */}
       <div className="border-b border-border bg-white shadow-sm">
         <div className="max-w-[1400px] mx-auto px-6 flex gap-1">
@@ -603,6 +645,132 @@ export default function Dashboard() {
 
               </div>
             </div>
+
+            {/* ─── SMART INSIGHTS ─── */}
+            {(() => {
+              const sortedSv    = [...supervisorData].sort((a,b) => b.pct - a.pct);
+              const topSv       = sortedSv[0];
+              const bottomSv    = sortedSv[sortedSv.length - 1];
+              const onPaceSv    = supervisorData.filter(s => s.pct >= timeGonePct);
+              const behindSv    = supervisorData.filter(s => s.pct < timeGonePct);
+              const topKAE      = [...keyAccountsData].sort((a,b) => (b.pct ?? 0) - (a.pct ?? 0))[0];
+              const bottomKAE   = [...keyAccountsData].sort((a,b) => (a.pct ?? 0) - (b.pct ?? 0))[0];
+              const kaBalance   = keyAccountsData.reduce((s,d) => s + bal(d.target, d.mtd), 0);
+              const topBrand    = brandData.filter(b => b.target > 0).sort((a,b) => (b.pct ?? 0) - (a.pct ?? 0))[0];
+              const worstBrand  = brandData.filter(b => b.target > 0).sort((a,b) => (a.pct ?? 0) - (b.pct ?? 0))[0];
+              const svGapPts    = topSv && bottomSv ? (topSv.pct - bottomSv.pct).toFixed(1) : "0";
+
+              type Insight = { kind: "positive"|"negative"|"neutral"; headline: string; detail: string };
+              const insights: Insight[] = [];
+
+              // Overall pace
+              if (overallKPIs.achievementPct < timeGonePct) {
+                insights.push({
+                  kind: "negative",
+                  headline: `${(timeGonePct - overallKPIs.achievementPct).toFixed(1)} pts behind monthly pace`,
+                  detail: `At current daily run-rate of AED ${fmt(actualDaily)}, the team will close at ~${projectedPct.toFixed(0)}% of target (AED ${fmt(projectedSales)}). Need AED ${fmt(requiredDaily - actualDaily)} extra per day to hit 100%.`,
+                });
+              } else {
+                insights.push({
+                  kind: "positive",
+                  headline: `${(overallKPIs.achievementPct - timeGonePct).toFixed(1)} pts ahead of monthly pace`,
+                  detail: `At current daily run-rate of AED ${fmt(actualDaily)}, projected month-end is ~${projectedPct.toFixed(0)}% of target. Keep the pace.`,
+                });
+              }
+
+              // Top supervisor
+              if (topSv) insights.push({
+                kind: "positive",
+                headline: `${topSv.name} is the top supervisor at ${topSv.pct.toFixed(1)}%`,
+                detail: `${(topSv.pct - timeGonePct).toFixed(1)} pts ahead of pace — AED ${fmt(topSv.mtd)} sold of AED ${fmt(topSv.target)} target.`,
+              });
+
+              // Bottom / at-risk supervisor
+              if (bottomSv && bottomSv.pct < timeGonePct - 5) insights.push({
+                kind: "negative",
+                headline: `${bottomSv.name} most at risk — ${bottomSv.pct.toFixed(1)}% achieved`,
+                detail: `${(timeGonePct - bottomSv.pct).toFixed(1)} pts below pace. Immediate action needed to avoid significant shortfall by month-end.`,
+              });
+
+              // Spread
+              if (topSv && bottomSv && topSv.name !== bottomSv.name) insights.push({
+                kind: "neutral",
+                headline: `${svGapPts}-pt performance spread across supervisors`,
+                detail: `${onPaceSv.length} supervisor${onPaceSv.length !== 1 ? "s" : ""} on or above pace, ${behindSv.length} below. Narrowing the gap could recover significant revenue.`,
+              });
+
+              // KA channel
+              insights.push({
+                kind: kaBalance > overallKPIs.totalTarget * 0.1 ? "negative" : "neutral",
+                headline: `KA channel has AED ${fmt(kaBalance)} balance remaining`,
+                detail: topKAE && bottomKAE
+                  ? `Best KAE: ${topKAE.manager} at ${(topKAE.pct ?? 0).toFixed(1)}%. Most at risk: ${bottomKAE.manager} at ${(bottomKAE.pct ?? 0).toFixed(1)}% — needs urgent focus.`
+                  : "Review individual KAE performance in the KAM tab.",
+              });
+
+              // Brand spotlight
+              if (topBrand) insights.push({
+                kind: "positive",
+                headline: `${topBrand.brand} is the highest-achieving brand at ${(topBrand.pct ?? 0).toFixed(1)}%`,
+                detail: `AED ${fmt(topBrand.mtd)} of AED ${fmt(topBrand.target)} target achieved.`,
+              });
+              if (worstBrand && worstBrand.brand !== topBrand?.brand) insights.push({
+                kind: "negative",
+                headline: `${worstBrand.brand} needs attention — only ${(worstBrand.pct ?? 0).toFixed(1)}% achieved`,
+                detail: `AED ${fmt(bal(worstBrand.target, worstBrand.mtd))} balance remaining. See Brand Performance tab for full breakdown.`,
+              });
+
+              const kindStyle: Record<Insight["kind"], { bar: string; icon: React.ReactNode; badge: string }> = {
+                positive: {
+                  bar: "bg-emerald-500",
+                  badge: "text-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-400",
+                  icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>,
+                },
+                negative: {
+                  bar: "bg-red-500",
+                  badge: "text-red-700 bg-red-50 dark:bg-red-950/50 dark:text-red-400",
+                  icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+                },
+                neutral: {
+                  bar: "bg-blue-500",
+                  badge: "text-blue-700 bg-blue-50 dark:bg-blue-950/50 dark:text-blue-400",
+                  icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>,
+                },
+              };
+
+              return (
+                <div className="bg-card border border-border rounded-xl overflow-hidden">
+                  <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-violet-50 to-indigo-50/40 flex items-center gap-2.5">
+                    <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600 shadow-sm flex items-center justify-center flex-shrink-0">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    </div>
+                    <div>
+                      <h2 className="text-sm font-semibold text-foreground tracking-tight">Smart Insights</h2>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">Auto-generated from live data · {reportDate}</p>
+                    </div>
+                  </div>
+                  <div className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {insights.map((ins, i) => {
+                      const s = kindStyle[ins.kind];
+                      return (
+                        <div key={i} className="flex gap-3 bg-muted/20 rounded-xl p-4 border border-border/50 hover:border-border transition-colors">
+                          <div className={`mt-0.5 h-7 w-7 rounded-lg ${s.badge} flex items-center justify-center flex-shrink-0`}>
+                            {s.icon}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start gap-1.5 mb-1.5">
+                              <div className={`mt-1.5 h-1.5 w-1.5 rounded-full ${s.bar} shrink-0`} />
+                              <p className="text-[12px] font-bold text-foreground leading-snug">{ins.headline}</p>
+                            </div>
+                            <p className="text-[11px] text-muted-foreground leading-relaxed">{ins.detail}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
           </>
         )}
 
