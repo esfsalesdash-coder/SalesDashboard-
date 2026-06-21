@@ -736,56 +736,56 @@ export default function Dashboard() {
               };
               const kindCfg: Record<Insight["kind"], KindCfg> = {
                 positive: {
-                  border:    "border-l-emerald-400",
-                  glowBg:    "bg-emerald-500/[0.06]",
-                  iconBg:    "bg-emerald-400/20",
-                  iconColor: "text-emerald-400",
-                  labelBg:   "bg-emerald-400/15",
-                  labelText: "text-emerald-300",
+                  border:    "border-l-emerald-500",
+                  glowBg:    "bg-emerald-50",
+                  iconBg:    "bg-emerald-100",
+                  iconColor: "text-emerald-600",
+                  labelBg:   "bg-emerald-100",
+                  labelText: "text-emerald-700",
                   label:     "POSITIVE",
                   icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>,
                 },
                 negative: {
-                  border:    "border-l-red-400",
-                  glowBg:    "bg-red-500/[0.06]",
-                  iconBg:    "bg-red-400/20",
-                  iconColor: "text-red-400",
-                  labelBg:   "bg-red-400/15",
-                  labelText: "text-red-300",
+                  border:    "border-l-red-500",
+                  glowBg:    "bg-red-50",
+                  iconBg:    "bg-red-100",
+                  iconColor: "text-red-600",
+                  labelBg:   "bg-red-100",
+                  labelText: "text-red-700",
                   label:     "RISK",
                   icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
                 },
                 neutral: {
-                  border:    "border-l-sky-400",
-                  glowBg:    "bg-sky-500/[0.06]",
-                  iconBg:    "bg-sky-400/20",
-                  iconColor: "text-sky-400",
-                  labelBg:   "bg-sky-400/15",
-                  labelText: "text-sky-300",
+                  border:    "border-l-sky-500",
+                  glowBg:    "bg-sky-50",
+                  iconBg:    "bg-sky-100",
+                  iconColor: "text-sky-600",
+                  labelBg:   "bg-sky-100",
+                  labelText: "text-sky-700",
                   label:     "INFO",
                   icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>,
                 },
               };
 
               return (
-                <div className="rounded-xl overflow-hidden shadow-lg" style={{ background: "linear-gradient(145deg,#0f172a 0%,#1a2236 60%,#0f1e2e 100%)" }}>
-                  {/* Dark header */}
-                  <div className="px-6 py-4 flex items-center justify-between border-b border-white/10">
+                <div className="rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white">
+                  {/* Light header */}
+                  <div className="px-6 py-4 flex items-center justify-between border-b border-slate-100 bg-slate-50">
                     <div className="flex items-center gap-3">
                       <div className="h-9 w-9 rounded-xl flex items-center justify-center flex-shrink-0"
-                        style={{ background: "linear-gradient(135deg,#6366f1,#8b5cf6)", boxShadow: "0 0 16px 2px rgba(99,102,241,0.4)" }}>
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4.5 w-4.5 text-white" style={{ width: 18, height: 18 }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        style={{ background: "linear-gradient(135deg,#6366f1,#8b5cf6)" }}>
+                        <svg xmlns="http://www.w3.org/2000/svg" className="text-white" style={{ width: 18, height: 18 }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
                         </svg>
                       </div>
                       <div>
-                        <h2 className="text-sm font-bold text-white tracking-tight">Smart Insights</h2>
-                        <p className="text-[11px] text-slate-400 mt-0.5">Auto-generated from live data · {reportDate}</p>
+                        <h2 className="text-sm font-bold text-slate-800 tracking-tight">Smart Insights</h2>
+                        <p className="text-[11px] text-slate-500 mt-0.5">Auto-generated from live data · {reportDate}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400 border border-white/10 bg-white/5 px-3 py-1 rounded-full">
+                      <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 border border-slate-200 bg-white px-3 py-1 rounded-full">
                         {insights.length} signals
                       </span>
                     </div>
@@ -798,8 +798,7 @@ export default function Dashboard() {
                       return (
                         <div
                           key={i}
-                          className={`border-l-4 ${c.border} ${c.glowBg} rounded-r-xl rounded-tl-sm rounded-bl-sm p-4 hover:bg-white/5 transition-colors cursor-default group`}
-                          style={{ backdropFilter: "blur(4px)" }}
+                          className={`border-l-4 ${c.border} ${c.glowBg} rounded-r-xl rounded-tl-sm rounded-bl-sm p-4 hover:brightness-95 transition-all cursor-default`}
                         >
                           {/* Top row: icon + signal badge */}
                           <div className="flex items-center justify-between gap-2 mb-3">
@@ -811,9 +810,9 @@ export default function Dashboard() {
                             </span>
                           </div>
                           {/* Headline */}
-                          <p className="text-[13px] font-bold text-white leading-snug mb-2">{ins.headline}</p>
+                          <p className="text-[13px] font-bold text-slate-800 leading-snug mb-2">{ins.headline}</p>
                           {/* Detail */}
-                          <p className="text-[11px] text-slate-400 leading-relaxed">{ins.detail}</p>
+                          <p className="text-[11px] text-slate-500 leading-relaxed">{ins.detail}</p>
                         </div>
                       );
                     })}
