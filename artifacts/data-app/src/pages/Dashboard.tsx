@@ -336,7 +336,7 @@ export default function Dashboard() {
             <div className="max-w-[1400px] mx-auto px-6 py-2.5 flex items-center gap-3">
               {/* Fixed label column — vertically centered across both pill rows */}
               <div className="flex items-center gap-2.5 shrink-0 self-center">
-                <span className="text-[11px] font-semibold text-slate-500 whitespace-nowrap italic" style={{letterSpacing:"0.04em",fontFamily:"'Georgia','Times New Roman',serif"}}>Executive Alerts</span>
+                <span className="text-[13px] font-bold text-slate-600 whitespace-nowrap" style={{letterSpacing:"0.06em",fontFamily:"'Inter','Segoe UI',sans-serif",textTransform:"uppercase",fontStretch:"condensed"}}>Executive<br/>Alerts</span>
                 <div className="h-5 w-px bg-slate-300 dark:bg-slate-600" />
               </div>
               {/* Wrapping pills column — row 2 aligns with row 1 */}
