@@ -1698,12 +1698,37 @@ export default function Dashboard() {
     <div className="print-only" style={{ fontFamily: "system-ui,sans-serif", color: "#111", background: "#fff", padding: "0" }}>
 
       {/* Report header */}
-      <div style={{ borderBottom: "2px solid #334155", paddingBottom: 10, marginBottom: 16 }}>
+      <div style={{ borderBottom: "2px solid #334155", paddingBottom: 10, marginBottom: 12 }}>
         <div style={{ fontSize: 18, fontWeight: 700 }}>Sales vs. Target — Executive Report</div>
         <div style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>
           Retail Channel · {reportDate} · Time Gone: {timeGonePct}% ({daysGone}/{daysTotal} days)
         </div>
       </div>
+
+      {/* Executive Alerts */}
+      {(() => {
+        const overallBehind = overallKPIs.achievementPct < timeGonePct;
+        const gapPts = Math.abs(overallKPIs.achievementPct - timeGonePct).toFixed(1);
+        const atRisk = [...supervisorData].filter(s => s.pct < timeGonePct - 10);
+        const top = [...supervisorData].sort((a,b) => b.pct - a.pct)[0];
+        const bottom = [...supervisorData].sort((a,b) => a.pct - b.pct)[0];
+        const pills: { cls: string; text: string }[] = [];
+        if (overallBehind) pills.push({ cls: "pr-alert-danger", text: `⚠ Overall behind pace by ${gapPts} pts — needs AED ${fmt(requiredDaily)}/day to recover` });
+        else               pills.push({ cls: "pr-alert-good",   text: `✓ Overall on track — ${gapPts} pts ahead of pace` });
+        if (atRisk.length) {
+          const names = atRisk.slice(0,3).map(s=>s.name).join(", ") + (atRisk.length > 3 ? ` +${atRisk.length-3} more` : "");
+          pills.push({ cls: "pr-alert-warn", text: `⚠ ${atRisk.length} supervisor${atRisk.length>1?"s":""} behind: ${names}` });
+        }
+        if (top)    pills.push({ cls: "pr-alert-good",   text: `✓ Top performer: ${top.name} at ${top.pct.toFixed(1)}%` });
+        if (bottom && bottom.name !== top?.name)
+                    pills.push({ cls: "pr-alert-danger", text: `⚠ Most at risk: ${bottom.name} at ${bottom.pct.toFixed(1)}% (${(timeGonePct - bottom.pct).toFixed(1)} pts below pace)` });
+        return (
+          <div className="pr-alert-strip">
+            <span className="pr-alert-label">Executive Alerts</span>
+            {pills.map((p,i) => <span key={i} className={`pr-alert-pill ${p.cls}`}>{p.text}</span>)}
+          </div>
+        );
+      })()}
 
       {/* 1 — Overall KPIs */}
       <div className="pr-section">
@@ -1801,7 +1826,7 @@ export default function Dashboard() {
       </div>
 
       {/* 3 — Supervisor Performance */}
-      <div className="pr-section pr-page-break">
+      <div className="pr-section">
         <h2>Supervisor Performance</h2>
         <table className="pr-table">
           <thead>
@@ -1878,6 +1903,48 @@ export default function Dashboard() {
           </tfoot>
         </table>
       </div>
+
+      {/* 5 — Smart Insights */}
+      {(() => {
+        const svSorted = [...supervisorData].sort((a,b) => b.pct - a.pct);
+        const top = svSorted[0];
+        const bottom = svSorted[svSorted.length - 1];
+        const atRisk = supervisorData.filter(s => s.pct < timeGonePct - 10);
+        const overallBehind = overallKPIs.achievementPct < timeGonePct;
+        const gapPts = Math.abs(overallKPIs.achievementPct - timeGonePct).toFixed(1);
+        const kaeTop = [...kamData].sort((a,b) => (b.pct??0) - (a.pct??0))[0];
+        const kaeBottom = [...kamData].sort((a,b) => (a.pct??0) - (b.pct??0))[0];
+        type Card = { kind: "positive"|"negative"|"neutral"; headline: string; detail: string };
+        const cards: Card[] = [];
+        if (overallBehind)
+          cards.push({ kind:"negative", headline:`${gapPts} pts behind monthly pace`, detail:`At current run-rate the team will close at ~${projectedPct.toFixed(0)}% (AED ${fmt(projectedSales)}). Need AED ${fmt(requiredDaily - actualDaily)} extra per day.` });
+        else
+          cards.push({ kind:"positive", headline:`${gapPts} pts ahead of pace`, detail:`Run-rate projects ${projectedPct.toFixed(0)}% month-end close (AED ${fmt(projectedSales)}).` });
+        if (top)   cards.push({ kind:"positive", headline:`Top supervisor: ${top.name} at ${top.pct.toFixed(1)}%`, detail:`${top.pct.toFixed(1)} pts achieved vs ${timeGonePct}% time gone. AED ${fmt(top.mtd)} sold of AED ${fmt(top.target)} target.` });
+        if (bottom && bottom.name !== top?.name)
+                   cards.push({ kind:"negative", headline:`Most at risk: ${bottom.name} — ${bottom.pct.toFixed(1)}% achieved`, detail:`${(timeGonePct - bottom.pct).toFixed(1)} pts below pace. Immediate action needed to avoid significant shortfall.` });
+        if (atRisk.length)
+          cards.push({ kind:"negative", headline:`${atRisk.length} supervisor${atRisk.length>1?"s":""} significantly behind`, detail:atRisk.map(s=>`${s.name} (${s.pct.toFixed(1)}%)`).join(", ") });
+        if (kaeTop) cards.push({ kind:"positive", headline:`Top KAE: ${kaeTop.name} at ${(kaeTop.pct??0).toFixed(1)}%`, detail:`Leading key account executive. MTD AED ${fmt(kaeTop.mtd)} vs AED ${fmt(kaeTop.target)} target.` });
+        if (kaeBottom && kaeBottom.name !== kaeTop?.name)
+          cards.push({ kind:"neutral", headline:`KAE to watch: ${kaeBottom.name} at ${(kaeBottom.pct??0).toFixed(1)}%`, detail:`MTD AED ${fmt(kaeBottom.mtd)} vs AED ${fmt(kaeBottom.target)} target.` });
+        const cardClass = { positive:"pr-insight-positive", negative:"pr-insight-negative", neutral:"pr-insight-neutral" };
+        const badgeLabel = { positive:"POSITIVE", negative:"RISK", neutral:"INFO" };
+        return (
+          <div className="pr-section">
+            <h2>Smart Insights</h2>
+            <div className="pr-insights-grid">
+              {cards.map((c,i) => (
+                <div key={i} className={`pr-insight-card ${cardClass[c.kind]}`}>
+                  <div className="pr-insight-badge">{badgeLabel[c.kind]}</div>
+                  <div className="pr-insight-headline">{c.headline}</div>
+                  <div className="pr-insight-detail">{c.detail}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Report footer */}
       <div style={{ borderTop: "1px solid #e2e8f0", paddingTop: 6, marginTop: 8, fontSize: 8, color: "#94a3b8" }}>
