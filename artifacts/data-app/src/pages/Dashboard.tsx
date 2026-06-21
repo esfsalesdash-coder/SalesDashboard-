@@ -806,7 +806,7 @@ export default function Dashboard() {
               // Spread
               if (topSv && bottomSv && topSv.name !== bottomSv.name) insights.push({
                 kind: "neutral",
-                headline: `${svGapPts}-pt performance spread across supervisors`,
+                headline: `${svGapPts}% performance spread across supervisors`,
                 detail: `${onPaceSv.length} supervisor${onPaceSv.length !== 1 ? "s" : ""} on or above pace, ${behindSv.length} below. Narrowing the gap could recover significant revenue.`,
               });
 
