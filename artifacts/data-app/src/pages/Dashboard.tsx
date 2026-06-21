@@ -319,7 +319,7 @@ export default function Dashboard() {
                 <polyline points="17 8 12 3 7 8"/>
                 <line x1="12" y1="3" x2="12" y2="15"/>
               </svg>
-              <span className="hidden sm:inline">{fileName ? <span className="max-w-[120px] truncate">{fileName}</span> : "Upload Excel"}</span>
+              <span className="hidden sm:inline">Upload Excel</span>
             </button>
 
             {/* PDF download */}
