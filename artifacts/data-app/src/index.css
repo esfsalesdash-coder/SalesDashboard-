@@ -461,7 +461,7 @@
   .pr-alert-good   { background: #f0fdf4; border-color: #86efac; color: #15803d; }
 
   /* Smart Insights grid */
-  .pr-insights-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; page-break-inside: avoid; }
+  .pr-insights-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 6px; page-break-inside: avoid; }
   .pr-insight-card { border-left: 3px solid; border-radius: 0 4px 4px 0; padding: 6px 8px; page-break-inside: avoid; }
   .pr-insight-positive { border-color: #22c55e; background: #f0fdf4; }
   .pr-insight-negative { border-color: #ef4444; background: #fef2f2; }
