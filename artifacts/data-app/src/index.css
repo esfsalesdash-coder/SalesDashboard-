@@ -470,6 +470,6 @@
   .pr-insight-positive .pr-insight-badge { background: #dcfce7; color: #15803d; }
   .pr-insight-negative .pr-insight-badge { background: #fee2e2; color: #b91c1c; }
   .pr-insight-neutral  .pr-insight-badge { background: #e0f2fe; color: #0369a1; }
-  .pr-insight-headline { font-size: 8.5px; font-weight: 700; color: #1e293b; margin-bottom: 2px; line-height: 1.3; }
-  .pr-insight-detail   { font-size: 7.5px; color: #64748b; line-height: 1.4; }
+  .pr-insight-headline { font-size: 10.5px; font-weight: 700; color: #1e293b; margin-bottom: 3px; line-height: 1.3; }
+  .pr-insight-detail   { font-size: 9px; color: #64748b; line-height: 1.4; }
 }

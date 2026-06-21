@@ -1946,10 +1946,6 @@ export default function Dashboard() {
         );
       })()}
 
-      {/* Report footer */}
-      <div style={{ borderTop: "1px solid #e2e8f0", paddingTop: 6, marginTop: 8, fontSize: 8, color: "#94a3b8" }}>
-        Generated from SALES_VS._TARGET Google Sheet · {reportDate} · Retail Channel
-      </div>
     </div>
     </>
   );
