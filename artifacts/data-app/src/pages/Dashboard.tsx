@@ -333,11 +333,11 @@ export default function Dashboard() {
         };
         return (
           <div className="border-b border-border bg-slate-50 dark:bg-slate-900/60">
-            <div className="max-w-[1400px] mx-auto px-6 py-2.5 flex items-center gap-2 overflow-x-auto scrollbar-none">
-              <span className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-500 shrink-0 whitespace-nowrap pr-1">Executive Alerts</span>
+            <div className="max-w-[1400px] mx-auto px-6 py-2 flex flex-wrap items-center justify-start gap-x-2 gap-y-1.5">
+              <span className="text-[11px] font-bold tracking-wide text-slate-500 shrink-0 whitespace-nowrap uppercase" style={{fontFamily:"'Inter','Segoe UI',sans-serif",letterSpacing:"0.08em"}}>Executive Alerts</span>
               <div className="h-3.5 w-px bg-slate-300 dark:bg-slate-700 shrink-0" />
               {alerts.map((a, i) => (
-                <span key={i} className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full border whitespace-nowrap shrink-0 ${colorMap[a.type]}`}>
+                <span key={i} className={`inline-flex items-center gap-1.5 text-[11.5px] font-medium px-3 py-1 rounded-md border whitespace-nowrap shrink-0 ${colorMap[a.type]}`} style={{fontFamily:"'Inter','Segoe UI',sans-serif"}}>
                   {iconMap[a.type]}
                   {a.text}
                 </span>
