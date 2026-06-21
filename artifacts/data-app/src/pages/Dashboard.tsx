@@ -1055,25 +1055,38 @@ export default function Dashboard() {
 
             {/* Sales Executive drill-down */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-border space-y-3">
+              <div className="px-4 py-4 border-b border-border space-y-4">
+                {/* Header */}
                 <div className="flex items-center gap-2">
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-700 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                   </div>
                   <h2 className="text-sm font-semibold text-foreground">Sales Executive Drill-Down</h2>
                 </div>
-                {/* Level 1 — filter by group (supervisor) */}
-                <div className="flex items-start gap-3">
-                  <span className="text-xs font-medium text-muted-foreground w-16 shrink-0 pt-1.5">Supervisors</span>
-                  <div className="flex gap-2 flex-wrap">
+
+                {/* Level 1 — filter by supervisor */}
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Supervisors</span>
+                    <div className="flex-1 h-px bg-border"/>
+                    {execFilter !== "All" && (
+                      <button
+                        onClick={() => { setExecFilter("All"); setExecIndividual("All"); }}
+                        className="text-[10px] text-primary hover:underline font-medium"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
                     {["All", ...supervisors].map(s => (
                       <button
                         key={s}
                         onClick={() => { setExecFilter(s); setExecIndividual("All"); }}
-                        className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all border ${
                           execFilter === s
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted text-muted-foreground hover:text-foreground"
+                            ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                            : "bg-muted/60 text-muted-foreground border-transparent hover:border-border hover:text-foreground"
                         }`}
                       >
                         {s}
@@ -1081,19 +1094,31 @@ export default function Dashboard() {
                     ))}
                   </div>
                 </div>
-                {/* Level 2 — filter by individual within the chosen group */}
+
+                {/* Level 2 — filter by account executive within chosen supervisor */}
                 {execFilter !== "All" && (
-                  <div className="flex items-start gap-3">
-                    <span className="text-xs font-medium text-muted-foreground w-28 shrink-0 pt-1.5">Account Executives</span>
-                    <div className="flex gap-2 flex-wrap">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Account Executives</span>
+                      <div className="flex-1 h-px bg-border"/>
+                      {execIndividual !== "All" && (
+                        <button
+                          onClick={() => setExecIndividual("All")}
+                          className="text-[10px] text-primary hover:underline font-medium"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
                       {["All", ...individuals].map(s => (
                         <button
                           key={s}
                           onClick={() => setExecIndividual(s)}
-                          className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all border max-w-[160px] text-left leading-tight ${
                             execIndividual === s
-                              ? "bg-primary text-primary-foreground"
-                              : "bg-muted text-muted-foreground hover:text-foreground"
+                              ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                              : "bg-muted/60 text-muted-foreground border-transparent hover:border-border hover:text-foreground"
                           }`}
                         >
                           {s}
