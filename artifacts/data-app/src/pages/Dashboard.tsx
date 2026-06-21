@@ -312,8 +312,11 @@ export default function Dashboard() {
         const alerts: { type: "danger"|"warn"|"good"; text: string }[] = [];
         if (overallBehind) alerts.push({ type: "danger", text: `Overall behind pace by ${gapPts} pts — needs AED ${fmt(requiredDaily)}/day to recover` });
         else               alerts.push({ type: "good",   text: `Overall on track — ${gapPts} pts ahead of ${timeGonePct}% pace` });
-        if (atRiskSupervisors.length)
-          alerts.push({ type: "warn", text: `${atRiskSupervisors.length} supervisor${atRiskSupervisors.length > 1 ? "s" : ""} significantly behind: ${atRiskSupervisors.map(s => s.name).join(", ")}` });
+        if (atRiskSupervisors.length) {
+          const names = atRiskSupervisors.map(s => s.name);
+          const shown = names.slice(0, 3).join(", ") + (names.length > 3 ? ` +${names.length - 3} more` : "");
+          alerts.push({ type: "warn", text: `${atRiskSupervisors.length} supervisor${atRiskSupervisors.length > 1 ? "s" : ""} behind: ${shown}` });
+        }
         if (topPerformer)
           alerts.push({ type: "good", text: `Top performer: ${topPerformer.name} at ${topPerformer.pct.toFixed(1)}%` });
         if (bottomPerformer && bottomPerformer.name !== topPerformer?.name)
@@ -330,11 +333,11 @@ export default function Dashboard() {
         };
         return (
           <div className="border-b border-border bg-slate-50 dark:bg-slate-900/60">
-            <div className="max-w-[1400px] mx-auto px-6 py-2.5 flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-400 shrink-0 pr-1">Exec Alerts</span>
+            <div className="max-w-[1400px] mx-auto px-6 py-2.5 flex items-center gap-2 overflow-x-auto scrollbar-none">
+              <span className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-500 shrink-0 whitespace-nowrap pr-1">Executive Alerts</span>
               <div className="h-3.5 w-px bg-slate-300 dark:bg-slate-700 shrink-0" />
               {alerts.map((a, i) => (
-                <span key={i} className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${colorMap[a.type]}`}>
+                <span key={i} className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full border whitespace-nowrap shrink-0 ${colorMap[a.type]}`}>
                   {iconMap[a.type]}
                   {a.text}
                 </span>
