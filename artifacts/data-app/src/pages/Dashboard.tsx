@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ResponsiveContainer, Cell,
   ComposedChart, Line, PieChart, Pie, ReferenceLine
 } from "recharts";
-import { useSalesData } from "@/hooks/useSalesData";
+import { useExcelData } from "@/hooks/useExcelData";
+import type { KeyAccountRow, KamRow } from "@/hooks/useSalesData";
 
 const COLORS = {
   blue:   "hsl(211 100% 47%)",
@@ -103,7 +104,8 @@ type Tab = "overview" | "managerkpi" | "supervisors" | "brands" | "accounts";
 
 
 export default function Dashboard() {
-  const { data, loading, error } = useSalesData();
+  const { data, loading, error, fileName, loadFile } = useExcelData();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [execFilter, setExecFilter] = useState<string>("All");
   const [execIndividual, setExecIndividual] = useState<string>("All");
@@ -112,32 +114,72 @@ export default function Dashboard() {
   const [brandSortCol, setBrandSortCol] = useState<"brand" | "target" | "mtd" | "pct">("brand");
   const [brandSortDir, setBrandSortDir] = useState<"asc" | "desc">("asc");
 
-  if (loading) {
+  // ── Upload-first landing screen ──────────────────────────────────────────────
+  if (!data && !loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center space-y-3">
-          <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-sm text-muted-foreground">Loading dashboard data…</p>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-6 px-6"
+        style={{ background: "linear-gradient(135deg,#1e1b4b 0%,#1e3a5f 60%,#0f172a 100%)" }}>
+        <input ref={fileInputRef} type="file" accept=".xlsx,.xls" className="hidden"
+          onChange={e => { const f = e.target.files?.[0]; if (f) void loadFile(f); e.target.value = ""; }} />
+
+        {/* Logo */}
+        <div className="h-16 w-16 rounded-2xl flex items-center justify-center"
+          style={{ background: "linear-gradient(135deg,#6366f1,#3b82f6)", boxShadow: "0 0 28px 4px rgba(99,102,241,0.5)" }}>
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
         </div>
+
+        <div className="text-center">
+          <h1 className="text-3xl font-extrabold text-white tracking-tight" style={{ fontFamily:"'Space Grotesk',sans-serif" }}>
+            Sales vs. Target Dashboard
+          </h1>
+          <p className="text-blue-300 text-sm mt-2">Upload your Excel file to get started</p>
+        </div>
+
+        {/* Error from bad file */}
+        {error && (
+          <div className="bg-red-950/60 border border-red-500/40 rounded-xl px-5 py-4 max-w-md w-full text-center">
+            <p className="text-red-300 text-sm leading-relaxed">{error}</p>
+          </div>
+        )}
+
+        {/* Drop zone / upload button */}
+        <div
+          onClick={() => fileInputRef.current?.click()}
+          className="cursor-pointer border-2 border-dashed border-white/25 hover:border-indigo-400/60 rounded-2xl p-10 max-w-md w-full flex flex-col items-center gap-4 transition-colors group"
+          style={{ background: "rgba(255,255,255,0.04)" }}
+          onDragOver={e => e.preventDefault()}
+          onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) void loadFile(f); }}
+        >
+          <div className="h-12 w-12 rounded-xl bg-indigo-500/20 flex items-center justify-center group-hover:bg-indigo-500/30 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <div className="text-center">
+            <p className="text-white font-semibold text-sm">Click to upload or drag &amp; drop</p>
+            <p className="text-slate-400 text-xs mt-1">Excel files only (.xlsx, .xls)</p>
+          </div>
+          <div className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-colors">
+            Choose File
+          </div>
+        </div>
+
+        <p className="text-slate-500 text-xs">File is read locally — nothing is uploaded to a server</p>
       </div>
     );
   }
 
-  if (error || !data) {
+  if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-6">
-        <div className="bg-card border border-red-200 dark:border-red-900 rounded-xl p-6 max-w-lg w-full text-center space-y-4">
-          <div className="w-10 h-10 rounded-full bg-red-50 dark:bg-red-950 flex items-center justify-center mx-auto">
-            <span className="text-red-600 dark:text-red-400 text-lg font-bold">!</span>
-          </div>
-          <h2 className="text-base font-semibold text-foreground">Could not load dashboard data</h2>
-          <p className="text-sm text-muted-foreground whitespace-pre-wrap">{error ?? "An unknown error occurred."}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
-          >
-            Try again
-          </button>
+      <div className="min-h-screen flex items-center justify-center"
+        style={{ background: "linear-gradient(135deg,#1e1b4b 0%,#1e3a5f 60%,#0f172a 100%)" }}>
+        <div className="text-center space-y-3">
+          <div className="w-8 h-8 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-sm text-blue-300">Reading your file…</p>
         </div>
       </div>
     );
@@ -157,7 +199,7 @@ export default function Dashboard() {
     timeGonePct,
     daysGone,
     daysTotal,
-  } = data;
+  } = data!;
 
   const supervisorByManager = supervisorBrandTargetSplit.map(bs => {
     const sv = supervisorData.find(s => s.name === bs.name);
@@ -215,6 +257,12 @@ export default function Dashboard() {
     : 0;
   const runRateGap     = requiredDaily - actualDaily; // positive = need to accelerate
 
+  // Pre-computed key account totals (used in both live table and print section)
+  const kaTotalTarget: number = keyAccountsData.reduce((s, d) => s + d.target, 0);
+  const kaTotalMTD:    number = keyAccountsData.reduce((s, d) => s + d.mtd, 0);
+  const kaTotalBal:    number = keyAccountsData.reduce((s, d) => s + bal(d.target, d.mtd), 0);
+  const kaTotalPct:    number = kaTotalTarget > 0 ? kaTotalMTD / kaTotalTarget * 100 : 0;
+
   // Per-supervisor month-end projection
   const supervisorWithProj = supervisorData.map(sv => ({
     ...sv,
@@ -255,6 +303,24 @@ export default function Dashboard() {
             </div>
           </div>
           <div className="flex items-center gap-3">
+            {/* Hidden file input */}
+            <input ref={fileInputRef} type="file" accept=".xlsx,.xls" className="hidden"
+              onChange={e => { const f = e.target.files?.[0]; if (f) void loadFile(f); e.target.value = ""; }} />
+
+            {/* Upload new file */}
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              title="Upload Excel file"
+              className="h-8 px-3 rounded-lg bg-white/10 border border-white/20 flex items-center gap-1.5 hover:bg-white/20 transition-colors text-xs font-medium text-white"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              {fileName ? <span className="max-w-[120px] truncate">{fileName}</span> : "Upload Excel"}
+            </button>
+
             {/* PDF download */}
             <button
               onClick={() => window.print()}
@@ -1598,7 +1664,7 @@ export default function Dashboard() {
                       label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 9, fill: COLORS.amber }} />
                     <Bar dataKey={(d) => d.other_target > 0 ? +(d.other_mtd / d.other_target * 100).toFixed(1) : 0}
                       name="Other Brands %" radius={[0, 3, 3, 0]}>
-                      {keyAccountsData.map(entry => {
+                      {keyAccountsData.map((entry: KeyAccountRow) => {
                         const p = entry.other_target > 0 ? entry.other_mtd / entry.other_target * 100 : 0;
                         return <Cell key={entry.manager} fill={p >= timeGonePct ? COLORS.green : p >= 40 ? COLORS.amber : COLORS.red} />;
                       })}
@@ -1643,10 +1709,10 @@ export default function Dashboard() {
                   </thead>
                   <tbody className="divide-y divide-border/40">
                     {["Deepshikha", "Rinu"].flatMap(kamName => {
-                      const kaes = keyAccountsData.filter(d => d.kam === kamName);
-                      const kamTotals = kamData.find(k => k.name === kamName)!;
+                      const kaes = keyAccountsData.filter((d: KeyAccountRow) => d.kam === kamName);
+                      const kamTotals = kamData.find((k: KamRow) => k.name === kamName)!;
                       return [
-                        ...kaes.map((ka, i) => (
+                        ...kaes.map((ka: KeyAccountRow, i: number) => (
                           <tr key={ka.manager} className={i % 2 === 0 ? "bg-card hover:bg-blue-50/40 transition-colors" : "bg-muted/40 hover:bg-blue-50/60 transition-colors"}>
                             <td className="px-4 py-3 text-xs text-muted-foreground">{i === 0 ? kamName : ""}</td>
                             <td className="px-4 py-3 font-medium text-foreground">{ka.manager}</td>
@@ -1670,13 +1736,11 @@ export default function Dashboard() {
                   <tfoot className="border-t-2 border-border">
                     <tr className="bg-muted/50 font-semibold">
                       <td className="px-4 py-3 text-foreground" colSpan={3}>Grand Total</td>
-                      <td className="px-4 py-3 text-right text-foreground">{fmtFull(keyAccountsData.reduce((s,d) => s+d.target, 0))}</td>
-                      <td className="px-4 py-3 text-right text-blue-600">{fmtFull(keyAccountsData.reduce((s,d) => s+d.mtd, 0))}</td>
-                      <td className="px-4 py-3 text-right text-amber-600">{fmtFull(keyAccountsData.reduce((s,d) => s+bal(d.target,d.mtd), 0))}</td>
-                      <td className={`px-4 py-3 text-right font-bold ${pctColor(
-                        keyAccountsData.reduce((s,d) => s+d.mtd,0) / keyAccountsData.reduce((s,d) => s+d.target,0) * 100
-                      )}`}>
-                        {(keyAccountsData.reduce((s,d) => s+d.mtd,0) / keyAccountsData.reduce((s,d) => s+d.target,0) * 100).toFixed(1)}%
+                      <td className="px-4 py-3 text-right text-foreground">{fmtFull(kaTotalTarget)}</td>
+                      <td className="px-4 py-3 text-right text-blue-600">{fmtFull(kaTotalMTD)}</td>
+                      <td className="px-4 py-3 text-right text-amber-600">{fmtFull(kaTotalBal)}</td>
+                      <td className={`px-4 py-3 text-right font-bold ${pctColor(kaTotalPct)}`}>
+                        {kaTotalPct.toFixed(1)}%
                       </td>
                     </tr>
                   </tfoot>
@@ -1879,7 +1943,7 @@ export default function Dashboard() {
             </tr>
           </thead>
           <tbody className="divide-y divide-border/40">
-            {keyAccountsData.map((ka, i) => (
+            {keyAccountsData.map((ka: KeyAccountRow, i: number) => (
               <tr key={i}>
                 <td style={{ fontWeight:600 }}>{ka.kam}</td>
                 <td style={{ color:"#64748b", fontSize:9 }}>{ka.group}</td>
@@ -1893,12 +1957,10 @@ export default function Dashboard() {
           <tfoot>
             <tr>
               <td colSpan={2}>Grand Total</td>
-              <td className="r">{fmtFull(keyAccountsData.reduce((s,d)=>s+d.target,0))}</td>
-              <td className="r pr-blue">{fmtFull(keyAccountsData.reduce((s,d)=>s+d.mtd,0))}</td>
-              <td className="r pr-amber">{fmtFull(keyAccountsData.reduce((s,d)=>s+bal(d.target,d.mtd),0))}</td>
-              <td className="r" style={{ fontWeight:700 }}>
-                {(keyAccountsData.reduce((s,d)=>s+d.mtd,0)/keyAccountsData.reduce((s,d)=>s+d.target,0)*100).toFixed(1)}%
-              </td>
+              <td className="r">{fmtFull(kaTotalTarget)}</td>
+              <td className="r pr-blue">{fmtFull(kaTotalMTD)}</td>
+              <td className="r pr-amber">{fmtFull(kaTotalBal)}</td>
+              <td className="r" style={{ fontWeight:700 }}>{kaTotalPct.toFixed(1)}%</td>
             </tr>
           </tfoot>
         </table>
@@ -1909,7 +1971,7 @@ export default function Dashboard() {
         const svSorted = [...supervisorData].sort((a,b) => b.pct - a.pct);
         const top = svSorted[0];
         const bottom = svSorted[svSorted.length - 1];
-        const atRisk = supervisorData.filter(s => s.pct < timeGonePct - 10);
+        const atRisk = supervisorData.filter((s: typeof supervisorData[0]) => s.pct < timeGonePct - 10);
         const overallBehind = overallKPIs.achievementPct < timeGonePct;
         const gapPts = Math.abs(overallKPIs.achievementPct - timeGonePct).toFixed(1);
         const kaeTop = [...kamData].sort((a,b) => (b.pct??0) - (a.pct??0))[0];
@@ -1924,11 +1986,11 @@ export default function Dashboard() {
         if (bottom && bottom.name !== top?.name)
                    cards.push({ kind:"negative", headline:`Most at risk: ${bottom.name} — ${bottom.pct.toFixed(1)}% achieved`, detail:`${(timeGonePct - bottom.pct).toFixed(1)} pts below pace. Immediate action needed to avoid significant shortfall.` });
         if (atRisk.length)
-          cards.push({ kind:"negative", headline:`${atRisk.length} supervisor${atRisk.length>1?"s":""} significantly behind`, detail:atRisk.map(s=>`${s.name} (${s.pct.toFixed(1)}%)`).join(", ") });
+          cards.push({ kind:"negative", headline:`${atRisk.length} supervisor${atRisk.length>1?"s":""} significantly behind`, detail:atRisk.map((s: typeof atRisk[0])=>`${s.name} (${s.pct.toFixed(1)}%)`).join(", ") });
         if (kaeTop) cards.push({ kind:"positive", headline:`Top KAE: ${kaeTop.name} at ${(kaeTop.pct??0).toFixed(1)}%`, detail:`Leading key account executive. MTD AED ${fmt(kaeTop.mtd)} vs AED ${fmt(kaeTop.target)} target.` });
         if (kaeBottom && kaeBottom.name !== kaeTop?.name)
           cards.push({ kind:"neutral", headline:`KAE to watch: ${kaeBottom.name} at ${(kaeBottom.pct??0).toFixed(1)}%`, detail:`MTD AED ${fmt(kaeBottom.mtd)} vs AED ${fmt(kaeBottom.target)} target.` });
-        const brandsWithTarget = brandData.filter(b => b.target > 0);
+        const brandsWithTarget = brandData.filter((b: typeof brandData[0]) => b.target > 0);
         const topBrand   = [...brandsWithTarget].sort((a,b) => (b.pct??0) - (a.pct??0))[0];
         const worstBrand = [...brandsWithTarget].sort((a,b) => (a.pct??0) - (b.pct??0))[0];
         if (topBrand)
