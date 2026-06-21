@@ -720,50 +720,91 @@ export default function Dashboard() {
                 detail: `AED ${fmt(bal(worstBrand.target, worstBrand.mtd))} balance remaining. See Brand Performance tab for full breakdown.`,
               });
 
-              const kindStyle: Record<Insight["kind"], { bar: string; icon: React.ReactNode; badge: string }> = {
+              type KindCfg = {
+                border: string; iconBg: string; iconColor: string;
+                glowBg: string; labelBg: string; labelText: string; label: string;
+                icon: React.ReactNode;
+              };
+              const kindCfg: Record<Insight["kind"], KindCfg> = {
                 positive: {
-                  bar: "bg-emerald-500",
-                  badge: "text-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-400",
+                  border:    "border-l-emerald-400",
+                  glowBg:    "bg-emerald-500/[0.06]",
+                  iconBg:    "bg-emerald-400/20",
+                  iconColor: "text-emerald-400",
+                  labelBg:   "bg-emerald-400/15",
+                  labelText: "text-emerald-300",
+                  label:     "POSITIVE",
                   icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>,
                 },
                 negative: {
-                  bar: "bg-red-500",
-                  badge: "text-red-700 bg-red-50 dark:bg-red-950/50 dark:text-red-400",
+                  border:    "border-l-red-400",
+                  glowBg:    "bg-red-500/[0.06]",
+                  iconBg:    "bg-red-400/20",
+                  iconColor: "text-red-400",
+                  labelBg:   "bg-red-400/15",
+                  labelText: "text-red-300",
+                  label:     "RISK",
                   icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
                 },
                 neutral: {
-                  bar: "bg-blue-500",
-                  badge: "text-blue-700 bg-blue-50 dark:bg-blue-950/50 dark:text-blue-400",
+                  border:    "border-l-sky-400",
+                  glowBg:    "bg-sky-500/[0.06]",
+                  iconBg:    "bg-sky-400/20",
+                  iconColor: "text-sky-400",
+                  labelBg:   "bg-sky-400/15",
+                  labelText: "text-sky-300",
+                  label:     "INFO",
                   icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>,
                 },
               };
 
               return (
-                <div className="bg-card border border-border rounded-xl overflow-hidden">
-                  <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-violet-50 to-indigo-50/40 flex items-center gap-2.5">
-                    <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600 shadow-sm flex items-center justify-center flex-shrink-0">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <div className="rounded-xl overflow-hidden shadow-lg" style={{ background: "linear-gradient(145deg,#0f172a 0%,#1a2236 60%,#0f1e2e 100%)" }}>
+                  {/* Dark header */}
+                  <div className="px-6 py-4 flex items-center justify-between border-b border-white/10">
+                    <div className="flex items-center gap-3">
+                      <div className="h-9 w-9 rounded-xl flex items-center justify-center flex-shrink-0"
+                        style={{ background: "linear-gradient(135deg,#6366f1,#8b5cf6)", boxShadow: "0 0 16px 2px rgba(99,102,241,0.4)" }}>
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4.5 w-4.5 text-white" style={{ width: 18, height: 18 }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                        </svg>
+                      </div>
+                      <div>
+                        <h2 className="text-sm font-bold text-white tracking-tight">Smart Insights</h2>
+                        <p className="text-[11px] text-slate-400 mt-0.5">Auto-generated from live data · {reportDate}</p>
+                      </div>
                     </div>
-                    <div>
-                      <h2 className="text-sm font-semibold text-foreground tracking-tight">Smart Insights</h2>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">Auto-generated from live data · {reportDate}</p>
+                    <div className="flex items-center gap-2">
+                      <div className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400 border border-white/10 bg-white/5 px-3 py-1 rounded-full">
+                        {insights.length} signals
+                      </span>
                     </div>
                   </div>
+
+                  {/* Insight cards */}
                   <div className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {insights.map((ins, i) => {
-                      const s = kindStyle[ins.kind];
+                      const c = kindCfg[ins.kind];
                       return (
-                        <div key={i} className="flex gap-3 bg-muted/20 rounded-xl p-4 border border-border/50 hover:border-border transition-colors">
-                          <div className={`mt-0.5 h-7 w-7 rounded-lg ${s.badge} flex items-center justify-center flex-shrink-0`}>
-                            {s.icon}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-start gap-1.5 mb-1.5">
-                              <div className={`mt-1.5 h-1.5 w-1.5 rounded-full ${s.bar} shrink-0`} />
-                              <p className="text-[12px] font-bold text-foreground leading-snug">{ins.headline}</p>
+                        <div
+                          key={i}
+                          className={`border-l-4 ${c.border} ${c.glowBg} rounded-r-xl rounded-tl-sm rounded-bl-sm p-4 hover:bg-white/5 transition-colors cursor-default group`}
+                          style={{ backdropFilter: "blur(4px)" }}
+                        >
+                          {/* Top row: icon + signal badge */}
+                          <div className="flex items-center justify-between gap-2 mb-3">
+                            <div className={`h-8 w-8 rounded-lg ${c.iconBg} ${c.iconColor} flex items-center justify-center flex-shrink-0`}>
+                              {c.icon}
                             </div>
-                            <p className="text-[11px] text-muted-foreground leading-relaxed">{ins.detail}</p>
+                            <span className={`text-[9px] font-black uppercase tracking-[0.1em] px-2 py-0.5 rounded-full ${c.labelBg} ${c.labelText}`}>
+                              {c.label}
+                            </span>
                           </div>
+                          {/* Headline */}
+                          <p className="text-[13px] font-bold text-white leading-snug mb-2">{ins.headline}</p>
+                          {/* Detail */}
+                          <p className="text-[11px] text-slate-400 leading-relaxed">{ins.detail}</p>
                         </div>
                       );
                     })}
