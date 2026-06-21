@@ -382,8 +382,8 @@ export default function Dashboard() {
         const overallBehind     = overallKPIs.achievementPct < timeGonePct;
         const gapPts            = Math.abs(overallKPIs.achievementPct - timeGonePct).toFixed(1);
         const alerts: { type: "danger"|"warn"|"good"; text: string }[] = [];
-        if (overallBehind) alerts.push({ type: "danger", text: `Overall behind pace by ${gapPts} pts — needs AED ${fmt(requiredDaily)}/day to recover` });
-        else               alerts.push({ type: "good",   text: `Overall on track — ${gapPts} pts ahead of ${timeGonePct}% pace` });
+        if (overallBehind) alerts.push({ type: "danger", text: `Overall behind pace by ${gapPts}% — needs AED ${fmt(requiredDaily)}/day to recover` });
+        else               alerts.push({ type: "good",   text: `Overall on track — ${gapPts}% ahead of ${timeGonePct}% pace` });
         if (atRiskSupervisors.length) {
           const names = atRiskSupervisors.map(s => s.name);
           const shown = names.slice(0, 3).join(", ") + (names.length > 3 ? ` +${names.length - 3} more` : "");
@@ -392,7 +392,7 @@ export default function Dashboard() {
         if (topPerformer)
           alerts.push({ type: "good", text: `Top performer: ${topPerformer.name} at ${topPerformer.pct.toFixed(1)}%` });
         if (bottomPerformer && bottomPerformer.name !== topPerformer?.name)
-          alerts.push({ type: "danger", text: `Most at risk: ${bottomPerformer.name} at ${bottomPerformer.pct.toFixed(1)}% (${(timeGonePct - bottomPerformer.pct).toFixed(1)} pts below pace)` });
+          alerts.push({ type: "danger", text: `Most at risk: ${bottomPerformer.name} at ${bottomPerformer.pct.toFixed(1)}% (${(timeGonePct - bottomPerformer.pct).toFixed(1)}% below pace)` });
         const iconMap = {
           danger: <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
           warn:   <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>,
@@ -778,13 +778,13 @@ export default function Dashboard() {
               if (overallKPIs.achievementPct < timeGonePct) {
                 insights.push({
                   kind: "negative",
-                  headline: `${(timeGonePct - overallKPIs.achievementPct).toFixed(1)} pts behind monthly pace`,
+                  headline: `${(timeGonePct - overallKPIs.achievementPct).toFixed(1)}% behind monthly pace`,
                   detail: `At current daily run-rate of AED ${fmt(actualDaily)}, the team will close at ~${projectedPct.toFixed(0)}% of target (AED ${fmt(projectedSales)}). Need AED ${fmt(requiredDaily - actualDaily)} extra per day to hit 100%.`,
                 });
               } else {
                 insights.push({
                   kind: "positive",
-                  headline: `${(overallKPIs.achievementPct - timeGonePct).toFixed(1)} pts ahead of monthly pace`,
+                  headline: `${(overallKPIs.achievementPct - timeGonePct).toFixed(1)}% ahead of monthly pace`,
                   detail: `At current daily run-rate of AED ${fmt(actualDaily)}, projected month-end is ~${projectedPct.toFixed(0)}% of target. Keep the pace.`,
                 });
               }
@@ -793,14 +793,14 @@ export default function Dashboard() {
               if (topSv) insights.push({
                 kind: "positive",
                 headline: `${topSv.name} is the top supervisor at ${topSv.pct.toFixed(1)}%`,
-                detail: `${(topSv.pct - timeGonePct).toFixed(1)} pts ahead of pace — AED ${fmt(topSv.mtd)} sold of AED ${fmt(topSv.target)} target.`,
+                detail: `${(topSv.pct - timeGonePct).toFixed(1)}% ahead of pace — AED ${fmt(topSv.mtd)} sold of AED ${fmt(topSv.target)} target.`,
               });
 
               // Bottom / at-risk supervisor
               if (bottomSv && bottomSv.pct < timeGonePct - 5) insights.push({
                 kind: "negative",
                 headline: `${bottomSv.name} most at risk — ${bottomSv.pct.toFixed(1)}% achieved`,
-                detail: `${(timeGonePct - bottomSv.pct).toFixed(1)} pts below pace. Immediate action needed to avoid significant shortfall by month-end.`,
+                detail: `${(timeGonePct - bottomSv.pct).toFixed(1)}% below pace. Immediate action needed to avoid significant shortfall by month-end.`,
               });
 
               // Spread
@@ -1838,15 +1838,15 @@ export default function Dashboard() {
         const top = [...supervisorData].sort((a,b) => b.pct - a.pct)[0];
         const bottom = [...supervisorData].sort((a,b) => a.pct - b.pct)[0];
         const pills: { cls: string; text: string }[] = [];
-        if (overallBehind) pills.push({ cls: "pr-alert-danger", text: `⚠ Overall behind pace by ${gapPts} pts — needs AED ${fmt(requiredDaily)}/day to recover` });
-        else               pills.push({ cls: "pr-alert-good",   text: `✓ Overall on track — ${gapPts} pts ahead of pace` });
+        if (overallBehind) pills.push({ cls: "pr-alert-danger", text: `⚠ Overall behind pace by ${gapPts}% — needs AED ${fmt(requiredDaily)}/day to recover` });
+        else               pills.push({ cls: "pr-alert-good",   text: `✓ Overall on track — ${gapPts}% ahead of pace` });
         if (atRisk.length) {
           const names = atRisk.slice(0,3).map(s=>s.name).join(", ") + (atRisk.length > 3 ? ` +${atRisk.length-3} more` : "");
           pills.push({ cls: "pr-alert-warn", text: `⚠ ${atRisk.length} supervisor${atRisk.length>1?"s":""} behind: ${names}` });
         }
         if (top)    pills.push({ cls: "pr-alert-good",   text: `✓ Top performer: ${top.name} at ${top.pct.toFixed(1)}%` });
         if (bottom && bottom.name !== top?.name)
-                    pills.push({ cls: "pr-alert-danger", text: `⚠ Most at risk: ${bottom.name} at ${bottom.pct.toFixed(1)}% (${(timeGonePct - bottom.pct).toFixed(1)} pts below pace)` });
+                    pills.push({ cls: "pr-alert-danger", text: `⚠ Most at risk: ${bottom.name} at ${bottom.pct.toFixed(1)}% (${(timeGonePct - bottom.pct).toFixed(1)}% below pace)` });
         return (
           <div className="pr-alert-strip">
             <span className="pr-alert-label">Executive Alerts</span>
@@ -2040,12 +2040,12 @@ export default function Dashboard() {
         type Card = { kind: "positive"|"negative"|"neutral"; headline: string; detail: string };
         const cards: Card[] = [];
         if (overallBehind)
-          cards.push({ kind:"negative", headline:`${gapPts} pts behind monthly pace`, detail:`At current run-rate the team will close at ~${projectedPct.toFixed(0)}% (AED ${fmt(projectedSales)}). Need AED ${fmt(requiredDaily - actualDaily)} extra per day.` });
+          cards.push({ kind:"negative", headline:`${gapPts}% behind monthly pace`, detail:`At current run-rate the team will close at ~${projectedPct.toFixed(0)}% (AED ${fmt(projectedSales)}). Need AED ${fmt(requiredDaily - actualDaily)} extra per day.` });
         else
-          cards.push({ kind:"positive", headline:`${gapPts} pts ahead of pace`, detail:`Run-rate projects ${projectedPct.toFixed(0)}% month-end close (AED ${fmt(projectedSales)}).` });
-        if (top)   cards.push({ kind:"positive", headline:`Top supervisor: ${top.name} at ${top.pct.toFixed(1)}%`, detail:`${top.pct.toFixed(1)} pts achieved vs ${timeGonePct}% time gone. AED ${fmt(top.mtd)} sold of AED ${fmt(top.target)} target.` });
+          cards.push({ kind:"positive", headline:`${gapPts}% ahead of pace`, detail:`Run-rate projects ${projectedPct.toFixed(0)}% month-end close (AED ${fmt(projectedSales)}).` });
+        if (top)   cards.push({ kind:"positive", headline:`Top supervisor: ${top.name} at ${top.pct.toFixed(1)}%`, detail:`${top.pct.toFixed(1)}% achieved vs ${timeGonePct}% time gone. AED ${fmt(top.mtd)} sold of AED ${fmt(top.target)} target.` });
         if (bottom && bottom.name !== top?.name)
-                   cards.push({ kind:"negative", headline:`Most at risk: ${bottom.name} — ${bottom.pct.toFixed(1)}% achieved`, detail:`${(timeGonePct - bottom.pct).toFixed(1)} pts below pace. Immediate action needed to avoid significant shortfall.` });
+                   cards.push({ kind:"negative", headline:`Most at risk: ${bottom.name} — ${bottom.pct.toFixed(1)}% achieved`, detail:`${(timeGonePct - bottom.pct).toFixed(1)}% below pace. Immediate action needed to avoid significant shortfall.` });
         if (atRisk.length)
           cards.push({ kind:"negative", headline:`${atRisk.length} supervisor${atRisk.length>1?"s":""} significantly behind`, detail:atRisk.map((s: typeof atRisk[0])=>`${s.name} (${s.pct.toFixed(1)}%)`).join(", ") });
         if (kaeTop) cards.push({ kind:"positive", headline:`Top KAE: ${kaeTop.name} at ${(kaeTop.pct??0).toFixed(1)}%`, detail:`Leading key account executive. MTD AED ${fmt(kaeTop.mtd)} vs AED ${fmt(kaeTop.target)} target.` });
@@ -2057,7 +2057,7 @@ export default function Dashboard() {
         if (topBrand)
           cards.push({ kind:"positive", headline:`Top brand: ${topBrand.brand} at ${(topBrand.pct??0).toFixed(1)}%`, detail:`Leading brand by achievement. MTD AED ${fmt(topBrand.mtd)} vs AED ${fmt(topBrand.target)} target.` });
         if (worstBrand && worstBrand.brand !== topBrand?.brand)
-          cards.push({ kind: (worstBrand.pct??0) < timeGonePct - 15 ? "negative" : "neutral", headline:`Brand to watch: ${worstBrand.brand} at ${(worstBrand.pct??0).toFixed(1)}%`, detail:`${(timeGonePct - (worstBrand.pct??0)).toFixed(1)} pts below pace. MTD AED ${fmt(worstBrand.mtd)} vs AED ${fmt(worstBrand.target)} target.` });
+          cards.push({ kind: (worstBrand.pct??0) < timeGonePct - 15 ? "negative" : "neutral", headline:`Brand to watch: ${worstBrand.brand} at ${(worstBrand.pct??0).toFixed(1)}%`, detail:`${(timeGonePct - (worstBrand.pct??0)).toFixed(1)}% below pace. MTD AED ${fmt(worstBrand.mtd)} vs AED ${fmt(worstBrand.target)} target.` });
         const cardClass = { positive:"pr-insight-positive", negative:"pr-insight-negative", neutral:"pr-insight-neutral" };
         const badgeLabel = { positive:"POSITIVE", negative:"RISK", neutral:"INFO" };
         return (
