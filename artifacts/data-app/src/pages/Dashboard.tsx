@@ -414,9 +414,9 @@ export default function Dashboard() {
                 <span className="text-[10px] font-extrabold tracking-[0.12em] uppercase text-slate-500 whitespace-nowrap">Executive<br/>Alerts</span>
                 <div className="w-px self-stretch bg-slate-200 dark:bg-slate-700 mx-1" />
               </div>
-              {/* Alert cards grid — equal-width columns */}
+              {/* Alert cards grid — equal-width columns, sorted good → warn → danger */}
               <div className="flex-1 grid grid-cols-2 gap-2">
-                {alerts.map((a, i) => (
+                {[...alerts].sort((a, b) => ({good:0,warn:1,danger:2}[a.type] - {good:0,warn:1,danger:2}[b.type])).map((a, i) => (
                   <div key={i} className={`flex items-start gap-2 px-3 py-2 rounded-lg border text-xs font-medium leading-snug ${colorMap[a.type]}`}>
                     <span className="mt-0.5 shrink-0">{iconMap[a.type]}</span>
                     <span>{a.text}</span>
