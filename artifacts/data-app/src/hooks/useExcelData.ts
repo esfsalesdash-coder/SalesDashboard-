@@ -321,8 +321,14 @@ function saveToStorage(data: SalesData, fileName: string) {
 
 // ─── HOOK ─────────────────────────────────────────────────────────────────────
 
-// Parse "JUNE 2026 Summary" → Date(2026, 5, 1) representing that month
-function parseDataMonth(summaryTab: string): Date | null {
+// Parse the report date string (e.g. "June 18, 2026") into a Date.
+// Falls back to the 1st of the month from the tab name if parsing fails.
+function parseDataDate(reportDate: string, summaryTab: string): Date | null {
+  // Try direct parse first ("June 18, 2026", "18 June 2026", etc.)
+  const direct = new Date(reportDate);
+  if (!isNaN(direct.getTime())) return direct;
+
+  // Fallback: parse month+year from tab name like "JUNE 2026 Summary"
   const MONTHS: Record<string, number> = {
     jan:0, feb:1, mar:2, apr:3, may:4, jun:5,
     jul:6, aug:7, sep:8, oct:9, nov:10, dec:11,
@@ -335,14 +341,14 @@ function parseDataMonth(summaryTab: string): Date | null {
   return new Date(year, monthIdx, 1);
 }
 
-const STORAGE_DATA_MONTH_KEY = "svt_dashboard_data_month";
+const STORAGE_DATA_DATE_KEY = "svt_dashboard_data_date";
 
 export interface UseExcelDataResult {
   data: SalesData | null;
   loading: boolean;
   error: string | null;
   fileName: string | null;
-  dataMonthDate: Date | null;
+  dataDate: Date | null;
   loadFile: (file: File) => Promise<void>;
 }
 
@@ -351,9 +357,9 @@ export function useExcelData(): UseExcelDataResult {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(() => loadFromStorage().fileName);
-  const [dataMonthDate, setDataMonthDate] = useState<Date | null>(() => {
+  const [dataDate, setDataDate] = useState<Date | null>(() => {
     try {
-      const stored = localStorage.getItem(STORAGE_DATA_MONTH_KEY);
+      const stored = localStorage.getItem(STORAGE_DATA_DATE_KEY);
       return stored ? new Date(stored) : null;
     } catch { return null; }
   });
@@ -376,13 +382,13 @@ export function useExcelData(): UseExcelDataResult {
       }
 
       const parsed = parseWorkbook(wb, validation.summaryTab);
-      const monthDate = parseDataMonth(validation.summaryTab);
+      const resolvedDate = parseDataDate(parsed.reportDate, validation.summaryTab);
       setData(parsed);
-      setDataMonthDate(monthDate);
+      setDataDate(resolvedDate);
       setError(null);
       saveToStorage(parsed, file.name);
       try {
-        if (monthDate) localStorage.setItem(STORAGE_DATA_MONTH_KEY, monthDate.toISOString());
+        if (resolvedDate) localStorage.setItem(STORAGE_DATA_DATE_KEY, resolvedDate.toISOString());
       } catch { /* ignore */ }
     } catch {
       setError("Dashboard cannot read this file — expected a Sales vs. Target data file.");
@@ -392,5 +398,5 @@ export function useExcelData(): UseExcelDataResult {
     }
   }, []);
 
-  return { data, loading, error, fileName, dataMonthDate, loadFile };
+  return { data, loading, error, fileName, dataDate, loadFile };
 }

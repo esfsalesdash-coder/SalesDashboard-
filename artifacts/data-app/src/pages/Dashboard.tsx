@@ -104,7 +104,7 @@ type Tab = "overview" | "managerkpi" | "supervisors" | "brands" | "accounts";
 
 
 export default function Dashboard() {
-  const { data, loading, error, fileName, dataMonthDate, loadFile } = useExcelData();
+  const { data, loading, error, fileName, dataDate, loadFile } = useExcelData();
   const [staleAlertDismissed, setStaleAlertDismissed] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState<Tab>("overview");
@@ -376,16 +376,16 @@ export default function Dashboard() {
 
       {/* ─── STALE DATA BANNER ─── */}
       {(() => {
-        if (!dataMonthDate || staleAlertDismissed) return null;
+        if (!dataDate || staleAlertDismissed) return null;
         const today = new Date();
-        const dataYear = dataMonthDate.getFullYear();
-        const dataMonth = dataMonthDate.getMonth();
-        const todayYear = today.getFullYear();
-        const todayMonth = today.getMonth();
-        const monthsOld = (todayYear - dataYear) * 12 + (todayMonth - dataMonth);
-        if (monthsOld < 1) return null; // same month — no alert
-        const monthName = dataMonthDate.toLocaleString("en-US", { month: "long", year: "numeric" });
-        const ageLabel = monthsOld === 1 ? "1 month" : `${monthsOld} months`;
+        // Compare calendar days only (strip time)
+        const todayDay  = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const dataDay   = new Date(dataDate.getFullYear(), dataDate.getMonth(), dataDate.getDate());
+        const daysOld   = Math.floor((todayDay.getTime() - dataDay.getTime()) / 86_400_000);
+        if (daysOld <= 1) return null; // same day or 1 day behind — no alert
+        const dateLabel = dataDate.toLocaleString("en-US", { day: "numeric", month: "long", year: "numeric" });
+        const ageLabel  = daysOld === 1 ? "1 day" : daysOld < 30 ? `${daysOld} days`
+          : daysOld < 60 ? "1 month" : `${Math.floor(daysOld / 30)} months`;
         return (
           <div className="bg-amber-50 border-b border-amber-200">
             <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-3 flex items-start gap-3">
@@ -397,9 +397,9 @@ export default function Dashboard() {
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-amber-800">You are viewing data from {monthName}</p>
+                <p className="text-sm font-semibold text-amber-800">You are viewing data from {dateLabel}</p>
                 <p className="text-xs text-amber-700 mt-0.5 leading-snug">
-                  This report is <strong>{ageLabel} old</strong>. Targets accumulate over time, so achievement percentages and gap-vs-target figures will appear worse than the actual performance was at that point in the month. Upload the latest file for accurate insights.
+                  This report is <strong>{ageLabel} old</strong>. Targets accumulate over time, so achievement percentages and gap-vs-target figures will appear worse than actual performance at that date. Upload the latest file for accurate insights.
                 </p>
               </div>
               <button
