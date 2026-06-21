@@ -333,15 +333,21 @@ export default function Dashboard() {
         };
         return (
           <div className="border-b border-border bg-slate-50 dark:bg-slate-900/60">
-            <div className="max-w-[1400px] mx-auto px-6 py-2 flex flex-wrap items-center justify-start gap-x-2 gap-y-1.5">
-              <span className="text-[11px] font-bold tracking-wide text-slate-500 shrink-0 whitespace-nowrap uppercase" style={{fontFamily:"'Inter','Segoe UI',sans-serif",letterSpacing:"0.08em"}}>Executive Alerts</span>
-              <div className="h-3.5 w-px bg-slate-300 dark:bg-slate-700 shrink-0" />
-              {alerts.map((a, i) => (
-                <span key={i} className={`inline-flex items-center gap-1.5 text-[11.5px] font-medium px-3 py-1 rounded-md border whitespace-nowrap shrink-0 ${colorMap[a.type]}`} style={{fontFamily:"'Inter','Segoe UI',sans-serif"}}>
-                  {iconMap[a.type]}
-                  {a.text}
-                </span>
-              ))}
+            <div className="max-w-[1400px] mx-auto px-6 py-2.5 flex items-start gap-3">
+              {/* Fixed label column */}
+              <div className="flex items-center gap-2 shrink-0 pt-0.5">
+                <span className="text-[10.5px] font-extrabold uppercase text-slate-400 whitespace-nowrap" style={{letterSpacing:"0.13em",fontFamily:"'Inter','Segoe UI',sans-serif"}}>Executive Alerts</span>
+                <div className="h-4 w-px bg-slate-300 dark:bg-slate-700" />
+              </div>
+              {/* Wrapping pills column — row 2 aligns with row 1 */}
+              <div className="flex flex-wrap gap-x-2 gap-y-1.5">
+                {alerts.map((a, i) => (
+                  <span key={i} className={`inline-flex items-center gap-1.5 text-[11.5px] font-medium px-3 py-[5px] rounded-md border whitespace-nowrap ${colorMap[a.type]}`} style={{letterSpacing:"0.03em",fontFamily:"'Inter','Segoe UI',sans-serif"}}>
+                    {iconMap[a.type]}
+                    {a.text}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         );
