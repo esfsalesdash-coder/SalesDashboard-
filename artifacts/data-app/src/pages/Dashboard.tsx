@@ -150,7 +150,7 @@ export default function Dashboard() {
   const [cpZone, setCpZone] = useState<string>("All");
   const [cpAe, setCpAe] = useState<string>("All");
   const [cpBrand, setCpBrand] = useState<string>("All");
-  const [cpSortCol, setCpSortCol] = useState<"pct" | "mtd" | "target" | "balance">("pct");
+  const [cpSortCol, setCpSortCol] = useState<"pct" | "mtd" | "target" | "balance" | "contrib">("pct");
   const [cpSortDir, setCpSortDir] = useState<"desc" | "asc">("desc");
   const [brandSortCol, setBrandSortCol] = useState<"brand" | "target" | "mtd" | "pct">("brand");
   const [brandSortDir, setBrandSortDir] = useState<"asc" | "desc">("asc");
@@ -1535,7 +1535,17 @@ export default function Dashboard() {
           const allZones = ["All", ...Array.from(new Set(
             keyAccountsData.map(ka => enrichAe(ka).zone).filter(Boolean)
           )).sort()];
-          const allAes = ["All", ...Array.from(new Set(keyAccountsData.map(d => d.manager))).sort()];
+          // AE options narrowed by current Supervisor + Zone selection
+          const allAes = ["All", ...Array.from(new Set(
+            keyAccountsData
+              .filter(ka => {
+                const { supervisor, zone } = enrichAe(ka);
+                if (cpSupervisor !== "All" && supervisor !== cpSupervisor) return false;
+                if (cpZone !== "All" && zone !== cpZone) return false;
+                return true;
+              })
+              .map(ka => ka.manager)
+          )).sort()];
 
           // Apply filters
           const filtered = keyAccountsData.filter(ka => {
@@ -1565,8 +1575,16 @@ export default function Dashboard() {
 
           type CpCol = typeof cpSortCol;
           const sorted = [...enrichedRows].sort((a, b) => {
-            const va = cpSortCol === "pct" ? a.pctVal : cpSortCol === "mtd" ? a.mtd : cpSortCol === "target" ? a.target : a.balance;
-            const vb = cpSortCol === "pct" ? b.pctVal : cpSortCol === "mtd" ? b.mtd : cpSortCol === "target" ? b.target : b.balance;
+            const va = cpSortCol === "pct" ? a.pctVal
+                     : cpSortCol === "mtd" ? a.mtd
+                     : cpSortCol === "target" ? a.target
+                     : cpSortCol === "contrib" ? a.contribPct
+                     : a.balance;
+            const vb = cpSortCol === "pct" ? b.pctVal
+                     : cpSortCol === "mtd" ? b.mtd
+                     : cpSortCol === "target" ? b.target
+                     : cpSortCol === "contrib" ? b.contribPct
+                     : b.balance;
             return cpSortDir === "desc" ? vb - va : va - vb;
           });
 
@@ -1594,11 +1612,16 @@ export default function Dashboard() {
           }
           const chartAe = [...aeAgg.values()]
             .sort((a, b) => b.aeTarget - a.aeTarget)
-            .map(r => ({ name: r.name, target: r.aeTarget, mtd: r.totalMtd }));
+            .map(r => ({
+              name: r.name,
+              target: r.aeTarget,
+              mtd: r.totalMtd,
+              pace: +(r.aeTarget * timeGonePct / 100).toFixed(0),
+            }));
 
           const barH = 24;
-          const chartMtdH = Math.max(300, chartMtdRank.length * barH + 60);
-          const chartAeH  = Math.max(220, chartAe.length * barH + 60);
+          const chartMtdH = Math.max(320, chartMtdRank.length * barH + 60);
+          const chartAeH  = Math.max(320, chartAe.length * barH + 60);
 
           const storeLabelW = Math.min(180, Math.max(80, ...enrichedRows.map(r => (r.group || r.manager).length * 6.5)));
           const aeLabelW    = Math.min(140, Math.max(80, ...chartAe.map(r => r.name.length * 6.5)));
@@ -1719,7 +1742,8 @@ export default function Dashboard() {
                             <YAxis type="category" dataKey="name" width={aeLabelW} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
                             <Tooltip formatter={(v: number, name: string) => [`AED ${fmtFull(v)}`, name]} cursor={{ fill: "hsl(214 32% 94%)" }} />
                             <Legend iconSize={10} wrapperStyle={{ fontSize: 11 }} />
-                            <Bar dataKey="target" name="Target" fill={COLORS.slate} shape={<GlassBar />} />
+                            <Bar dataKey="target" name="Target"    fill={COLORS.slate} shape={<GlassBar />} />
+                            <Bar dataKey="pace"   name={`Pace (${timeGonePct}%)`} fill={COLORS.amber} shape={<GlassBar />} />
                             <Bar dataKey="mtd"    name="MTD Sales" fill={COLORS.green} shape={<GlassBar />} />
                           </BarChart>
                         </ResponsiveContainer>
@@ -1749,7 +1773,7 @@ export default function Dashboard() {
                         <th className="text-left px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Zone</th>
                         <CpSortTh col="mtd"     label="MTD (AED)" />
                         <CpSortTh col="target"  label="Store Target" />
-                        <th className="text-right px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Contribution %</th>
+                        <CpSortTh col="contrib" label="Contribution %" />
                         <CpSortTh col="pct"     label="% Ach" />
                         <th className="text-center px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Pace</th>
                       </tr>
