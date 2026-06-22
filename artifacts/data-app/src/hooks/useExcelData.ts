@@ -365,26 +365,118 @@ function parseWorkbook(wb: XLSX.WorkBook, summaryTab: string): SalesData {
 }
 
 // ─── PERSISTENCE ──────────────────────────────────────────────────────────────
+//
+// Strategy: dumpData (raw transactions) can be 5–10 MB serialised, which blows
+// the ~5 MB localStorage quota.  We therefore:
+//   • Save SalesData WITHOUT dumpData to STORAGE_DATA_KEY  (small, always fits)
+//   • Save the raw Excel file bytes as base64 to STORAGE_FILE_KEY
+// On load we read the stripped SalesData, then re-parse just the dump sheet from
+// the stored bytes and merge dumpData back in.
 
 const STORAGE_DATA_KEY = "svt_dashboard_data";
 const STORAGE_NAME_KEY = "svt_dashboard_filename";
+const STORAGE_FILE_KEY = "svt_dashboard_filebytes";
 
-function loadFromStorage(): { data: SalesData | null; fileName: string | null } {
+function parseDumpSheet(wb: XLSX.WorkBook): SalesData["dumpData"] {
+  const dumpData: SalesData["dumpData"] = [];
+  const dumpSheetName = wb.SheetNames.find(n => /sales.*data.*dump/i.test(n));
+  if (!dumpSheetName) return dumpData;
+
+  const dumpRows = sheetToRows(wb.Sheets[dumpSheetName]!);
+
+  let headerIdx = -1;
+  let colDate = 0, colSupervisor = 2, colAe = 3, colSupplier = 4, colBrand = 5;
+  let colZone = 6, colCustName = 8, colCustGroup = 9, colQty = 11, colSalesValue = 12;
+
+  for (let i = 0; i < Math.min(10, dumpRows.length); i++) {
+    const row = dumpRows[i]!;
+    if (row.some(c => /^sales\s*person$/i.test(str(c)))) {
+      headerIdx = i;
+      row.forEach((cell, idx) => {
+        const h = str(cell).toLowerCase().trim().replace(/\s+/g, " ");
+        if (h === "daily")                  colDate = idx;
+        else if (h === "supervisor")         colSupervisor = idx;
+        else if (h === "sales person")       colAe = idx;
+        else if (h === "supplier")           colSupplier = idx;
+        else if (/^brand/.test(h) && idx < 8) colBrand = idx;
+        else if (h === "customer zone")      colZone = idx;
+        else if (h === "customer name")      colCustName = idx;
+        else if (h === "customer group")     colCustGroup = idx;
+        else if (h === "net sales quantity") colQty = idx;
+        else if (h === "sales value")        colSalesValue = idx;
+      });
+      break;
+    }
+  }
+
+  if (headerIdx === -1) return dumpData;
+
+  let consecutiveEmpty = 0;
+  for (let i = headerIdx + 1; i < dumpRows.length; i++) {
+    const row = dumpRows[i]!;
+    const dateVal = str(row[colDate]);
+    const aeFull  = str(row[colAe]);
+    if (!dateVal && !aeFull) {
+      consecutiveEmpty++;
+      if (consecutiveEmpty >= 30) break;
+      continue;
+    }
+    consecutiveEmpty = 0;
+    if (!aeFull) continue;
+    const aeClean = aeFull.replace(/^\d+\s+/, "").trim();
+    if (!aeClean) continue;
+    dumpData.push({
+      date:          dateVal,
+      supervisor:    str(row[colSupervisor]),
+      aeName:        aeClean,
+      zone:          str(row[colZone]),
+      customerName:  str(row[colCustName]),
+      customerGroup: str(row[colCustGroup]),
+      supplier:      str(row[colSupplier]),
+      brand:         str(row[colBrand]),
+      qty:           num(row[colQty]),
+      salesValue:    num(row[colSalesValue]),
+    });
+  }
+  return dumpData;
+}
+
+function loadFromStorage(): { data: SalesData | null; fileName: string | null; fileBytes: Uint8Array | null } {
   try {
-    const raw = localStorage.getItem(STORAGE_DATA_KEY);
-    const name = localStorage.getItem(STORAGE_NAME_KEY);
-    return { data: raw ? (JSON.parse(raw) as SalesData) : null, fileName: name };
+    const raw   = localStorage.getItem(STORAGE_DATA_KEY);
+    const name  = localStorage.getItem(STORAGE_NAME_KEY);
+    const b64   = localStorage.getItem(STORAGE_FILE_KEY);
+    let fileBytes: Uint8Array | null = null;
+    if (b64) {
+      const binary = atob(b64);
+      fileBytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) fileBytes[i] = binary.charCodeAt(i);
+    }
+    return { data: raw ? (JSON.parse(raw) as SalesData) : null, fileName: name, fileBytes };
   } catch {
-    return { data: null, fileName: null };
+    return { data: null, fileName: null, fileBytes: null };
   }
 }
 
-function saveToStorage(data: SalesData, fileName: string) {
+function saveToStorage(data: SalesData, fileName: string, rawBytes: ArrayBuffer) {
   try {
-    localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(data));
+    // Strip dumpData before serialising — it's too large for localStorage quota.
+    const { dumpData: _omit, ...rest } = data;
+    localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(rest));
     localStorage.setItem(STORAGE_NAME_KEY, fileName);
   } catch {
-    // Storage quota exceeded — silently skip
+    // Non-dump data too large (unlikely) — skip gracefully
+  }
+  try {
+    // Store raw file bytes as base64 so we can re-parse the dump on load.
+    const bytes = new Uint8Array(rawBytes);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]!);
+    localStorage.setItem(STORAGE_FILE_KEY, btoa(binary));
+  } catch {
+    // File too large for quota — dump sheet won't survive a hard refresh,
+    // but the rest of the dashboard will still work.
+    localStorage.removeItem(STORAGE_FILE_KEY);
   }
 }
 
@@ -419,7 +511,19 @@ export interface UseExcelDataResult {
 }
 
 export function useExcelData(): UseExcelDataResult {
-  const [data, setData] = useState<SalesData | null>(() => loadFromStorage().data);
+  const [data, setData] = useState<SalesData | null>(() => {
+    const { data: stored, fileBytes } = loadFromStorage();
+    if (!stored) return null;
+    if (fileBytes) {
+      try {
+        const wb = XLSX.read(fileBytes, { type: "array", cellDates: false, raw: false });
+        stored.dumpData = parseDumpSheet(wb);
+      } catch {
+        stored.dumpData = [];
+      }
+    }
+    return stored;
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(() => loadFromStorage().fileName);
@@ -444,7 +548,7 @@ export function useExcelData(): UseExcelDataResult {
       const parsed = parseWorkbook(wb, validation.summaryTab);
       setData(parsed);
       setError(null);
-      saveToStorage(parsed, file.name);
+      saveToStorage(parsed, file.name, buffer);
     } catch {
       setError("Dashboard cannot read this file — expected a Sales vs. Target data file.");
       setData(null);
