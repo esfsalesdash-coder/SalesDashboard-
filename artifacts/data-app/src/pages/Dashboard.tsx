@@ -1200,11 +1200,11 @@ export default function Dashboard() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
-                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Account Executive</th>
-                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Supervisor</th>
-                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Zone</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Target (AED)</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">MTD Sales (AED)</th>
+                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Account Executive</th>
+                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Supervisor</th>
+                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Zone</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Target (AED)</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">MTD Sales (AED)</th>
                       <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">
                         {execFilter === "All" ? (
                           <button
