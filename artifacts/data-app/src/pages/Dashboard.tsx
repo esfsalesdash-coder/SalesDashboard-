@@ -648,13 +648,18 @@ export default function Dashboard() {
                         <stop offset="50%"  stopColor="#6366f1" />
                         <stop offset="100%" stopColor="#a855f7" />
                       </linearGradient>
+                      <linearGradient id="sheenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%"   stopColor="white" stopOpacity="0" />
+                        <stop offset="50%"  stopColor="white" stopOpacity="0.55" />
+                        <stop offset="100%" stopColor="white" stopOpacity="0" />
+                      </linearGradient>
                       <filter id="arcGlow">
                         <feGaussianBlur stdDeviation="3" result="blur"/>
                         <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
                       </filter>
                     </defs>
                     {/* track */}
-                    <circle cx="95" cy="95" r="74" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="16" />
+                    <circle cx="95" cy="95" r="74" fill="none" stroke="hsl(214 32% 88%)" strokeWidth="16" />
                     {/* progress */}
                     <circle
                       cx="95" cy="95" r="74"
@@ -665,6 +670,16 @@ export default function Dashboard() {
                       strokeLinecap="round"
                       transform="rotate(-90 95 95)"
                       filter="url(#arcGlow)"
+                    />
+                    {/* shimmer — small bright segment travelling the full arc */}
+                    <circle
+                      cx="95" cy="95" r="74"
+                      fill="none"
+                      stroke="url(#sheenGrad)"
+                      strokeWidth="18"
+                      strokeLinecap="round"
+                      strokeDasharray="52 413"
+                      className="arc-shimmer"
                     />
                   </svg>
                   <div className="flex flex-col items-center justify-center z-10">

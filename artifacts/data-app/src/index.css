@@ -433,6 +433,16 @@
   animation: bellRing 2s ease-in-out infinite;
 }
 
+@keyframes arcShimmer {
+  from { transform: rotate(-90deg); }
+  to   { transform: rotate(270deg); }
+}
+.arc-shimmer {
+  transform-origin: 95px 95px;
+  transform-box: fill-box;
+  animation: arcShimmer 2.4s linear infinite;
+}
+
 @keyframes gradientShift {
   0%   { background-position: 0% 50%; }
   50%  { background-position: 100% 50%; }
