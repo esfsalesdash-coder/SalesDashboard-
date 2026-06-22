@@ -234,7 +234,7 @@ export default function Dashboard() {
     kamData,
     brandData,
     salesExecData,
-    dumpData,
+    dumpData = [],
     overallKPIs,
     reportDate,
     timeGonePct,
