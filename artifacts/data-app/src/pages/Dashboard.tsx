@@ -234,6 +234,7 @@ export default function Dashboard() {
     kamData,
     brandData,
     salesExecData,
+    dumpData,
     overallKPIs,
     reportDate,
     timeGonePct,
@@ -1513,17 +1514,26 @@ export default function Dashboard() {
 
         {/* ─── AEs PERFORMANCE TAB ─── */}
         {activeTab === "aeperf" && (() => {
-          // ── Filter options directly from salesExecData ──────────────────────────
+          if (dumpData.length === 0) {
+            return (
+              <div className="bg-card border border-border rounded-xl p-10 flex flex-col items-center gap-3 text-center">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-muted-foreground/40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <p className="text-sm font-medium text-muted-foreground">No data — upload a file that includes the <span className="font-semibold text-foreground">'Sales data dump'</span> sheet.</p>
+              </div>
+            );
+          }
+
+          // ── Filter options from dumpData ─────────────────────────────────────
           const allSupervisors = ["All", ...Array.from(new Set(
-            salesExecData.map(ae => ae.supervisor).filter(Boolean)
+            dumpData.map(ae => ae.supervisor).filter(Boolean)
           )).sort()];
           const allZones = ["All", ...Array.from(new Set(
-            salesExecData
+            dumpData
               .filter(ae => cpSupervisor === "All" || ae.supervisor === cpSupervisor)
               .map(ae => ae.zone).filter(Boolean)
           )).sort()];
           const allAes = ["All", ...Array.from(new Set(
-            salesExecData
+            dumpData
               .filter(ae => {
                 if (cpSupervisor !== "All" && ae.supervisor !== cpSupervisor) return false;
                 if (cpZone !== "All" && ae.zone !== cpZone) return false;
@@ -1533,7 +1543,7 @@ export default function Dashboard() {
           )).sort()];
 
           // ── Apply filters ───────────────────────────────────────────────────────
-          const filtered = salesExecData.filter(ae => {
+          const filtered = dumpData.filter(ae => {
             if (cpSupervisor !== "All" && ae.supervisor !== cpSupervisor) return false;
             if (cpZone !== "All" && ae.zone !== cpZone) return false;
             if (cpAe !== "All" && ae.name !== cpAe) return false;
@@ -1599,7 +1609,7 @@ export default function Dashboard() {
                   {/* Supervisor */}
                   <div className="flex flex-col gap-1 min-w-[140px]">
                     <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Supervisor</label>
-                    <select value={cpSupervisor} onChange={e => { setCpSupervisor(e.target.value); setCpAe("All"); }}
+                    <select value={cpSupervisor} onChange={e => { setCpSupervisor(e.target.value); setCpZone("All"); setCpAe("All"); }}
                       className="h-8 rounded-lg border border-border bg-background text-sm px-2 text-foreground focus:outline-none focus:ring-1 focus:ring-primary">
                       {allSupervisors.map(s => <option key={s} value={s}>{s}</option>)}
                     </select>

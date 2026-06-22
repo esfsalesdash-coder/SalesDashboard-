@@ -82,6 +82,16 @@ export interface BrandRow {
   pct: number | null;
 }
 
+export interface DumpRow {
+  supervisor: string;
+  name: string;
+  zone: string;
+  mtd: number;
+  target: number;
+  pct: number;
+  dailyAvg: number;
+}
+
 export interface SalesData {
   reportDate: string;
   timeGonePct: number;
@@ -96,6 +106,7 @@ export interface SalesData {
   keyAccountsData: KeyAccountRow[];
   kamData: KamRow[];
   brandData: BrandRow[];
+  dumpData: DumpRow[];
 }
 
 export interface UseSalesDataResult {

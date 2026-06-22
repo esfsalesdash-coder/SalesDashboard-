@@ -265,6 +265,80 @@ function parseWorkbook(wb: XLSX.WorkBook, summaryTab: string): SalesData {
   const totalMTD = grandRow ? num(grandRow[5]) : managerData.reduce((s, d) => s + d.mtd, 0);
   const overallKPIs = { totalTarget, totalMTD, achievementPct: +pct(totalMTD, totalTarget).toFixed(2) };
 
+  // ── Sales Data Dump (AE-level aggregation) ───────────────────────────────────
+  const dumpData: SalesData["dumpData"] = [];
+  const dumpSheetName = wb.SheetNames.find(n => /sales.*data.*dump/i.test(n));
+
+  if (dumpSheetName) {
+    const dumpRows = sheetToRows(wb.Sheets[dumpSheetName]!);
+    // Row 2 is the header; data starts at row 3.
+    // Columns: 0=date, 2=Supervisor, 3=Sales Person, 6=Customer Zone, 12=Sales Value
+
+    // Build a lookup from salesExecData for target + zone + supervisor (keyed by lowercased name)
+    const execByName = new Map<string, SalesData["salesExecData"][number]>();
+    for (const ae of salesExecData) {
+      execByName.set(ae.name.toLowerCase(), ae);
+    }
+
+    // Aggregate transactions by AE name
+    const aeAgg = new Map<string, { supervisor: string; zone: string; mtd: number }>();
+    let consecutiveEmpty = 0;
+
+    for (let i = 3; i < dumpRows.length; i++) {
+      const row = dumpRows[i]!;
+      const dateVal = str(row[0]);
+      const aeFull  = str(row[3]);
+
+      // Early exit: 30 consecutive empty rows means we've passed the data
+      if (!dateVal && !aeFull) {
+        consecutiveEmpty++;
+        if (consecutiveEmpty >= 30) break;
+        continue;
+      }
+      consecutiveEmpty = 0;
+
+      if (!aeFull) continue;
+
+      const aeClean = aeFull.replace(/^\d+\s+/, "").trim();
+      if (!aeClean) continue;
+
+      const svRaw  = str(row[2]);
+      const zone   = str(row[6]);
+      const value  = num(row[12]);
+      const key    = aeClean.toLowerCase();
+
+      const existing = aeAgg.get(key);
+      if (existing) {
+        existing.mtd += value;
+      } else {
+        aeAgg.set(key, {
+          supervisor: svRaw.charAt(0).toUpperCase() + svRaw.slice(1).toLowerCase(),
+          zone,
+          mtd: value,
+        });
+      }
+    }
+
+    // Build DumpRow[] — join with salesExecData for target, zone, supervisor
+    for (const [key, agg] of aeAgg) {
+      const exec = execByName.get(key);
+      const target   = exec?.target   ?? 0;
+      const zone     = exec?.zone     ?? agg.zone;
+      const supervisor = exec?.supervisor ?? agg.supervisor;
+      const dailyAvg = daysGone > 0 ? Math.round(agg.mtd / daysGone) : 0;
+      const fallbackName = key.split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+      dumpData.push({
+        supervisor,
+        name: exec?.name ?? fallbackName,
+        zone,
+        mtd: Math.round(agg.mtd),
+        target,
+        pct: pct(agg.mtd, target),
+        dailyAvg,
+      });
+    }
+  }
+
   // ── Brand data ───────────────────────────────────────────────────────────────
   const brandData: SalesData["brandData"] = [];
   for (let i = 5; i < brandwiseRows.length; i++) {
@@ -292,6 +366,7 @@ function parseWorkbook(wb: XLSX.WorkBook, summaryTab: string): SalesData {
     keyAccountsData,
     kamData,
     brandData,
+    dumpData,
   };
 }
 
