@@ -418,6 +418,21 @@
 }
 
 /* ── Header gradient animation ──────────────────────────────────────── */
+@keyframes bellRing {
+  0%,  100% { transform: rotate(0deg);    }
+  10%        { transform: rotate(18deg);   }
+  20%        { transform: rotate(-16deg);  }
+  30%        { transform: rotate(13deg);   }
+  40%        { transform: rotate(-10deg);  }
+  50%        { transform: rotate(6deg);    }
+  60%        { transform: rotate(-3deg);   }
+  70%        { transform: rotate(0deg);    }
+}
+.bell-ring {
+  transform-origin: top center;
+  animation: bellRing 2s ease-in-out infinite;
+}
+
 @keyframes gradientShift {
   0%   { background-position: 0% 50%; }
   50%  { background-position: 100% 50%; }
