@@ -633,16 +633,12 @@ export default function Dashboard() {
             {/* Achievement Gauge + Supervisor Bar */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               {/* Donut */}
-              <div className="relative rounded-xl p-4 flex flex-col items-center justify-center overflow-hidden"
-                style={{ background: "linear-gradient(145deg,#0f172a 0%,#1e1b4b 50%,#0f172a 100%)" }}>
-                {/* subtle radial glow */}
-                <div className="absolute inset-0 pointer-events-none"
-                  style={{ background: "radial-gradient(ellipse 70% 60% at 50% 40%, rgba(99,102,241,.18) 0%, transparent 70%)" }} />
+              <div className="relative bg-card border border-border rounded-xl p-4 flex flex-col items-center justify-center overflow-hidden">
                 <div className="flex items-center gap-2 mb-2 self-start z-10">
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-cyan-400 to-indigo-600 shadow-md flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                   </div>
-                  <h2 className="text-sm font-semibold text-slate-300">Overall Achievement</h2>
+                  <h2 className="text-sm font-semibold text-muted-foreground">Overall Achievement</h2>
                 </div>
                 <div className="relative flex items-center justify-center z-10" style={{ height: 190, width: "100%" }}>
                   <svg width="190" height="190" viewBox="0 0 190 190" className="absolute">
@@ -672,18 +668,18 @@ export default function Dashboard() {
                     />
                   </svg>
                   <div className="flex flex-col items-center justify-center z-10">
-                    <span className="text-4xl font-extrabold text-white tracking-tight">{overallKPIs.achievementPct.toFixed(1)}%</span>
-                    <span className="text-xs font-medium text-slate-400 mt-0.5 tracking-widest uppercase">achieved</span>
+                    <span className="text-4xl font-extrabold text-foreground tracking-tight">{overallKPIs.achievementPct.toFixed(1)}%</span>
+                    <span className="text-xs font-medium text-muted-foreground mt-0.5 tracking-widest uppercase">achieved</span>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-2 w-full mt-1 z-10">
-                  <div className="rounded-lg p-2.5 text-center" style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)" }}>
-                    <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">MTD Sales</p>
-                    <p className="text-sm font-bold text-white mt-0.5">AED {fmt(achievedMTD)}</p>
+                <div className="grid grid-cols-2 gap-3 w-full mt-2 z-10">
+                  <div className="bg-muted rounded-lg p-2 text-center">
+                    <p className="text-xs text-muted-foreground">MTD Sales</p>
+                    <p className="text-sm font-bold text-foreground">AED {fmt(achievedMTD)}</p>
                   </div>
-                  <div className="rounded-lg p-2.5 text-center" style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)" }}>
-                    <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Balance</p>
-                    <p className="text-sm font-bold text-amber-400 mt-0.5">AED {fmt(bal(overallKPIs.totalTarget, achievedMTD))}</p>
+                  <div className="bg-muted rounded-lg p-2 text-center">
+                    <p className="text-xs text-muted-foreground">Balance</p>
+                    <p className="text-sm font-bold text-amber-600">AED {fmt(bal(overallKPIs.totalTarget, achievedMTD))}</p>
                   </div>
                 </div>
               </div>
