@@ -83,13 +83,16 @@ export interface BrandRow {
 }
 
 export interface DumpRow {
+  date: string;
   supervisor: string;
-  name: string;
+  aeName: string;
   zone: string;
-  mtd: number;
-  target: number;
-  pct: number;
-  dailyAvg: number;
+  customerName: string;
+  customerGroup: string;
+  supplier: string;
+  brand: string;
+  qty: number;
+  salesValue: number;
 }
 
 export interface SalesData {

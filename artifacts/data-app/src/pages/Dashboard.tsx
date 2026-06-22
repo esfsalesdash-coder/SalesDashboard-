@@ -1523,17 +1523,49 @@ export default function Dashboard() {
             );
           }
 
-          // ── Filter options from dumpData ─────────────────────────────────────
+          // ── Aggregate raw transactions into per-AE summaries ─────────────────
+          // Target/supervisor/zone backfilled from salesExecData by case-insensitive name match
+          const execByNameAe = new Map<string, typeof salesExecData[number]>();
+          for (const ae of salesExecData) execByNameAe.set(ae.name.toLowerCase(), ae);
+
+          type AeAgg = { supervisor: string; name: string; zone: string; mtd: number; target: number; pct: number; dailyAvg: number };
+          const aeAggMap = new Map<string, AeAgg & { _mtdRaw: number }>();
+          for (const row of dumpData) {
+            const key = row.aeName.toLowerCase();
+            const existing = aeAggMap.get(key);
+            if (existing) {
+              existing._mtdRaw += row.salesValue;
+            } else {
+              const exec = execByNameAe.get(key);
+              const svTitle = row.supervisor.charAt(0).toUpperCase() + row.supervisor.slice(1).toLowerCase();
+              aeAggMap.set(key, {
+                supervisor: exec?.supervisor ?? svTitle,
+                name:       exec?.name       ?? row.aeName,
+                zone:       exec?.zone       ?? row.zone,
+                target:     exec?.target     ?? 0,
+                mtd: 0, pct: 0, dailyAvg: 0,
+                _mtdRaw: row.salesValue,
+              });
+            }
+          }
+          const aeRows: AeAgg[] = [...aeAggMap.values()].map(ae => {
+            const mtd      = Math.round(ae._mtdRaw);
+            const pctVal   = ae.target > 0 ? +((ae._mtdRaw / ae.target) * 100).toFixed(1) : 0;
+            const dailyAvg = daysGone > 0 ? Math.round(ae._mtdRaw / daysGone) : 0;
+            return { supervisor: ae.supervisor, name: ae.name, zone: ae.zone, target: ae.target, mtd, pct: pctVal, dailyAvg };
+          });
+
+          // ── Filter options derived from aeRows ────────────────────────────────
           const allSupervisors = ["All", ...Array.from(new Set(
-            dumpData.map(ae => ae.supervisor).filter(Boolean)
+            aeRows.map(ae => ae.supervisor).filter(Boolean)
           )).sort()];
           const allZones = ["All", ...Array.from(new Set(
-            dumpData
+            aeRows
               .filter(ae => cpSupervisor === "All" || ae.supervisor === cpSupervisor)
               .map(ae => ae.zone).filter(Boolean)
           )).sort()];
           const allAes = ["All", ...Array.from(new Set(
-            dumpData
+            aeRows
               .filter(ae => {
                 if (cpSupervisor !== "All" && ae.supervisor !== cpSupervisor) return false;
                 if (cpZone !== "All" && ae.zone !== cpZone) return false;
@@ -1542,8 +1574,8 @@ export default function Dashboard() {
               .map(ae => ae.name)
           )).sort()];
 
-          // ── Apply filters ───────────────────────────────────────────────────────
-          const filtered = dumpData.filter(ae => {
+          // ── Apply filters ─────────────────────────────────────────────────────
+          const filtered = aeRows.filter(ae => {
             if (cpSupervisor !== "All" && ae.supervisor !== cpSupervisor) return false;
             if (cpZone !== "All" && ae.zone !== cpZone) return false;
             if (cpAe !== "All" && ae.name !== cpAe) return false;
