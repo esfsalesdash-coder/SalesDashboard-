@@ -111,6 +111,7 @@ export default function Dashboard() {
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [execFilter, setExecFilter] = useState<string>("All");
   const [execIndividual, setExecIndividual] = useState<string>("All");
+  const [execPctSort, setExecPctSort] = useState<"desc" | "asc">("desc");
   const [brandSearch, setBrandSearch] = useState<string>("");
   const [brandAchievement, setBrandAchievement] = useState<string>("All");
   const [brandSortCol, setBrandSortCol] = useState<"brand" | "target" | "mtd" | "pct">("brand");
@@ -1098,7 +1099,7 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* Sales Executive drill-down */}
+            {/* Account Executive drill-down */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
               <div className="px-4 py-4 border-b border-border space-y-4">
                 {/* Header */}
@@ -1106,7 +1107,7 @@ export default function Dashboard() {
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-700 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                   </div>
-                  <h2 className="text-sm font-semibold text-foreground">Sales Executive Drill-Down</h2>
+                  <h2 className="text-sm font-semibold text-foreground">Account Executive Drill-Down</h2>
                 </div>
 
                 {/* Level 1 — filter by supervisor */}
@@ -1204,11 +1205,31 @@ export default function Dashboard() {
                       <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Zone</th>
                       <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Target (AED)</th>
                       <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">MTD Sales (AED)</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">% Achieved</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">
+                        {execFilter === "All" ? (
+                          <button
+                            onClick={() => setExecPctSort(d => d === "desc" ? "asc" : "desc")}
+                            className="inline-flex items-center gap-1 hover:text-white/70 transition-colors"
+                          >
+                            % Achieved
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                              {execPctSort === "desc"
+                                ? <polyline points="6 9 12 15 18 9"/>
+                                : <polyline points="18 15 12 9 6 15"/>}
+                            </svg>
+                          </button>
+                        ) : "% Achieved"}
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/40">
-                    {[...groupExecs].sort((a, b) => b.mtd - a.mtd).map((ex, i) => (
+                    {[...groupExecs].sort((a, b) =>
+                      execFilter === "All"
+                        ? execPctSort === "desc"
+                          ? (b.target > 0 ? b.pct : -1) - (a.target > 0 ? a.pct : -1)
+                          : (a.target > 0 ? a.pct : -1) - (b.target > 0 ? b.pct : -1)
+                        : b.mtd - a.mtd
+                    ).map((ex, i) => (
                       <tr key={i} className={i % 2 === 0 ? "bg-card hover:bg-blue-50/40 transition-colors" : "bg-muted/40 hover:bg-blue-50/60 transition-colors"}>
                         <td className="px-5 py-3 font-medium text-foreground">{ex.name}</td>
                         <td className="px-5 py-3 text-muted-foreground">{ex.supervisor}</td>
