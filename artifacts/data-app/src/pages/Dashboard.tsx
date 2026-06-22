@@ -1209,7 +1209,7 @@ export default function Dashboard() {
                         {execFilter === "All" ? (
                           <button
                             onClick={() => setExecPctSort(d => d === "desc" ? "asc" : "desc")}
-                            className="inline-flex items-center gap-1 hover:text-white/70 transition-colors"
+                            className="inline-flex items-center gap-1 hover:text-white/70 transition-colors whitespace-nowrap"
                           >
                             % Achieved
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
