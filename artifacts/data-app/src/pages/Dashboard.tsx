@@ -42,6 +42,38 @@ function pctBg(pct: number) {
 
 const bal = (target: number, mtd: number) => Math.max(0, target - mtd);
 
+/* ── Glass bar custom shape ───────────────────────────────────────────── */
+interface GlassBarProps {
+  x?: number; y?: number; width?: number; height?: number; fill?: string;
+}
+const GlassBar = ({ x = 0, y = 0, width = 0, height = 0, fill = "#6366f1" }: GlassBarProps) => {
+  if (!height || height <= 0 || !width || width <= 0) return null;
+  const id = `gb${fill.replace(/[^a-z0-9]/gi, "")}`;
+  const r  = Math.min(4, width / 2, height / 2);
+  const sheenH = Math.min(height * 0.45, 28);
+  return (
+    <g>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stopColor="#ffffff" stopOpacity={0.28} />
+          <stop offset="18%"  stopColor={fill}    stopOpacity={1}    />
+          <stop offset="100%" stopColor={fill}    stopOpacity={0.72} />
+        </linearGradient>
+        <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stopColor="#ffffff" stopOpacity={0.42} />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity={0}    />
+        </linearGradient>
+      </defs>
+      {/* body */}
+      <rect x={x} y={y} width={width} height={height} fill={`url(#${id})`} rx={r} ry={r} />
+      {/* top sheen */}
+      <rect x={x + 1} y={y + 1} width={width - 2} height={sheenH} fill={`url(#${id}s)`} rx={r - 1} ry={r - 1} />
+      {/* left edge highlight */}
+      <rect x={x + 1} y={y + r} width={Math.min(2, width - 2)} height={height - r * 2} fill="white" fillOpacity={0.18} />
+    </g>
+  );
+};
+
 interface TooltipProps {
   active?: boolean;
   payload?: Array<{ name: string; value: number; color: string }>;
@@ -715,8 +747,8 @@ export default function Dashboard() {
                     <YAxis tickFormatter={fmt} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={48} />
                     <Tooltip content={<CustomTooltip />} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="target" name="Target" fill={COLORS.slate} radius={[3,3,0,0]} />
-                    <Bar dataKey="mtd"    name="MTD Sales" fill={COLORS.blue}  radius={[3,3,0,0]} />
+                    <Bar dataKey="target" name="Target" fill={COLORS.slate} shape={<GlassBar />} />
+                    <Bar dataKey="mtd"    name="MTD Sales" fill={COLORS.blue}  shape={<GlassBar />} />
                   </BarChart>
                 </ResponsiveContainer>
                 </div>
@@ -1041,7 +1073,7 @@ export default function Dashboard() {
                     strokeWidth={2}
                     label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 10, fill: COLORS.red }}
                   />
-                  <Bar dataKey="pct" name="MTD %" radius={[3, 3, 0, 0]}>
+                  <Bar dataKey="pct" name="MTD %" shape={<GlassBar />}>
                     {[...supervisorWithProj].sort((a, b) => b.pct - a.pct).map(entry => (
                       <Cell
                         key={entry.name}
@@ -1049,7 +1081,7 @@ export default function Dashboard() {
                       />
                     ))}
                   </Bar>
-                  <Bar dataKey="proj" name="Projected EOM %" radius={[3, 3, 0, 0]} opacity={0.45}>
+                  <Bar dataKey="proj" name="Projected EOM %" opacity={0.55} shape={<GlassBar />}>
                     {[...supervisorWithProj].sort((a, b) => b.pct - a.pct).map(entry => (
                       <Cell
                         key={entry.name}
@@ -1218,8 +1250,8 @@ export default function Dashboard() {
                       <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
                       <Tooltip content={<CustomTooltip />} />
                       <Legend wrapperStyle={{ fontSize: 12 }} />
-                      <Bar dataKey="target" name="Target" fill={COLORS.slate} radius={[0, 3, 3, 0]} barSize={11} />
-                      <Bar dataKey="mtd" name="MTD Sales" fill={COLORS.blue} radius={[0, 3, 3, 0]} barSize={11} />
+                      <Bar dataKey="target" name="Target" fill={COLORS.slate} barSize={11} shape={<GlassBar />} />
+                      <Bar dataKey="mtd" name="MTD Sales" fill={COLORS.blue} barSize={11} shape={<GlassBar />} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -1362,7 +1394,7 @@ export default function Dashboard() {
                     }} />
                     <ReferenceLine x={timeGonePct} stroke={COLORS.amber} strokeDasharray="5 3" strokeWidth={2}
                       label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 9, fill: COLORS.amber }} />
-                    <Bar dataKey="indomie_pct" name="Indomie %" radius={[0, 3, 3, 0]}>
+                    <Bar dataKey="indomie_pct" name="Indomie %" shape={<GlassBar />}>
                       {brandPerfData.map(entry => (
                         <Cell key={entry.name}
                           fill={entry.indomie_pct >= timeGonePct ? COLORS.green : entry.indomie_pct >= 40 ? COLORS.amber : COLORS.red} />
@@ -1396,7 +1428,7 @@ export default function Dashboard() {
                     }} />
                     <ReferenceLine x={timeGonePct} stroke={COLORS.amber} strokeDasharray="5 3" strokeWidth={2}
                       label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 9, fill: COLORS.amber }} />
-                    <Bar dataKey="other_pct" name="Other Brands %" radius={[0, 3, 3, 0]}>
+                    <Bar dataKey="other_pct" name="Other Brands %" shape={<GlassBar />}>
                       {brandPerfData.map(entry => (
                         <Cell key={entry.name}
                           fill={entry.other_pct >= timeGonePct ? COLORS.green : entry.other_pct >= 40 ? COLORS.amber : COLORS.red} />
@@ -1685,8 +1717,8 @@ export default function Dashboard() {
                     <YAxis tickFormatter={fmt} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={58} />
                     <Tooltip content={<CustomTooltip />} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="target" name="Target"    fill={COLORS.slate} radius={[4,4,0,0]} />
-                    <Bar dataKey="mtd"    name="MTD Sales" fill={COLORS.blue}  radius={[4,4,0,0]} />
+                    <Bar dataKey="target" name="Target"    fill={COLORS.slate} shape={<GlassBar />} />
+                    <Bar dataKey="mtd"    name="MTD Sales" fill={COLORS.blue}  shape={<GlassBar />} />
                   </BarChart>
                 </ResponsiveContainer>
                 </div>
@@ -1781,7 +1813,7 @@ export default function Dashboard() {
                     <ReferenceLine x={timeGonePct} stroke={COLORS.amber} strokeDasharray="5 3" strokeWidth={2}
                       label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 9, fill: COLORS.amber }} />
                     <Bar dataKey={(d) => d.indomie_target > 0 ? +(d.indomie_mtd / d.indomie_target * 100).toFixed(1) : 0}
-                      name="Indomie %" radius={[0, 3, 3, 0]}>
+                      name="Indomie %" shape={<GlassBar />}>
                       {keyAccountsData.map(entry => {
                         const p = entry.indomie_target > 0 ? entry.indomie_mtd / entry.indomie_target * 100 : 0;
                         return <Cell key={entry.manager} fill={p >= timeGonePct ? COLORS.green : p >= 40 ? COLORS.amber : COLORS.red} />;
@@ -1816,7 +1848,7 @@ export default function Dashboard() {
                     <ReferenceLine x={timeGonePct} stroke={COLORS.amber} strokeDasharray="5 3" strokeWidth={2}
                       label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 9, fill: COLORS.amber }} />
                     <Bar dataKey={(d) => d.other_target > 0 ? +(d.other_mtd / d.other_target * 100).toFixed(1) : 0}
-                      name="Other Brands %" radius={[0, 3, 3, 0]}>
+                      name="Other Brands %" shape={<GlassBar />}>
                       {keyAccountsData.map((entry: KeyAccountRow) => {
                         const p = entry.other_target > 0 ? entry.other_mtd / entry.other_target * 100 : 0;
                         return <Cell key={entry.manager} fill={p >= timeGonePct ? COLORS.green : p >= 40 ? COLORS.amber : COLORS.red} />;
