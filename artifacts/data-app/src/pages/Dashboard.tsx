@@ -1523,36 +1523,32 @@ export default function Dashboard() {
             );
           }
 
-          // ── Aggregate raw transactions into per-AE summaries ─────────────────
-          // Target/supervisor/zone backfilled from salesExecData by case-insensitive name match
-          const execByNameAe = new Map<string, typeof salesExecData[number]>();
-          for (const ae of salesExecData) execByNameAe.set(ae.name.toLowerCase(), ae);
+          // ── Aggregate raw dump transactions into per-AE summaries ────────────
+          // Supervisor / zone / AE name come directly from the dump (dump-native).
+          // Target is an optional enrichment from salesExecData (lookup by lowercased name).
+          const execTargetByName = new Map<string, number>();
+          for (const ae of salesExecData) execTargetByName.set(ae.name.toLowerCase(), ae.target);
 
           type AeAgg = { supervisor: string; name: string; zone: string; mtd: number; target: number; pct: number; dailyAvg: number };
-          const aeAggMap = new Map<string, AeAgg & { _mtdRaw: number }>();
+          const aeAggMap = new Map<string, { supervisor: string; name: string; zone: string; mtdRaw: number }>();
           for (const row of dumpData) {
             const key = row.aeName.toLowerCase();
             const existing = aeAggMap.get(key);
             if (existing) {
-              existing._mtdRaw += row.salesValue;
+              existing.mtdRaw += row.salesValue;
             } else {
-              const exec = execByNameAe.get(key);
-              const svTitle = row.supervisor.charAt(0).toUpperCase() + row.supervisor.slice(1).toLowerCase();
-              aeAggMap.set(key, {
-                supervisor: exec?.supervisor ?? svTitle,
-                name:       exec?.name       ?? row.aeName,
-                zone:       exec?.zone       ?? row.zone,
-                target:     exec?.target     ?? 0,
-                mtd: 0, pct: 0, dailyAvg: 0,
-                _mtdRaw: row.salesValue,
-              });
+              const svTitle = row.supervisor
+                ? row.supervisor.charAt(0).toUpperCase() + row.supervisor.slice(1).toLowerCase()
+                : "";
+              aeAggMap.set(key, { supervisor: svTitle, name: row.aeName, zone: row.zone, mtdRaw: row.salesValue });
             }
           }
           const aeRows: AeAgg[] = [...aeAggMap.values()].map(ae => {
-            const mtd      = Math.round(ae._mtdRaw);
-            const pctVal   = ae.target > 0 ? +((ae._mtdRaw / ae.target) * 100).toFixed(1) : 0;
-            const dailyAvg = daysGone > 0 ? Math.round(ae._mtdRaw / daysGone) : 0;
-            return { supervisor: ae.supervisor, name: ae.name, zone: ae.zone, target: ae.target, mtd, pct: pctVal, dailyAvg };
+            const mtd      = Math.round(ae.mtdRaw);
+            const target   = execTargetByName.get(ae.name.toLowerCase()) ?? 0;
+            const pctVal   = target > 0 ? +((ae.mtdRaw / target) * 100).toFixed(1) : 0;
+            const dailyAvg = daysGone > 0 ? Math.round(ae.mtdRaw / daysGone) : 0;
+            return { supervisor: ae.supervisor, name: ae.name, zone: ae.zone, mtd, target, pct: pctVal, dailyAvg };
           });
 
           // ── Filter options derived from aeRows ────────────────────────────────

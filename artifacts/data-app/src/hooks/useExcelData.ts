@@ -265,47 +265,71 @@ function parseWorkbook(wb: XLSX.WorkBook, summaryTab: string): SalesData {
   const totalMTD = grandRow ? num(grandRow[5]) : managerData.reduce((s, d) => s + d.mtd, 0);
   const overallKPIs = { totalTarget, totalMTD, achievementPct: +pct(totalMTD, totalTarget).toFixed(2) };
 
-  // ── Sales Data Dump (raw transaction rows) ────────────────────────────────────
+  // ── Sales Data Dump (raw transaction rows, header-driven) ────────────────────
   const dumpData: SalesData["dumpData"] = [];
   const dumpSheetName = wb.SheetNames.find(n => /sales.*data.*dump/i.test(n));
 
   if (dumpSheetName) {
     const dumpRows = sheetToRows(wb.Sheets[dumpSheetName]!);
-    // Row 2 is the header; data starts at row 3.
-    // Col 0=date, 1=division, 2=supervisor, 3=sales person, 4=supplier, 5=brand,
-    // 6=customer zone, 7=customer code, 8=customer name, 9=customer group,
-    // 10=doc no, 11=qty, 12=sales value, 13=mapping
-    let consecutiveEmpty = 0;
 
-    for (let i = 3; i < dumpRows.length; i++) {
+    // ── Detect header row by looking for "Sales Person" among the first 10 rows
+    let headerIdx = -1;
+    let colDate = 0, colSupervisor = 2, colAe = 3, colSupplier = 4, colBrand = 5;
+    let colZone = 6, colCustName = 8, colCustGroup = 9, colQty = 11, colSalesValue = 12;
+
+    for (let i = 0; i < Math.min(10, dumpRows.length); i++) {
       const row = dumpRows[i]!;
-      const dateVal = str(row[0]);
-      const aeFull  = str(row[3]);
-
-      // Early exit: 30 consecutive rows without a date+AE means data has ended
-      if (!dateVal && !aeFull) {
-        consecutiveEmpty++;
-        if (consecutiveEmpty >= 30) break;
-        continue;
+      if (row.some(c => /^sales\s*person$/i.test(str(c)))) {
+        headerIdx = i;
+        row.forEach((cell, idx) => {
+          const h = str(cell).toLowerCase().trim().replace(/\s+/g, " ");
+          if (h === "daily")                 colDate = idx;
+          else if (h === "supervisor")        colSupervisor = idx;
+          else if (h === "sales person")      colAe = idx;
+          else if (h === "supplier")          colSupplier = idx;
+          else if (/^brand/.test(h) && idx < 8) colBrand = idx;
+          else if (h === "customer zone")     colZone = idx;
+          else if (h === "customer name")     colCustName = idx;
+          else if (h === "customer group")    colCustGroup = idx;
+          else if (h === "net sales quantity") colQty = idx;
+          else if (h === "sales value")       colSalesValue = idx;
+        });
+        break;
       }
-      consecutiveEmpty = 0;
-      if (!aeFull) continue;
+    }
 
-      const aeClean = aeFull.replace(/^\d+\s+/, "").trim();
-      if (!aeClean) continue;
+    if (headerIdx !== -1) {
+      let consecutiveEmpty = 0;
+      for (let i = headerIdx + 1; i < dumpRows.length; i++) {
+        const row = dumpRows[i]!;
+        const dateVal = str(row[colDate]);
+        const aeFull  = str(row[colAe]);
 
-      dumpData.push({
-        date:          dateVal,
-        supervisor:    str(row[2]),
-        aeName:        aeClean,
-        zone:          str(row[6]),
-        customerName:  str(row[8]),
-        customerGroup: str(row[9]),
-        supplier:      str(row[4]),
-        brand:         str(row[5]),
-        qty:           num(row[11]),
-        salesValue:    num(row[12]),
-      });
+        // Early exit: 30 consecutive rows without date+AE means data has ended
+        if (!dateVal && !aeFull) {
+          consecutiveEmpty++;
+          if (consecutiveEmpty >= 30) break;
+          continue;
+        }
+        consecutiveEmpty = 0;
+        if (!aeFull) continue;
+
+        const aeClean = aeFull.replace(/^\d+\s+/, "").trim();
+        if (!aeClean) continue;
+
+        dumpData.push({
+          date:          dateVal,
+          supervisor:    str(row[colSupervisor]),
+          aeName:        aeClean,
+          zone:          str(row[colZone]),
+          customerName:  str(row[colCustName]),
+          customerGroup: str(row[colCustGroup]),
+          supplier:      str(row[colSupplier]),
+          brand:         str(row[colBrand]),
+          qty:           num(row[colQty]),
+          salesValue:    num(row[colSalesValue]),
+        });
+      }
     }
   }
 
