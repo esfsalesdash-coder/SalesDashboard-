@@ -143,7 +143,7 @@ function parseWorkbook(wb: XLSX.WorkBook, summaryTab: string): SalesData {
     if (colA && colB) {
       const nameClean = colB.replace(/^\d+\s+/, "").trim();
       const svName = colA.charAt(0).toUpperCase() + colA.slice(1).toLowerCase();
-      salesExecData.push({ supervisor: svName, name: nameClean, zone: colC, target, mtd, pct: pct(mtd, target) });
+      salesExecData.push({ supervisor: svName, name: nameClean, zone: colC, target, mtd, pct: pct(mtd, target), dailyAvg: dailyVal });
     }
   }
 
