@@ -1503,8 +1503,8 @@ export default function Dashboard() {
                 <div className="flex gap-2 flex-wrap">
                   {[
                     { label: "All",         value: "All" },
-                    { label: "On Pace ≥57%",value: "onpace" },
-                    { label: "50–57%",      value: "mid" },
+                    { label: `On Pace ≥${timeGonePct}%`, value: "onpace" },
+                    { label: `50–${timeGonePct}%`,      value: "mid" },
                     { label: "Below 50%",   value: "low" },
                     { label: "No Target",   value: "none" },
                   ].map(opt => (
