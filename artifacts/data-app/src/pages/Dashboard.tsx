@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ResponsiveContainer, Cell,
-  ComposedChart, Line, PieChart, Pie, ReferenceLine
+  ComposedChart, Line, PieChart, Pie, ReferenceLine, ReferenceDot
 } from "recharts";
 import { useExcelData, getDataDate } from "@/hooks/useExcelData";
 import type { KeyAccountRow, KamRow } from "@/hooks/useSalesData";
@@ -1616,7 +1616,7 @@ export default function Dashboard() {
               name: r.name,
               target: r.aeTarget,
               mtd: r.totalMtd,
-              pace: +(r.aeTarget * timeGonePct / 100).toFixed(0),
+              paceAmt: +(r.aeTarget * timeGonePct / 100).toFixed(0),
             }));
 
           const barH = 24;
@@ -1654,7 +1654,7 @@ export default function Dashboard() {
                   {/* Zone */}
                   <div className="flex flex-col gap-1 min-w-[120px]">
                     <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Zone</label>
-                    <select value={cpZone} onChange={e => setCpZone(e.target.value)}
+                    <select value={cpZone} onChange={e => { setCpZone(e.target.value); setCpAe("All"); }}
                       className="h-8 rounded-lg border border-border bg-background text-sm px-2 text-foreground focus:outline-none focus:ring-1 focus:ring-primary">
                       {allZones.map(z => <option key={z} value={z}>{z || "—"}</option>)}
                     </select>
@@ -1742,9 +1742,17 @@ export default function Dashboard() {
                             <YAxis type="category" dataKey="name" width={aeLabelW} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
                             <Tooltip formatter={(v: number, name: string) => [`AED ${fmtFull(v)}`, name]} cursor={{ fill: "hsl(214 32% 94%)" }} />
                             <Legend iconSize={10} wrapperStyle={{ fontSize: 11 }} />
-                            <Bar dataKey="target" name="Target"    fill={COLORS.slate} shape={<GlassBar />} />
-                            <Bar dataKey="pace"   name={`Pace (${timeGonePct}%)`} fill={COLORS.amber} shape={<GlassBar />} />
-                            <Bar dataKey="mtd"    name="MTD Sales" fill={COLORS.green} shape={<GlassBar />} />
+                            <Bar dataKey="target" name="Target" fill={COLORS.slate} shape={<GlassBar />} />
+                            <Bar dataKey="mtd" name="MTD Sales" shape={<GlassBar />}>
+                              {chartAe.map(r => (
+                                <Cell key={r.name} fill={r.mtd >= r.paceAmt ? COLORS.green : r.mtd >= r.target * 0.5 ? COLORS.amber : COLORS.red} />
+                              ))}
+                            </Bar>
+                            {chartAe.map(r => (
+                              <ReferenceDot key={r.name} x={r.paceAmt} y={r.name} r={5}
+                                fill={COLORS.red} stroke="white" strokeWidth={1.5}
+                                label={{ value: `${timeGonePct}%`, position: "right", fontSize: 9, fill: COLORS.red }} />
+                            ))}
                           </BarChart>
                         </ResponsiveContainer>
                       </div>
