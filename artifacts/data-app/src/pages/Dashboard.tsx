@@ -149,8 +149,7 @@ export default function Dashboard() {
   const [cpSupervisor, setCpSupervisor] = useState<string>("All");
   const [cpZone, setCpZone] = useState<string>("All");
   const [cpAe, setCpAe] = useState<string>("All");
-  const [cpBrand, setCpBrand] = useState<string>("All");
-  const [cpSortCol, setCpSortCol] = useState<"pct" | "mtd" | "target" | "balance" | "contrib">("pct");
+  const [cpSortCol, setCpSortCol] = useState<"pct" | "mtd" | "target" | "dailyAvg">("pct");
   const [cpSortDir, setCpSortDir] = useState<"desc" | "asc">("desc");
   const [brandSortCol, setBrandSortCol] = useState<"brand" | "target" | "mtd" | "pct">("brand");
   const [brandSortDir, setBrandSortDir] = useState<"asc" | "desc">("asc");
@@ -1514,117 +1513,71 @@ export default function Dashboard() {
 
         {/* ─── AEs PERFORMANCE TAB ─── */}
         {activeTab === "aeperf" && (() => {
-          // Build AE name → { supervisor, zone, aeTarget } lookup from salesExecData
-          const aeMap = new Map<string, { supervisor: string; zone: string; aeTarget: number }>();
-          for (const ae of salesExecData) {
-            aeMap.set(ae.name.trim().toLowerCase(), {
-              supervisor: ae.supervisor,
-              zone: ae.zone ?? "",
-              aeTarget: ae.target,
-            });
-          }
-          const enrichAe = (ka: typeof keyAccountsData[0]) => {
-            const key = ka.manager.trim().toLowerCase();
-            return aeMap.get(key) ?? { supervisor: "Unknown", zone: "", aeTarget: 0 };
-          };
-
-          // Filter options
+          // ── Filter options directly from salesExecData ──────────────────────────
           const allSupervisors = ["All", ...Array.from(new Set(
-            keyAccountsData.map(ka => enrichAe(ka).supervisor).filter(s => s && s !== "Unknown")
+            salesExecData.map(ae => ae.supervisor).filter(Boolean)
           )).sort()];
           const allZones = ["All", ...Array.from(new Set(
-            keyAccountsData.map(ka => enrichAe(ka).zone).filter(Boolean)
+            salesExecData
+              .filter(ae => cpSupervisor === "All" || ae.supervisor === cpSupervisor)
+              .map(ae => ae.zone).filter(Boolean)
           )).sort()];
-          // AE options narrowed by current Supervisor + Zone selection
           const allAes = ["All", ...Array.from(new Set(
-            keyAccountsData
-              .filter(ka => {
-                const { supervisor, zone } = enrichAe(ka);
-                if (cpSupervisor !== "All" && supervisor !== cpSupervisor) return false;
-                if (cpZone !== "All" && zone !== cpZone) return false;
+            salesExecData
+              .filter(ae => {
+                if (cpSupervisor !== "All" && ae.supervisor !== cpSupervisor) return false;
+                if (cpZone !== "All" && ae.zone !== cpZone) return false;
                 return true;
               })
-              .map(ka => ka.manager)
+              .map(ae => ae.name)
           )).sort()];
 
-          // Apply filters
-          const filtered = keyAccountsData.filter(ka => {
-            const { supervisor, zone } = enrichAe(ka);
-            if (cpSupervisor !== "All" && supervisor !== cpSupervisor) return false;
-            if (cpZone !== "All" && zone !== cpZone) return false;
-            if (cpAe !== "All" && ka.manager !== cpAe) return false;
+          // ── Apply filters ───────────────────────────────────────────────────────
+          const filtered = salesExecData.filter(ae => {
+            if (cpSupervisor !== "All" && ae.supervisor !== cpSupervisor) return false;
+            if (cpZone !== "All" && ae.zone !== cpZone) return false;
+            if (cpAe !== "All" && ae.name !== cpAe) return false;
             return true;
           });
 
-          // Brand-adjusted target/mtd
-          const getBrandVals = (ka: typeof keyAccountsData[0]) => {
-            if (cpBrand === "Indomie") return { target: ka.indomie_target, mtd: ka.indomie_mtd };
-            if (cpBrand === "Other")   return { target: ka.other_target,   mtd: ka.other_mtd };
-            return { target: ka.target, mtd: ka.mtd };
-          };
-
-          const enrichedRows = filtered.map(ka => {
-            const { supervisor, zone, aeTarget } = enrichAe(ka);
-            const { target, mtd } = getBrandVals(ka);
-            const pctVal = target > 0 ? +(mtd / target * 100).toFixed(1) : 0;
-            const balance = Math.max(0, target - mtd);
-            // Contribution = store MTD ÷ AE's total target from salesExecData
-            const contribPct = aeTarget > 0 ? +(mtd / aeTarget * 100).toFixed(1) : 0;
-            return { ...ka, supervisor, zone, aeTarget, target, mtd, pctVal, balance, contribPct };
+          const enrichedRows = filtered.map(ae => {
+            const paceAmt = +(ae.target * timeGonePct / 100).toFixed(0);
+            const isOnPace = ae.target > 0 && ae.mtd >= paceAmt;
+            return { ...ae, paceAmt, isOnPace };
           });
 
           type CpCol = typeof cpSortCol;
           const sorted = [...enrichedRows].sort((a, b) => {
-            const va = cpSortCol === "pct" ? a.pctVal
-                     : cpSortCol === "mtd" ? a.mtd
-                     : cpSortCol === "target" ? a.target
-                     : cpSortCol === "contrib" ? a.contribPct
-                     : a.balance;
-            const vb = cpSortCol === "pct" ? b.pctVal
-                     : cpSortCol === "mtd" ? b.mtd
-                     : cpSortCol === "target" ? b.target
-                     : cpSortCol === "contrib" ? b.contribPct
-                     : b.balance;
+            const va = cpSortCol === "pct"      ? a.pct
+                     : cpSortCol === "mtd"      ? a.mtd
+                     : cpSortCol === "target"   ? a.target
+                     : a.dailyAvg;
+            const vb = cpSortCol === "pct"      ? b.pct
+                     : cpSortCol === "mtd"      ? b.mtd
+                     : cpSortCol === "target"   ? b.target
+                     : b.dailyAvg;
             return cpSortDir === "desc" ? vb - va : va - vb;
           });
 
-          // Chart 1 — stores ranked by MTD sales (descending)
+          // Chart 1 — AEs ranked by MTD (descending)
           const chartMtdRank = [...enrichedRows]
             .sort((a, b) => b.mtd - a.mtd)
-            .map(r => ({ name: r.group || r.manager, mtd: r.mtd, ae: r.manager }));
+            .map(r => ({ name: r.name, mtd: r.mtd, isOnPace: r.isOnPace }));
 
-          // Chart 2 — AE total MTD vs AE total target
-          const aeAgg = new Map<string, { name: string; supervisor: string; zone: string; aeTarget: number; totalMtd: number }>();
-          for (const r of enrichedRows) {
-            const key = r.manager;
-            const existing = aeAgg.get(key);
-            if (existing) {
-              existing.totalMtd += r.mtd;
-            } else {
-              aeAgg.set(key, {
-                name: r.manager,
-                supervisor: r.supervisor,
-                zone: r.zone,
-                aeTarget: r.aeTarget,
-                totalMtd: r.mtd,
-              });
-            }
-          }
-          const chartAe = [...aeAgg.values()]
-            .sort((a, b) => b.aeTarget - a.aeTarget)
+          // Chart 2 — AE MTD vs AE Target
+          const chartAe = [...enrichedRows]
+            .sort((a, b) => b.target - a.target)
             .map(r => ({
               name: r.name,
-              target: r.aeTarget,
-              mtd: r.totalMtd,
-              paceAmt: +(r.aeTarget * timeGonePct / 100).toFixed(0),
+              target: r.target,
+              mtd: r.mtd,
+              paceAmt: r.paceAmt,
             }));
 
           const barH = 24;
           const chartMtdH = Math.max(320, chartMtdRank.length * barH + 60);
           const chartAeH  = Math.max(320, chartAe.length * barH + 60);
-
-          const storeLabelW = Math.min(180, Math.max(80, ...enrichedRows.map(r => (r.group || r.manager).length * 6.5)));
-          const aeLabelW    = Math.min(140, Math.max(80, ...chartAe.map(r => r.name.length * 6.5)));
+          const aeLabelW  = Math.min(160, Math.max(80, ...enrichedRows.map(r => r.name.length * 6.5)));
 
           function CpSortTh({ col, label, align = "right" }: { col: CpCol; label: string; align?: "left" | "right" }) {
             const active = cpSortCol === col;
@@ -1667,37 +1620,22 @@ export default function Dashboard() {
                       {allAes.map(a => <option key={a} value={a}>{a}</option>)}
                     </select>
                   </div>
-                  {/* Brand */}
-                  <div className="flex flex-col gap-1 min-w-[120px]">
-                    <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Brand</label>
-                    <div className="flex gap-1.5">
-                      {["All", "Indomie", "Other"].map(b => (
-                        <button key={b} onClick={() => setCpBrand(b)}
-                          className={`h-8 px-3 rounded-lg text-xs font-semibold transition-colors ${cpBrand === b ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground border border-border"}`}>
-                          {b}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                   <div className="ml-auto flex items-end">
-                    <span className="text-xs text-muted-foreground">{filtered.length} stores</span>
+                    <span className="text-xs text-muted-foreground">{filtered.length} AEs</span>
                   </div>
                 </div>
               </div>
 
               {/* ── Two charts side-by-side ── */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {/* Chart 1 — Stores by MTD */}
+                {/* Chart 1 — AEs by MTD */}
                 {chartMtdRank.length > 0 && (
                   <div className="bg-card border border-border rounded-xl overflow-hidden">
                     <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-blue-50 to-indigo-50/40 flex items-center gap-2.5">
                       <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 shadow-sm flex items-center justify-center flex-shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                       </div>
-                      <h2 className="text-sm font-semibold text-foreground tracking-tight">
-                        Stores by MTD Sales
-                        {cpBrand !== "All" && <span className="ml-2 text-xs text-muted-foreground">({cpBrand})</span>}
-                      </h2>
+                      <h2 className="text-sm font-semibold text-foreground tracking-tight">AEs by MTD Sales</h2>
                     </div>
                     <div className="p-4 overflow-x-auto">
                       <div style={{ minWidth: 340 }}>
@@ -1705,15 +1643,13 @@ export default function Dashboard() {
                           <BarChart layout="vertical" data={chartMtdRank} margin={{ top: 4, right: 64, left: 4, bottom: 4 }} barSize={16}>
                             <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
                             <XAxis type="number" tickFormatter={(v: number) => fmt(v)} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-                            <YAxis type="category" dataKey="name" width={storeLabelW} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-                            <Tooltip
-                              formatter={(v: number, _: string, p) => [
-                                `AED ${fmtFull(v)} — AE: ${(p.payload as typeof chartMtdRank[0]).ae}`,
-                                "MTD Sales",
-                              ]}
-                              cursor={{ fill: "hsl(214 32% 94%)" }}
-                            />
-                            <Bar dataKey="mtd" name="MTD Sales" fill={COLORS.blue} shape={<GlassBar />} />
+                            <YAxis type="category" dataKey="name" width={aeLabelW} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+                            <Tooltip formatter={(v: number) => [`AED ${fmtFull(v)}`, "MTD Sales"]} cursor={{ fill: "hsl(214 32% 94%)" }} />
+                            <Bar dataKey="mtd" name="MTD Sales" shape={<GlassBar />}>
+                              {chartMtdRank.map(r => (
+                                <Cell key={r.name} fill={r.isOnPace ? COLORS.green : COLORS.amber} />
+                              ))}
+                            </Bar>
                           </BarChart>
                         </ResponsiveContainer>
                       </div>
@@ -1721,17 +1657,14 @@ export default function Dashboard() {
                   </div>
                 )}
 
-                {/* Chart 2 — AE total MTD vs target */}
+                {/* Chart 2 — AE MTD vs Target */}
                 {chartAe.length > 0 && (
                   <div className="bg-card border border-border rounded-xl overflow-hidden">
                     <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-emerald-50 to-teal-50/40 flex items-center gap-2.5">
                       <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 shadow-sm flex items-center justify-center flex-shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-8"/></svg>
                       </div>
-                      <h2 className="text-sm font-semibold text-foreground tracking-tight">
-                        AE MTD vs Target
-                        {cpBrand !== "All" && <span className="ml-2 text-xs text-muted-foreground">({cpBrand})</span>}
-                      </h2>
+                      <h2 className="text-sm font-semibold text-foreground tracking-tight">AE MTD vs Target</h2>
                     </div>
                     <div className="p-4 overflow-x-auto">
                       <div style={{ minWidth: 340 }}>
@@ -1761,54 +1694,50 @@ export default function Dashboard() {
                 )}
               </div>
 
-              {/* ── Store detail table ── */}
+              {/* ── AE detail table ── */}
               <div className="bg-card border border-border rounded-xl overflow-hidden">
                 <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-slate-50 to-slate-100/40 flex items-center gap-2.5">
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-slate-600 to-slate-800 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
                   </div>
-                  <h2 className="text-sm font-semibold text-foreground tracking-tight">Store Detail — click headers to sort</h2>
-                  <span className="ml-auto text-xs text-muted-foreground">{sorted.length} stores</span>
+                  <h2 className="text-sm font-semibold text-foreground tracking-tight">AE Detail — click headers to sort</h2>
+                  <span className="ml-auto text-xs text-muted-foreground">{sorted.length} AEs</span>
                 </div>
                 <div className="table-scroll-wrap">
-                  <table className="w-full text-sm min-w-[860px]">
+                  <table className="w-full text-sm min-w-[700px]">
                     <thead>
                       <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
                         <th className="text-left px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">#</th>
-                        <th className="text-left px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Store Name</th>
-                        <th className="text-left px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">AE</th>
+                        <th className="text-left px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">AE Name</th>
                         <th className="text-left px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Supervisor</th>
                         <th className="text-left px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Zone</th>
-                        <CpSortTh col="mtd"     label="MTD (AED)" />
-                        <CpSortTh col="target"  label="Store Target" />
-                        <CpSortTh col="contrib" label="Contribution %" />
-                        <CpSortTh col="pct"     label="% Ach" />
+                        <CpSortTh col="target"   label="Target (AED)" />
+                        <CpSortTh col="mtd"      label="MTD (AED)" />
+                        <CpSortTh col="pct"      label="% Ach" />
+                        <CpSortTh col="dailyAvg" label="Daily Avg" />
                         <th className="text-center px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Pace</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/40">
                       {sorted.length === 0 && (
-                        <tr><td colSpan={10} className="px-4 py-8 text-center text-muted-foreground text-sm">No stores match these filters.</td></tr>
+                        <tr><td colSpan={9} className="px-4 py-8 text-center text-muted-foreground text-sm">No AEs match these filters.</td></tr>
                       )}
                       {sorted.map((row, i) => {
-                        const isOnPace = row.target > 0 && row.pctVal >= timeGonePct;
+                        const isOnPace = row.target > 0 && row.mtd >= row.paceAmt;
                         const pctCls   = row.target === 0 ? "text-muted-foreground"
-                          : row.pctVal >= timeGonePct ? "text-emerald-600 font-bold"
-                          : row.pctVal >= 50 ? "text-amber-600 font-bold"
+                          : isOnPace ? "text-emerald-600 font-bold"
+                          : row.pct >= 50 ? "text-amber-600 font-bold"
                           : "text-red-600 font-bold";
                         return (
-                          <tr key={`${row.manager}-${row.group}-${i}`} className={`hover:bg-muted/30 transition-colors ${i % 2 === 0 ? "" : "bg-muted/10"}`}>
+                          <tr key={`${row.supervisor}-${row.name}-${i}`} className={`hover:bg-muted/30 transition-colors ${i % 2 === 0 ? "" : "bg-muted/10"}`}>
                             <td className="px-3 py-2.5 text-muted-foreground text-xs">{i + 1}</td>
-                            <td className="px-3 py-2.5 font-medium text-foreground whitespace-nowrap">{row.group || "—"}</td>
-                            <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{row.manager}</td>
+                            <td className="px-3 py-2.5 font-medium text-foreground whitespace-nowrap">{row.name}</td>
                             <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{row.supervisor}</td>
                             <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{row.zone || "—"}</td>
-                            <td className="px-3 py-2.5 text-right text-blue-600 font-semibold tabular-nums">{fmtFull(row.mtd)}</td>
                             <td className="px-3 py-2.5 text-right text-foreground tabular-nums">{row.target > 0 ? fmtFull(row.target) : "—"}</td>
-                            <td className="px-3 py-2.5 text-right text-violet-600 tabular-nums">
-                              {row.aeTarget > 0 ? `${row.contribPct.toFixed(1)}%` : "—"}
-                            </td>
-                            <td className={`px-3 py-2.5 text-right tabular-nums ${pctCls}`}>{row.target > 0 ? `${row.pctVal.toFixed(1)}%` : "—"}</td>
+                            <td className="px-3 py-2.5 text-right text-blue-600 font-semibold tabular-nums">{fmtFull(row.mtd)}</td>
+                            <td className={`px-3 py-2.5 text-right tabular-nums ${pctCls}`}>{row.target > 0 ? `${row.pct.toFixed(1)}%` : "—"}</td>
+                            <td className="px-3 py-2.5 text-right text-muted-foreground tabular-nums">{row.dailyAvg > 0 ? fmtFull(row.dailyAvg) : "—"}</td>
                             <td className="px-3 py-2.5 text-center">
                               {row.target > 0 ? (
                                 <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${isOnPace ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>
