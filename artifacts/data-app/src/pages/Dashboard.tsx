@@ -131,7 +131,7 @@ function KpiCard({
   );
 }
 
-type Tab = "overview" | "managerkpi" | "supervisors" | "brands" | "accounts" | "executives";
+type Tab = "overview" | "managerkpi" | "supervisors" | "brands" | "accounts" | "aeperf" | "executives";
 
 
 
@@ -149,6 +149,12 @@ export default function Dashboard() {
   const [aeSortCol, setAeSortCol] = useState<"pct" | "mtd" | "target" | "balance" | "proj" | "reqDay">("pct");
   const [aeSortDir, setAeSortDir] = useState<"desc" | "asc">("desc");
   const [aeSvFilter, setAeSvFilter] = useState<string>("All");
+  const [cpSupervisor, setCpSupervisor] = useState<string>("All");
+  const [cpZone, setCpZone] = useState<string>("All");
+  const [cpKam, setCpKam] = useState<string>("All");
+  const [cpBrand, setCpBrand] = useState<string>("All");
+  const [cpSortCol, setCpSortCol] = useState<"pct" | "mtd" | "target" | "balance">("pct");
+  const [cpSortDir, setCpSortDir] = useState<"desc" | "asc">("desc");
   const [brandSortCol, setBrandSortCol] = useState<"brand" | "target" | "mtd" | "pct">("brand");
   const [brandSortDir, setBrandSortDir] = useState<"asc" | "desc">("asc");
 
@@ -272,6 +278,7 @@ export default function Dashboard() {
     { id: "managerkpi",  label: "Managers KPI" },
     { id: "supervisors", label: "Supervisors KPI" },
     { id: "accounts",    label: "KAM KPI" },
+    { id: "aeperf",      label: "AEs Performance" },
     { id: "executives",  label: "Executives KPI" },
     { id: "brands",      label: "Brand Performance" },
   ];
@@ -280,6 +287,7 @@ export default function Dashboard() {
     managerkpi:  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
     supervisors: <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
     accounts:    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>,
+    aeperf:      <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-8"/></svg>,
     executives:  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
     brands:      <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>,
   };
@@ -513,12 +521,13 @@ export default function Dashboard() {
       <div className="sm:hidden border-b border-border bg-white px-3 pt-3 pb-2">
         <div className="grid grid-cols-2 gap-2">
           {[
-            { id: "overview"    as Tab, label: "Overview",     short: "Overview" },
-            { id: "managerkpi"  as Tab, label: "Managers KPI", short: "Managers KPI" },
-            { id: "supervisors" as Tab, label: "Supervisors",  short: "Supervisors" },
-            { id: "accounts"    as Tab, label: "KA Managers",  short: "KA Managers" },
-            { id: "executives"  as Tab, label: "Executives",   short: "Executives" },
-            { id: "brands"      as Tab, label: "Brands",       short: "Brands" },
+            { id: "overview"    as Tab, label: "Overview",       short: "Overview" },
+            { id: "managerkpi"  as Tab, label: "Managers KPI",   short: "Managers KPI" },
+            { id: "supervisors" as Tab, label: "Supervisors",    short: "Supervisors" },
+            { id: "accounts"    as Tab, label: "KA Managers",    short: "KA Managers" },
+            { id: "aeperf"      as Tab, label: "AEs Perf",       short: "AEs Perf" },
+            { id: "executives"  as Tab, label: "Executives",     short: "Executives" },
+            { id: "brands"      as Tab, label: "Brands",         short: "Brands" },
           ].map(t => (
             <button
               key={t.id}
@@ -1508,6 +1517,283 @@ export default function Dashboard() {
             </div>
           </div>
         )}
+
+        {/* ─── AEs PERFORMANCE TAB ─── */}
+        {activeTab === "aeperf" && (() => {
+          // Build KAE → supervisor/zone lookup from salesExecData
+          const kaeMap = new Map<string, { supervisor: string; zone: string }>();
+          for (const ae of salesExecData) {
+            kaeMap.set(ae.name.trim().toLowerCase(), { supervisor: ae.supervisor, zone: ae.zone ?? "" });
+          }
+          const enrich = (ka: typeof keyAccountsData[0]) => {
+            const key = ka.manager.trim().toLowerCase();
+            return kaeMap.get(key) ?? { supervisor: "Unknown", zone: "" };
+          };
+
+          // Derive all available filter options
+          const allSupervisors = ["All", ...Array.from(new Set(
+            keyAccountsData.map(ka => enrich(ka).supervisor).filter(Boolean)
+          )).sort()];
+          const allZones = ["All", ...Array.from(new Set(
+            keyAccountsData.map(ka => enrich(ka).zone).filter(Boolean)
+          )).sort()];
+          const allKams = ["All", ...Array.from(new Set(keyAccountsData.map(d => d.kam))).sort()];
+
+          // Apply filters
+          const filtered = keyAccountsData.filter(ka => {
+            const { supervisor, zone } = enrich(ka);
+            if (cpSupervisor !== "All" && supervisor !== cpSupervisor) return false;
+            if (cpZone !== "All" && zone !== cpZone) return false;
+            if (cpKam !== "All" && ka.kam !== cpKam) return false;
+            return true;
+          });
+
+          // Brand-adjusted target/mtd
+          const getBrandVals = (ka: typeof keyAccountsData[0]) => {
+            if (cpBrand === "Indomie") return { target: ka.indomie_target, mtd: ka.indomie_mtd };
+            if (cpBrand === "Other")   return { target: ka.other_target,   mtd: ka.other_mtd };
+            return { target: ka.target, mtd: ka.mtd };
+          };
+
+          const enrichedRows = filtered.map(ka => {
+            const { supervisor, zone } = enrich(ka);
+            const { target, mtd } = getBrandVals(ka);
+            const pctVal = target > 0 ? +(mtd / target * 100).toFixed(1) : 0;
+            const balance = Math.max(0, target - mtd);
+            return { ...ka, supervisor, zone, target, mtd, pctVal, balance };
+          });
+
+          type CpCol = typeof cpSortCol;
+          const sorted = [...enrichedRows].sort((a, b) => {
+            const va = cpSortCol === "pct" ? a.pctVal : cpSortCol === "mtd" ? a.mtd : cpSortCol === "target" ? a.target : a.balance;
+            const vb = cpSortCol === "pct" ? b.pctVal : cpSortCol === "mtd" ? b.mtd : cpSortCol === "target" ? b.target : b.balance;
+            return cpSortDir === "desc" ? vb - va : va - vb;
+          });
+
+          // Chart data — rank by % achievement for the achievement chart
+          const chartPct = [...enrichedRows]
+            .filter(r => r.target > 0)
+            .sort((a, b) => b.pctVal - a.pctVal)
+            .map(r => ({ name: r.group || r.manager, pct: r.pctVal, kam: r.kam, manager: r.manager }));
+
+          // Target vs MTD chart — sort by target desc
+          const chartMtd = [...enrichedRows]
+            .sort((a, b) => b.target - a.target)
+            .map(r => ({ name: r.group || r.manager, target: r.target, mtd: r.mtd, kam: r.kam }));
+
+          const barH = 24;
+          const chartPctH = Math.max(320, chartPct.length * barH + 60);
+          const chartMtdH = Math.max(320, chartMtd.length * barH + 60);
+
+          const labelW = Math.min(
+            160,
+            Math.max(80, ...enrichedRows.map(r => (r.group || r.manager).length * 6.5))
+          );
+
+          function CpSortTh({ col, label, align = "right" }: { col: CpCol; label: string; align?: "left" | "right" }) {
+            const active = cpSortCol === col;
+            return (
+              <th
+                className={`px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap cursor-pointer select-none hover:text-white ${align === "right" ? "text-right" : "text-left"}`}
+                onClick={() => { if (active) setCpSortDir(d => d === "desc" ? "asc" : "desc"); else { setCpSortCol(col); setCpSortDir("desc"); } }}
+              >
+                {label}{active ? (cpSortDir === "desc" ? " ↓" : " ↑") : ""}
+              </th>
+            );
+          }
+
+          return (
+            <>
+              {/* ── Filter row ── */}
+              <div className="bg-card border border-border rounded-xl p-4">
+                <div className="flex flex-wrap gap-3 items-end">
+                  {/* Supervisor */}
+                  <div className="flex flex-col gap-1 min-w-[140px]">
+                    <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Supervisor</label>
+                    <select value={cpSupervisor} onChange={e => { setCpSupervisor(e.target.value); setCpKam("All"); }}
+                      className="h-8 rounded-lg border border-border bg-background text-sm px-2 text-foreground focus:outline-none focus:ring-1 focus:ring-primary">
+                      {allSupervisors.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                  {/* Zone */}
+                  <div className="flex flex-col gap-1 min-w-[120px]">
+                    <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Zone</label>
+                    <select value={cpZone} onChange={e => setCpZone(e.target.value)}
+                      className="h-8 rounded-lg border border-border bg-background text-sm px-2 text-foreground focus:outline-none focus:ring-1 focus:ring-primary">
+                      {allZones.map(z => <option key={z} value={z}>{z || "—"}</option>)}
+                    </select>
+                  </div>
+                  {/* KA Manager */}
+                  <div className="flex flex-col gap-1 min-w-[140px]">
+                    <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">KA Manager</label>
+                    <select value={cpKam} onChange={e => setCpKam(e.target.value)}
+                      className="h-8 rounded-lg border border-border bg-background text-sm px-2 text-foreground focus:outline-none focus:ring-1 focus:ring-primary">
+                      {allKams.map(k => <option key={k} value={k}>{k}</option>)}
+                    </select>
+                  </div>
+                  {/* Brand */}
+                  <div className="flex flex-col gap-1 min-w-[120px]">
+                    <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Brand</label>
+                    <div className="flex gap-1.5">
+                      {["All", "Indomie", "Other"].map(b => (
+                        <button key={b} onClick={() => setCpBrand(b)}
+                          className={`h-8 px-3 rounded-lg text-xs font-semibold transition-colors ${cpBrand === b ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground border border-border"}`}>
+                          {b}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {/* Result count */}
+                  <div className="ml-auto flex items-end">
+                    <span className="text-xs text-muted-foreground">{filtered.length} customer groups</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* ── Achievement % chart ── */}
+              {chartPct.length > 0 && (
+                <div className="bg-card border border-border rounded-xl overflow-hidden">
+                  <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-blue-50 to-indigo-50/40 flex items-center gap-2.5">
+                    <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 shadow-sm flex items-center justify-center flex-shrink-0">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-8"/></svg>
+                    </div>
+                    <h2 className="text-sm font-semibold text-foreground tracking-tight">
+                      Achievement % by Customer Group
+                      {cpBrand !== "All" && <span className="ml-2 text-xs text-muted-foreground">({cpBrand} only)</span>}
+                    </h2>
+                    <span className="ml-auto text-xs text-muted-foreground hidden sm:block">Best → Worst · Line = {timeGonePct}% pace</span>
+                  </div>
+                  <div className="p-4 overflow-x-auto">
+                    <div style={{ minWidth: 400 }}>
+                      <ResponsiveContainer width="100%" height={chartPctH}>
+                        <BarChart layout="vertical" data={chartPct} margin={{ top: 4, right: 64, left: 4, bottom: 4 }} barSize={16}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
+                          <XAxis type="number" domain={[0, (dm: number) => Math.ceil(Math.max(dm, 100) / 10) * 10]} unit="%" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+                          <YAxis type="category" dataKey="name" width={labelW} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+                          <Tooltip
+                            formatter={(v: number, _: string, p) => [
+                              `${v.toFixed(1)}% — ${(p.payload as typeof chartPct[0]).kam} / ${(p.payload as typeof chartPct[0]).manager}`,
+                              "% Achieved",
+                            ]}
+                            cursor={{ fill: "hsl(214 32% 94%)" }}
+                          />
+                          <ReferenceLine x={timeGonePct} stroke={COLORS.red} strokeDasharray="6 3" strokeWidth={2}
+                            label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 10, fill: COLORS.red }} />
+                          <Bar dataKey="pct" name="% Achieved" shape={<GlassBar />}>
+                            {chartPct.map(r => (
+                              <Cell key={r.name} fill={r.pct >= timeGonePct ? COLORS.green : r.pct >= 50 ? COLORS.amber : COLORS.red} />
+                            ))}
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">Green ≥ {timeGonePct}% (on pace) · Amber ≥ 50% · Red &lt; 50%</p>
+                  </div>
+                </div>
+              )}
+
+              {/* ── Target vs MTD chart ── */}
+              {chartMtd.length > 0 && (
+                <div className="bg-card border border-border rounded-xl overflow-hidden">
+                  <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-emerald-50 to-teal-50/40 flex items-center gap-2.5">
+                    <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 shadow-sm flex items-center justify-center flex-shrink-0">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    </div>
+                    <h2 className="text-sm font-semibold text-foreground tracking-tight">
+                      Target vs MTD Sales — Customer Groups
+                      {cpBrand !== "All" && <span className="ml-2 text-xs text-muted-foreground">({cpBrand} only)</span>}
+                    </h2>
+                    <span className="ml-auto text-xs text-muted-foreground hidden sm:block">Sorted by target size</span>
+                  </div>
+                  <div className="p-4 overflow-x-auto">
+                    <div style={{ minWidth: 400 }}>
+                      <ResponsiveContainer width="100%" height={chartMtdH}>
+                        <BarChart layout="vertical" data={chartMtd} margin={{ top: 4, right: 64, left: 4, bottom: 4 }} barSize={10} barGap={2} barCategoryGap="28%">
+                          <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
+                          <XAxis type="number" tickFormatter={(v: number) => fmt(v)} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+                          <YAxis type="category" dataKey="name" width={labelW} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+                          <Tooltip
+                            formatter={(v: number, name: string, p) => [
+                              `AED ${fmtFull(v)} — ${(p.payload as typeof chartMtd[0]).kam}`,
+                              name,
+                            ]}
+                            cursor={{ fill: "hsl(214 32% 94%)" }}
+                          />
+                          <Legend iconSize={10} wrapperStyle={{ fontSize: 11 }} />
+                          <Bar dataKey="target" name="Target" fill={COLORS.slate} shape={<GlassBar />} />
+                          <Bar dataKey="mtd"    name="MTD Sales" fill={COLORS.blue}  shape={<GlassBar />} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ── Detail table ── */}
+              <div className="bg-card border border-border rounded-xl overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-slate-50 to-slate-100/40 flex items-center gap-2.5">
+                  <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-slate-600 to-slate-800 shadow-sm flex items-center justify-center flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                  </div>
+                  <h2 className="text-sm font-semibold text-foreground tracking-tight">Customer Detail — click column headers to sort</h2>
+                  <span className="ml-auto text-xs text-muted-foreground">{sorted.length} rows</span>
+                </div>
+                <div className="table-scroll-wrap">
+                  <table className="w-full text-sm min-w-[820px]">
+                    <thead>
+                      <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
+                        <th className="text-left px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">#</th>
+                        <th className="text-left px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Customer Group</th>
+                        <th className="text-left px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">KA Manager</th>
+                        <th className="text-left px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">KAE</th>
+                        <th className="text-left px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Supervisor</th>
+                        <th className="text-left px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Zone</th>
+                        <CpSortTh col="target"  label="Target (AED)" />
+                        <CpSortTh col="mtd"     label="MTD (AED)" />
+                        <CpSortTh col="balance" label="Balance (AED)" />
+                        <CpSortTh col="pct"     label="% Ach" />
+                        <th className="text-center px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Pace</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/40">
+                      {sorted.length === 0 && (
+                        <tr><td colSpan={11} className="px-4 py-8 text-center text-muted-foreground text-sm">No customer groups match these filters.</td></tr>
+                      )}
+                      {sorted.map((row, i) => {
+                        const isOnPace = row.target > 0 && row.pctVal >= timeGonePct;
+                        const pctCls   = row.target === 0 ? "text-muted-foreground"
+                          : row.pctVal >= timeGonePct ? "text-emerald-600 font-bold"
+                          : row.pctVal >= 50 ? "text-amber-600 font-bold"
+                          : "text-red-600 font-bold";
+                        return (
+                          <tr key={`${row.manager}-${row.group}-${i}`} className={`hover:bg-muted/30 transition-colors ${i % 2 === 0 ? "" : "bg-muted/10"}`}>
+                            <td className="px-3 py-2.5 text-muted-foreground text-xs">{i + 1}</td>
+                            <td className="px-3 py-2.5 font-medium text-foreground whitespace-nowrap">{row.group || "—"}</td>
+                            <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{row.kam}</td>
+                            <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{row.manager}</td>
+                            <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{row.supervisor}</td>
+                            <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{row.zone || "—"}</td>
+                            <td className="px-3 py-2.5 text-right text-foreground tabular-nums">{row.target > 0 ? fmtFull(row.target) : "—"}</td>
+                            <td className="px-3 py-2.5 text-right text-blue-600 font-semibold tabular-nums">{fmtFull(row.mtd)}</td>
+                            <td className="px-3 py-2.5 text-right text-amber-600 tabular-nums">{row.target > 0 ? fmtFull(row.balance) : "—"}</td>
+                            <td className={`px-3 py-2.5 text-right tabular-nums ${pctCls}`}>{row.target > 0 ? `${row.pctVal.toFixed(1)}%` : "—"}</td>
+                            <td className="px-3 py-2.5 text-center">
+                              {row.target > 0 ? (
+                                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${isOnPace ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>
+                                  {isOnPace ? "✓ On Pace" : "↓ Behind"}
+                                </span>
+                              ) : <span className="text-muted-foreground text-xs">—</span>}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
+          );
+        })()}
 
         {/* ─── EXECUTIVES KPI TAB ─── */}
         {activeTab === "executives" && (() => {
