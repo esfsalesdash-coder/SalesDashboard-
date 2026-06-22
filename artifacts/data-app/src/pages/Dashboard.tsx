@@ -988,11 +988,11 @@ export default function Dashboard() {
                   data={[...supervisorWithProj].sort((a, b) => b.pct - a.pct)}
                   barSize={18}
                   barGap={2}
-                  margin={{ top: 16, right: 16, left: 0, bottom: 8 }}
+                  margin={{ top: 16, right: 16, left: 8, bottom: 8 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-                  <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={40} />
+                  <YAxis domain={[0, (dataMax: number) => Math.ceil(Math.max(dataMax, 100) / 10) * 10]} unit="%" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={52} />
                   <Tooltip
                     formatter={(v: number, name: string) => [`${v.toFixed(1)}%`, name]}
                     cursor={{ fill: "hsl(214 32% 94%)" }}
