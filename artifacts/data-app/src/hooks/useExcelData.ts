@@ -389,22 +389,24 @@ function parseWorkbook(wb: XLSX.WorkBook, summaryTab: string): SalesData {
 
 // ─── PERSISTENCE ──────────────────────────────────────────────────────────────
 //
-// dumpData holds thousands of raw transaction rows (~5–10 MB serialised) which
-// blows the ~5 MB localStorage quota.  The file itself is 21 MB — base64 would
-// be 28 MB, also impossible to store.
+// dumpData holds ~75k raw transaction rows (~5–10 MB serialised) which blows the
+// ~5 MB localStorage quota.  The file itself is 21 MB — base64 would be 28 MB,
+// also impossible to store.
 //
 // Strategy: before saving, pre-aggregate dumpData into one synthetic DumpRow per
-// AE (aeName / supervisor / zone / salesValue summed).  ~50 rows × 4 fields ≈
-// a few KB.  Dashboard.tsx aggregates dumpData the same way regardless of whether
-// it holds thousands of transaction rows or ~50 pre-summed rows, so the AEs tab
-// works correctly on both fresh uploads and hard refreshes.
+// (AE × customer) pair (summing salesValue + qty).  The real file has ~3,600 such
+// pairs ≈ 0.33 MB serialised — well within quota.  This preserves the per-customer
+// breakdown needed by the AEs Performance tab while keeping AE-level totals exact.
+// Dashboard.tsx aggregates dumpData the same way regardless of whether it holds
+// the raw transaction rows or these pre-summed pairs, so the tab works correctly
+// on both fresh uploads and hard refreshes.
 
 const STORAGE_DATA_KEY = "svt_dashboard_data";
 const STORAGE_NAME_KEY = "svt_dashboard_filename";
 const STORAGE_DUMP_KEY = "svt_dashboard_dump_agg";
 
-/** Compact shape stored in localStorage for the dump (one entry per AE). */
-interface DumpAgg { n: string; s: string; z: string; v: number }
+/** Compact shape stored in localStorage for the dump (one entry per AE×customer). */
+interface DumpAgg { n: string; s: string; z: string; c: string; g: string; v: number; q: number }
 
 function loadFromStorage(): { data: SalesData | null; fileName: string | null } {
   try {
@@ -415,11 +417,13 @@ function loadFromStorage(): { data: SalesData | null; fileName: string | null } 
     const data = JSON.parse(raw) as SalesData;
     if (agg) {
       const entries = JSON.parse(agg) as DumpAgg[];
-      // Reconstruct dumpData as one synthetic row per AE (pre-summed)
+      // Reconstruct dumpData as one synthetic row per AE×customer (pre-summed).
+      // Default the customer fields so stale entries from the older per-AE storage
+      // format (no c/g/q) don't produce undefined values that break consumers.
       data.dumpData = entries.map(e => ({
-        date: "", supervisor: e.s, aeName: e.n, zone: e.z,
-        customerName: "", customerGroup: "", supplier: "", brand: "",
-        qty: 0, salesValue: e.v,
+        date: "", supervisor: e.s ?? "", aeName: e.n ?? "", zone: e.z ?? "",
+        customerName: e.c ?? "", customerGroup: e.g ?? "", supplier: "", brand: "",
+        qty: e.q ?? 0, salesValue: e.v ?? 0,
       }));
     } else {
       data.dumpData = [];
@@ -438,17 +442,23 @@ function saveToStorage(data: SalesData, fileName: string) {
   } catch { /* quota exceeded for non-dump data — unlikely */ }
 
   try {
-    // Aggregate dumpData into one entry per AE before storing.
+    // Aggregate dumpData into one entry per (AE × customer) before storing.
     const aggMap = new Map<string, DumpAgg>();
     for (const row of data.dumpData ?? []) {
-      const key = row.aeName.toLowerCase();
+      const key = `${row.aeName.toLowerCase()}||${row.customerName.toLowerCase()}`;
       const existing = aggMap.get(key);
       if (existing) {
         existing.v += row.salesValue;
-        if (!existing.s && row.supervisor) existing.s = row.supervisor;
-        if (!existing.z && row.zone)       existing.z = row.zone;
+        existing.q += row.qty;
+        if (!existing.s && row.supervisor)    existing.s = row.supervisor;
+        if (!existing.z && row.zone)          existing.z = row.zone;
+        if (!existing.g && row.customerGroup) existing.g = row.customerGroup;
       } else {
-        aggMap.set(key, { n: row.aeName, s: row.supervisor, z: row.zone, v: row.salesValue });
+        aggMap.set(key, {
+          n: row.aeName, s: row.supervisor, z: row.zone,
+          c: row.customerName, g: row.customerGroup,
+          v: row.salesValue, q: row.qty,
+        });
       }
     }
     localStorage.setItem(STORAGE_DUMP_KEY, JSON.stringify([...aggMap.values()]));
