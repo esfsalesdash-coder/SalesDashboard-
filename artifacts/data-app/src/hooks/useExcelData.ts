@@ -270,65 +270,88 @@ function parseWorkbook(wb: XLSX.WorkBook, summaryTab: string): SalesData {
   const dumpSheetName = wb.SheetNames.find(n => /sales.*data.*dump/i.test(n));
 
   if (dumpSheetName) {
-    const dumpRows = sheetToRows(wb.Sheets[dumpSheetName]!);
+    // The dump sheet's range can be the full Excel grid (A1:AD1048576) with ~75k
+    // populated rows.  Materialising it via sheet_to_json would build a 1M-row
+    // array (~30s + huge memory → browser freeze).  Instead we read populated
+    // cells directly through the worksheet object, which only holds real cells.
+    const ws = wb.Sheets[dumpSheetName]!;
+    const ref = ws["!ref"];
+    if (ref) {
+      const range = XLSX.utils.decode_range(ref);
+      const cell = (r: number, c: number): string => {
+        const cellObj = ws[XLSX.utils.encode_cell({ r, c })] as XLSX.CellObject | undefined;
+        return cellObj == null || cellObj.v == null ? "" : String(cellObj.v).trim();
+      };
 
-    // ── Detect header row by looking for "Sales Person" among the first 10 rows
-    let headerIdx = -1;
-    let colDate = 0, colSupervisor = 2, colAe = 3, colSupplier = 4, colBrand = 5;
-    let colZone = 6, colCustName = 8, colCustGroup = 9, colQty = 11, colSalesValue = 12;
+      // ── Detect header row by looking for "Sales Person" in the first 10 rows
+      // The dump has an embedded summary table to the right (~col 15+) that
+      // repeats some headers (e.g. a second "SUPERVISOR" at col 19). We use
+      // FIRST-match-wins so the main transaction columns (leftmost) take
+      // priority over the summary section's duplicate headers.
+      let headerIdx = -1;
+      const found: Record<string, number> = {};
+      const assign = (key: string, c: number) => { if (found[key] === undefined) found[key] = c; };
 
-    for (let i = 0; i < Math.min(10, dumpRows.length); i++) {
-      const row = dumpRows[i]!;
-      if (row.some(c => /^sales\s*person$/i.test(str(c)))) {
+      const headerScanLast = Math.min(10, range.e.r);
+      for (let i = range.s.r; i <= headerScanLast; i++) {
+        let isHeader = false;
+        for (let c = range.s.c; c <= range.e.c; c++) {
+          if (/^sales\s*person$/i.test(cell(i, c))) { isHeader = true; break; }
+        }
+        if (!isHeader) continue;
         headerIdx = i;
-        row.forEach((cell, idx) => {
-          const h = str(cell).toLowerCase().trim().replace(/\s+/g, " ");
-          if (h === "daily")                 colDate = idx;
-          else if (h === "supervisor")        colSupervisor = idx;
-          else if (h === "sales person")      colAe = idx;
-          else if (h === "supplier")          colSupplier = idx;
-          else if (/^brand/.test(h) && idx < 8) colBrand = idx;
-          else if (h === "customer zone")     colZone = idx;
-          else if (h === "customer name")     colCustName = idx;
-          else if (h === "customer group")    colCustGroup = idx;
-          else if (h === "net sales quantity") colQty = idx;
-          else if (h === "sales value")       colSalesValue = idx;
-        });
+        for (let c = range.s.c; c <= range.e.c; c++) {
+          const h = cell(i, c).toLowerCase().replace(/\s+/g, " ");
+          if (h === "daily")                  assign("date", c);
+          else if (h === "supervisor")         assign("sv", c);
+          else if (h === "sales person")       assign("ae", c);
+          else if (h === "supplier")           assign("supplier", c);
+          else if (/^brand/.test(h) && c < 8)  assign("brand", c);
+          else if (h === "customer zone")      assign("zone", c);
+          else if (h === "customer name")      assign("custName", c);
+          else if (h === "customer group")     assign("custGroup", c);
+          else if (h === "net sales quantity") assign("qty", c);
+          else if (h === "sales value")        assign("salesValue", c);
+        }
         break;
       }
-    }
 
-    if (headerIdx !== -1) {
-      let consecutiveEmpty = 0;
-      for (let i = headerIdx + 1; i < dumpRows.length; i++) {
-        const row = dumpRows[i]!;
-        const dateVal = str(row[colDate]);
-        const aeFull  = str(row[colAe]);
+      const colDate = found.date ?? 0, colSupervisor = found.sv ?? 2, colAe = found.ae ?? 3;
+      const colSupplier = found.supplier ?? 4, colBrand = found.brand ?? 5, colZone = found.zone ?? 6;
+      const colCustName = found.custName ?? 8, colCustGroup = found.custGroup ?? 9;
+      const colQty = found.qty ?? 11, colSalesValue = found.salesValue ?? 12;
 
-        // Early exit: 30 consecutive rows without date+AE means data has ended
-        if (!dateVal && !aeFull) {
-          consecutiveEmpty++;
-          if (consecutiveEmpty >= 30) break;
-          continue;
+      if (headerIdx !== -1) {
+        let consecutiveEmpty = 0;
+        for (let r = headerIdx + 1; r <= range.e.r; r++) {
+          const dateVal = cell(r, colDate);
+          const aeFull  = cell(r, colAe);
+
+          // Early exit: 30 consecutive rows without date+AE means data has ended
+          if (!dateVal && !aeFull) {
+            consecutiveEmpty++;
+            if (consecutiveEmpty >= 30) break;
+            continue;
+          }
+          consecutiveEmpty = 0;
+          if (!aeFull) continue;
+
+          const aeClean = aeFull.replace(/^\d+\s+/, "").trim();
+          if (!aeClean) continue;
+
+          dumpData.push({
+            date:          dateVal,
+            supervisor:    cell(r, colSupervisor),
+            aeName:        aeClean,
+            zone:          cell(r, colZone),
+            customerName:  cell(r, colCustName),
+            customerGroup: cell(r, colCustGroup),
+            supplier:      cell(r, colSupplier),
+            brand:         cell(r, colBrand),
+            qty:           num(cell(r, colQty)),
+            salesValue:    num(cell(r, colSalesValue)),
+          });
         }
-        consecutiveEmpty = 0;
-        if (!aeFull) continue;
-
-        const aeClean = aeFull.replace(/^\d+\s+/, "").trim();
-        if (!aeClean) continue;
-
-        dumpData.push({
-          date:          dateVal,
-          supervisor:    str(row[colSupervisor]),
-          aeName:        aeClean,
-          zone:          str(row[colZone]),
-          customerName:  str(row[colCustName]),
-          customerGroup: str(row[colCustGroup]),
-          supplier:      str(row[colSupplier]),
-          brand:         str(row[colBrand]),
-          qty:           num(row[colQty]),
-          salesValue:    num(row[colSalesValue]),
-        });
       }
     }
   }
@@ -475,7 +498,11 @@ export function useExcelData(): UseExcelDataResult {
 
     try {
       const buffer = await file.arrayBuffer();
-      const wb = XLSX.read(buffer, { type: "array", cellDates: false, raw: false });
+      // sheetRows caps how many rows XLSX materialises per sheet. The dump sheet's
+      // range spans the full Excel grid (~1M rows) but only ~75k are populated;
+      // capping at 200k skips ~848k empty/formatted rows (read ~22s → ~15s) while
+      // leaving generous headroom above current data. Summary sheets are tiny.
+      const wb = XLSX.read(buffer, { type: "array", cellDates: false, raw: false, sheetRows: 200000 });
 
       const validation = validateWorkbook(wb);
       if (!validation.valid) {

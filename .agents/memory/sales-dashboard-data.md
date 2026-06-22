@@ -44,6 +44,11 @@ ATEIA/ASHLEY execs all have target=0 (per-exec breakdown not in this sheet). ATE
 - Rinu's KAEs: Rinu (AL MAYA/EMKE/UNION COOP), Rani (AJMAN COOP etc.)
 - Skip Sarah Moeel row and RINU TOTAL/channel header rows
 
+## Sales Data Dump sheet (AEs Performance tab) — two sharp edges
+- **!ref spans the full Excel grid (~1,048,576 rows) but only ~75k are populated.** NEVER use `sheet_to_json` on it — it materializes a 1M-row array (~32s + huge memory) and freezes/OOM-crashes the browser. Read populated cells directly via `ws[XLSX.utils.encode_cell({r,c})]` against `decode_range(ws["!ref"])`. Also pass `sheetRows: 200000` to `XLSX.read` (caps all sheets; summary tabs are tiny so harmless; gives headroom over current data). Direct parse is ~228ms vs ~32s.
+- **The dump has an embedded summary table to the right (~col 15+) that REPEATS headers** — notably a second "SUPERVISOR" at col 19. A naive left-to-right header loop with last-match-wins reads supervisor from col 19 (wrong). Use **first-match-wins** so leftmost transaction columns win. Real cols: date=0, supervisor=2, sales person=3, supplier=4, brand=5, customer zone=6, customer name=8, customer group=9, qty=11, sales value=12. Header row index = 2.
+- Strip leading numeric prefix from sales-person names (`.replace(/^\d+\s+/, "")`). Early-exit after 30 consecutive empty date+AE rows. Verified: 74,964 data rows, 88 unique AEs, 13 supervisors, total sales value ~33.65M.
+
 ## Number formatting in sheets
 - Comma thousands: "2,635,199" — strip commas
 - Negative parentheses: "(197)" → -197
