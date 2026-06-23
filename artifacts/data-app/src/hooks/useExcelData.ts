@@ -83,7 +83,21 @@ function parseWorkbook(wb: XLSX.WorkBook, summaryTab: string): SalesData {
   const reportDate = reportDateMatch ? reportDateMatch[1].trim() : summaryTab;
   const timeGonePctRaw = str(headerRow[6]).replace("%", "").trim();
   const timeGonePct = parseFloat(timeGonePctRaw) || 0;
-  const daysTotal = 30;
+
+  // Derive actual days in month from the summary tab name (e.g. "JUNE 2026 Summary")
+  const MONTHS: Record<string, number> = {
+    jan:0, feb:1, mar:2, apr:3, may:4, jun:5,
+    jul:6, aug:7, sep:8, oct:9, nov:10, dec:11,
+  };
+  const tabMatch = summaryTab.trim().match(/^([a-z]{3})[a-z]*\s+(\d{4})/i);
+  const daysTotal = (() => {
+    if (!tabMatch) return 30;
+    const monthIdx = MONTHS[tabMatch[1]!.toLowerCase()];
+    const year = parseInt(tabMatch[2]!, 10);
+    if (monthIdx === undefined || isNaN(year)) return 30;
+    return new Date(year, monthIdx + 1, 0).getDate(); // last day of month
+  })();
+
   const daysGone = Math.round((timeGonePct / 100) * daysTotal);
 
   // ── Sales exec / supervisor / manager parsing ────────────────────────────────
