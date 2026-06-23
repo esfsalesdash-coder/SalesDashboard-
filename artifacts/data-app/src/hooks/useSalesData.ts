@@ -23,7 +23,6 @@ export interface SalesExecRow {
   target: number;
   mtd: number;
   pct: number;
-  dailyAvg: number;
 }
 
 export interface ManagerRow {

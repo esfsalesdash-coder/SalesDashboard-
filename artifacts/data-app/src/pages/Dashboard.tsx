@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ResponsiveContainer, Cell,
-  ComposedChart, Line, PieChart, Pie, ReferenceLine, ReferenceDot
+  ComposedChart, Line, PieChart, Pie, ReferenceLine
 } from "recharts";
 import { useExcelData, getDataDate } from "@/hooks/useExcelData";
 import type { KeyAccountRow, KamRow } from "@/hooks/useSalesData";
@@ -265,11 +265,11 @@ export default function Dashboard() {
     : [...new Set(salesExecData.filter(d => d.supervisor === execFilter).map(d => d.name))];
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: "overview",    label: "Overview" },
-    { id: "managerkpi",  label: "Managers KPI" },
-    { id: "supervisors", label: "Supervisors KPI" },
-    { id: "accounts",    label: "KAM KPI" },
-    { id: "brands",      label: "Brand Performance" },
+    { id: "overview",   label: "Overview" },
+    { id: "managerkpi", label: "Managers KPI" },
+    { id: "supervisors",label: "Supervisors KPI" },
+    { id: "accounts",   label: "Key Account Managers KPI" },
+    { id: "brands",     label: "Brand Performance" },
   ];
   const tabIcons: Record<Tab, React.ReactNode> = {
     overview:    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>,
@@ -508,11 +508,11 @@ export default function Dashboard() {
       <div className="sm:hidden border-b border-border bg-white px-3 pt-3 pb-2">
         <div className="grid grid-cols-2 gap-2">
           {[
-            { id: "overview"    as Tab, label: "Overview",       short: "Overview" },
-            { id: "managerkpi"  as Tab, label: "Managers KPI",   short: "Managers KPI" },
-            { id: "supervisors" as Tab, label: "Supervisors",    short: "Supervisors" },
-            { id: "accounts"    as Tab, label: "KA Managers",    short: "KA Managers" },
-            { id: "brands"      as Tab, label: "Brands",         short: "Brands" },
+            { id: "overview"   as Tab, label: "Overview",     short: "Overview" },
+            { id: "managerkpi" as Tab, label: "Managers KPI", short: "Managers KPI" },
+            { id: "supervisors"as Tab, label: "Supervisors",  short: "Supervisors" },
+            { id: "accounts"   as Tab, label: "KA Managers",  short: "KA Managers" },
+            { id: "brands"     as Tab, label: "Brands",       short: "Brands" },
           ].map(t => (
             <button
               key={t.id}
