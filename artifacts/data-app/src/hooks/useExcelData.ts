@@ -81,24 +81,28 @@ function parseWorkbook(wb: XLSX.WorkBook, summaryTab: string): SalesData {
   const headerStr = str(headerRow[0]);
   const reportDateMatch = headerStr.match(/ACHIEVEMENT VS\.\s*TARGET\s*[-–]\s*(.+)/i);
   const reportDate = reportDateMatch ? reportDateMatch[1].trim() : summaryTab;
-  const timeGonePctRaw = str(headerRow[6]).replace("%", "").trim();
-  const timeGonePct = parseFloat(timeGonePctRaw) || 0;
-
   // Derive actual days in month from the summary tab name (e.g. "JUNE 2026 Summary")
   const MONTHS: Record<string, number> = {
     jan:0, feb:1, mar:2, apr:3, may:4, jun:5,
     jul:6, aug:7, sep:8, oct:9, nov:10, dec:11,
   };
   const tabMatch = summaryTab.trim().match(/^([a-z]{3})[a-z]*\s+(\d{4})/i);
-  const daysTotal = (() => {
-    if (!tabMatch) return 30;
+  const { daysTotal, reportMonthIdx, reportYear } = (() => {
+    if (!tabMatch) return { daysTotal: 30, reportMonthIdx: new Date().getMonth(), reportYear: new Date().getFullYear() };
     const monthIdx = MONTHS[tabMatch[1]!.toLowerCase()];
     const year = parseInt(tabMatch[2]!, 10);
-    if (monthIdx === undefined || isNaN(year)) return 30;
-    return new Date(year, monthIdx + 1, 0).getDate(); // last day of month
+    if (monthIdx === undefined || isNaN(year)) return { daysTotal: 30, reportMonthIdx: new Date().getMonth(), reportYear: new Date().getFullYear() };
+    return { daysTotal: new Date(year, monthIdx + 1, 0).getDate(), reportMonthIdx: monthIdx, reportYear: year };
   })();
 
-  const daysGone = Math.round((timeGonePct / 100) * daysTotal);
+  // Time gone = yesterday's day number within the report month
+  // (sales data always reflects the previous day, so today=23rd → 22 days gone)
+  const today = new Date();
+  const isCurrentMonth = today.getFullYear() === reportYear && today.getMonth() === reportMonthIdx;
+  const daysGone = isCurrentMonth
+    ? Math.max(1, today.getDate() - 1)   // today minus 1 day
+    : daysTotal;                           // past month → fully elapsed
+  const timeGonePct = Math.round((daysGone / daysTotal) * 100);
 
   // ── Sales exec / supervisor / manager parsing ────────────────────────────────
   const SECTION_LABELS = new Set([
