@@ -33,16 +33,6 @@ function str(v: string | number | null | undefined): string {
   return v == null ? "" : String(v).trim();
 }
 
-// Dense worksheet type — with dense:true XLSX stores cells in ws['!data']
-// as a 2-D array instead of a keyed hash, eliminating encode_cell overhead.
-type DenseWS = XLSX.WorkSheet & { "!data"?: (XLSX.CellObject | undefined)[][] };
-
-/** Read a cell value from a dense worksheet without encode_cell(). */
-function dcell(ws: DenseWS, r: number, c: number): string {
-  const obj = ws["!data"]?.[r]?.[c];
-  return obj == null || obj.v == null ? "" : String(obj.v).trim();
-}
-
 // ─── VALIDATION ───────────────────────────────────────────────────────────────
 
 function findSummaryTab(names: string[]): string | null {
@@ -244,82 +234,6 @@ function parseWorkbook(wb: XLSX.WorkBook, summaryTab: string): SalesData {
   const totalMTD    = grandRow ? num(grandRow[5]) : managerData.reduce((s, d) => s + d.mtd, 0);
   const overallKPIs = { totalTarget, totalMTD, achievementPct: +pct(totalMTD, totalTarget).toFixed(2) };
 
-  // ── Sales Data Dump — use dense array access (no encode_cell) ─────────────────
-  const dumpData: SalesData["dumpData"] = [];
-  const dumpSheetName = wb.SheetNames.find(n => /sales.*data.*dump/i.test(n));
-
-  if (dumpSheetName) {
-    const ws = wb.Sheets[dumpSheetName] as DenseWS;
-    const ref = ws["!ref"];
-    if (ref) {
-      const range = XLSX.utils.decode_range(ref);
-
-      // Header detection — first-match-wins so leftmost columns win over
-      // the embedded summary table to the right (~col 15+) that repeats headers.
-      let headerIdx = -1;
-      const found: Record<string, number> = {};
-      const assign = (key: string, c: number) => { if (found[key] === undefined) found[key] = c; };
-
-      for (let i = range.s.r; i <= Math.min(10, range.e.r); i++) {
-        let isHeader = false;
-        for (let c = range.s.c; c <= range.e.c; c++) {
-          if (/^sales\s*person$/i.test(dcell(ws, i, c))) { isHeader = true; break; }
-        }
-        if (!isHeader) continue;
-        headerIdx = i;
-        for (let c = range.s.c; c <= range.e.c; c++) {
-          const h = dcell(ws, i, c).toLowerCase().replace(/\s+/g, " ");
-          if (h === "daily")                  assign("date", c);
-          else if (h === "supervisor")         assign("sv", c);
-          else if (h === "sales person")       assign("ae", c);
-          else if (h === "supplier")           assign("supplier", c);
-          else if (/^brand/.test(h) && c < 8)  assign("brand", c);
-          else if (h === "customer zone")      assign("zone", c);
-          else if (h === "customer name")      assign("custName", c);
-          else if (h === "customer group")     assign("custGroup", c);
-          else if (h === "net sales quantity") assign("qty", c);
-          else if (h === "sales value")        assign("salesValue", c);
-        }
-        break;
-      }
-
-      const colDate = found.date ?? 0, colSupervisor = found.sv ?? 2, colAe = found.ae ?? 3;
-      const colSupplier = found.supplier ?? 4, colBrand = found.brand ?? 5, colZone = found.zone ?? 6;
-      const colCustName = found.custName ?? 8, colCustGroup = found.custGroup ?? 9;
-      const colQty = found.qty ?? 11, colSalesValue = found.salesValue ?? 12;
-
-      if (headerIdx !== -1) {
-        let consecutiveEmpty = 0;
-        for (let r = headerIdx + 1; r <= range.e.r; r++) {
-          const dateVal = dcell(ws, r, colDate);
-          const aeFull  = dcell(ws, r, colAe);
-
-          if (!dateVal && !aeFull) {
-            if (++consecutiveEmpty >= 30) break;
-            continue;
-          }
-          consecutiveEmpty = 0;
-          if (!aeFull) continue;
-          const aeClean = aeFull.replace(/^\d+\s+/, "").trim();
-          if (!aeClean) continue;
-
-          dumpData.push({
-            date:          dateVal,
-            supervisor:    dcell(ws, r, colSupervisor),
-            aeName:        aeClean,
-            zone:          dcell(ws, r, colZone),
-            customerName:  dcell(ws, r, colCustName),
-            customerGroup: dcell(ws, r, colCustGroup),
-            supplier:      dcell(ws, r, colSupplier),
-            brand:         dcell(ws, r, colBrand),
-            qty:           num(dcell(ws, r, colQty)),
-            salesValue:    num(dcell(ws, r, colSalesValue)),
-          });
-        }
-      }
-    }
-  }
-
   // ── Brand data ────────────────────────────────────────────────────────────────
   const brandData: SalesData["brandData"] = [];
   for (let i = 5; i < brandwiseRows.length; i++) {
@@ -335,7 +249,7 @@ function parseWorkbook(wb: XLSX.WorkBook, summaryTab: string): SalesData {
     reportDate, timeGonePct, daysGone, daysTotal, overallKPIs,
     supervisorData, salesExecData, managerData,
     supervisorBrandTargetSplit: btsDeduped, supervisorBrandSplit: bsDeduped,
-    keyAccountsData, kamData, brandData, dumpData,
+    keyAccountsData, kamData, brandData,
   };
 }
 
@@ -349,10 +263,9 @@ self.onmessage = (e: MessageEvent<WorkerRequest>) => {
     const wb = XLSX.read(new Uint8Array(e.data.buffer), {
       type:        "array",
       cellDates:   false,
-      raw:         true,   // skip per-cell formatting → much faster
-      dense:       true,   // store cells as 2-D array → no encode_cell overhead
+      raw:         true,   // skip per-cell formatting → faster
       cellFormula: false,  // skip formula parsing
-      sheetRows:   200000, // cap rows to skip ~848k empty rows in dump sheet
+      sheets:      [0, 1, 2], // only parse first 3 sheets; skip dump sheet entirely
     });
 
     const validation = validateWorkbook(wb);

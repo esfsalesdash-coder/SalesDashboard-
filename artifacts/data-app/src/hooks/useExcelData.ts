@@ -4,38 +4,16 @@ import type { WorkerResponse } from "../workers/excelParser.worker";
 import ExcelWorker from "../workers/excelParser.worker?worker";
 
 // ─── PERSISTENCE ──────────────────────────────────────────────────────────────
-//
-// dumpData holds ~75k raw transaction rows (~5–10 MB serialised) which blows the
-// ~5 MB localStorage quota.  The file itself is 21 MB — base64 would be 28 MB,
-// also impossible to store.
-//
-// Strategy: before saving, pre-aggregate dumpData into one synthetic DumpRow per
-// (AE × customer) pair (summing salesValue + qty).  The real file has ~3,600 such
-// pairs ≈ 0.33 MB serialised — well within quota.  AE-level totals stay exact.
 
 const STORAGE_DATA_KEY = "svt_dashboard_data";
 const STORAGE_NAME_KEY = "svt_dashboard_filename";
-const STORAGE_DUMP_KEY = "svt_dashboard_dump_agg";
-
-interface DumpAgg { n: string; s: string; z: string; c: string; g: string; v: number; q: number }
 
 function loadFromStorage(): { data: SalesData | null; fileName: string | null } {
   try {
     const raw  = localStorage.getItem(STORAGE_DATA_KEY);
     const name = localStorage.getItem(STORAGE_NAME_KEY);
-    const agg  = localStorage.getItem(STORAGE_DUMP_KEY);
     if (!raw) return { data: null, fileName: null };
     const data = JSON.parse(raw) as SalesData;
-    if (agg) {
-      const entries = JSON.parse(agg) as DumpAgg[];
-      data.dumpData = entries.map(e => ({
-        date: "", supervisor: e.s ?? "", aeName: e.n ?? "", zone: e.z ?? "",
-        customerName: e.c ?? "", customerGroup: e.g ?? "", supplier: "", brand: "",
-        qty: e.q ?? 0, salesValue: e.v ?? 0,
-      }));
-    } else {
-      data.dumpData = [];
-    }
     return { data, fileName: name };
   } catch {
     return { data: null, fileName: null };
@@ -44,32 +22,9 @@ function loadFromStorage(): { data: SalesData | null; fileName: string | null } 
 
 function saveToStorage(data: SalesData, fileName: string) {
   try {
-    const { dumpData: _omit, ...rest } = data;
-    localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(rest));
+    localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(data));
     localStorage.setItem(STORAGE_NAME_KEY, fileName);
-  } catch { /* quota exceeded for non-dump data — unlikely */ }
-
-  try {
-    const aggMap = new Map<string, DumpAgg>();
-    for (const row of data.dumpData ?? []) {
-      const key      = `${row.aeName.toLowerCase()}||${row.customerName.toLowerCase()}`;
-      const existing = aggMap.get(key);
-      if (existing) {
-        existing.v += row.salesValue;
-        existing.q += row.qty;
-        if (!existing.s && row.supervisor)    existing.s = row.supervisor;
-        if (!existing.z && row.zone)          existing.z = row.zone;
-        if (!existing.g && row.customerGroup) existing.g = row.customerGroup;
-      } else {
-        aggMap.set(key, {
-          n: row.aeName, s: row.supervisor, z: row.zone,
-          c: row.customerName, g: row.customerGroup,
-          v: row.salesValue, q: row.qty,
-        });
-      }
-    }
-    localStorage.setItem(STORAGE_DUMP_KEY, JSON.stringify([...aggMap.values()]));
-  } catch { /* quota exceeded */ }
+  } catch { /* quota exceeded — unlikely for summary-only data */ }
 }
 
 // ─── HOOK ─────────────────────────────────────────────────────────────────────
@@ -109,12 +64,8 @@ export function useExcelData(): UseExcelDataResult {
     setFileName(file.name);
 
     try {
-      // Read the file as an ArrayBuffer in the main thread (fast I/O).
       const buffer = await file.arrayBuffer();
 
-      // Offload all XLSX parsing to a Web Worker so the main thread (and the
-      // loading spinner) stays responsive during the heavy parse.
-      // The buffer is *transferred* (zero-copy) to the worker.
       const result = await new Promise<WorkerResponse>((resolve, reject) => {
         const worker = new ExcelWorker();
         worker.onmessage = (e: MessageEvent<WorkerResponse>) => {
