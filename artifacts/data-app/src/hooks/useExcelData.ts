@@ -360,9 +360,41 @@ export function useExcelData(): UseExcelDataResult {
     setError(null);
     setFileName(file.name);
 
+    // Yield to the UI so the loading spinner renders before heavy work starts
+    await new Promise(r => setTimeout(r, 0));
+
     try {
       const buffer = await file.arrayBuffer();
-      const wb = XLSX.read(buffer, { type: "array", cellDates: false, raw: false });
+
+      // Step 1: read only sheet names (fast — skips all cell data)
+      const wbMeta = XLSX.read(buffer, { type: "array", bookSheets: true });
+      const names = wbMeta.SheetNames;
+
+      // Validate sheet names before doing any expensive parsing
+      const summaryTab = findSummaryTab(names);
+      const hasSupervisor = names.some(n => /supervisor\s+summary/i.test(n));
+      const hasBrand = names.some(n => /brandwise\s+perf/i.test(n));
+
+      if (!summaryTab || !hasSupervisor || !hasBrand) {
+        const msg = !summaryTab
+          ? "Dashboard cannot read this file — expected a Sales vs. Target data file (missing monthly summary sheet like 'JUNE 2026 Summary')."
+          : "Dashboard cannot read this file — expected a Sales vs. Target data file (missing 'Supervisor Summary' or 'Brandwise Performance' sheet).";
+        setError(msg);
+        setData(null);
+        setLoading(false);
+        return;
+      }
+
+      const svSummaryName = names.find(n => /supervisor\s+summary/i.test(n))!;
+      const brandwiseName = names.find(n => /brandwise\s+perf/i.test(n))!;
+
+      // Step 2: parse ONLY the 3 needed sheets (skips all other sheets entirely)
+      const wb = XLSX.read(buffer, {
+        type: "array",
+        cellDates: false,
+        raw: false,
+        sheets: [summaryTab, svSummaryName, brandwiseName],
+      });
 
       const validation = validateWorkbook(wb);
       if (!validation.valid) {
@@ -375,7 +407,9 @@ export function useExcelData(): UseExcelDataResult {
       const parsed = parseWorkbook(wb, validation.summaryTab);
       setData(parsed);
       setError(null);
-      saveToStorage(parsed, file.name);
+
+      // Save to storage after UI updates
+      setTimeout(() => saveToStorage(parsed, file.name), 0);
     } catch {
       setError("Dashboard cannot read this file — expected a Sales vs. Target data file.");
       setData(null);
