@@ -171,13 +171,13 @@ export default function Dashboard() {
   if (!data && !loading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-6 px-6"
-        style={{ background: "linear-gradient(135deg,#1e1b4b 0%,#1e3a5f 60%,#0f172a 100%)" }}>
+        style={{ background: "linear-gradient(135deg,#5c1414 0%,#a83018 50%,#d4700a 100%)" }}>
         <input ref={fileInputRef} type="file" accept=".xlsx,.xls" className="hidden"
           onChange={e => { const f = e.target.files?.[0]; if (f) void loadFile(f); e.target.value = ""; }} />
 
         {/* Logo */}
         <div className="h-16 w-16 rounded-2xl flex items-center justify-center"
-          style={{ background: "linear-gradient(135deg,#6366f1,#3b82f6)", boxShadow: "0 0 28px 4px rgba(99,102,241,0.5)" }}>
+          style={{ background: "linear-gradient(135deg,#f0a000,#c04020)", boxShadow: "0 0 28px 4px rgba(240,160,0,0.5)" }}>
           <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
           </svg>
@@ -187,7 +187,7 @@ export default function Dashboard() {
           <h1 className="text-3xl font-extrabold text-white tracking-tight" style={{ fontFamily:"'Space Grotesk',sans-serif" }}>
             Sales vs. Target Dashboard
           </h1>
-          <p className="text-blue-300 text-sm mt-2">Upload your Excel file to get started</p>
+          <p className="text-amber-200 text-sm mt-2">Upload your Excel file to get started</p>
         </div>
 
         {/* Error from bad file */}
@@ -200,13 +200,13 @@ export default function Dashboard() {
         {/* Drop zone / upload button */}
         <div
           onClick={() => fileInputRef.current?.click()}
-          className="cursor-pointer border-2 border-dashed border-white/25 hover:border-indigo-400/60 rounded-2xl p-10 max-w-md w-full flex flex-col items-center gap-4 transition-colors group"
+          className="cursor-pointer border-2 border-dashed border-white/25 hover:border-amber-400/60 rounded-2xl p-10 max-w-md w-full flex flex-col items-center gap-4 transition-colors group"
           style={{ background: "rgba(255,255,255,0.04)" }}
           onDragOver={e => e.preventDefault()}
           onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) void loadFile(f); }}
         >
-          <div className="h-12 w-12 rounded-xl bg-indigo-500/20 flex items-center justify-center group-hover:bg-indigo-500/30 transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <div className="h-12 w-12 rounded-xl bg-amber-500/20 flex items-center justify-center group-hover:bg-amber-500/30 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
               <polyline points="17 8 12 3 7 8"/>
               <line x1="12" y1="3" x2="12" y2="15"/>
@@ -214,14 +214,14 @@ export default function Dashboard() {
           </div>
           <div className="text-center">
             <p className="text-white font-semibold text-sm">Click to upload or drag &amp; drop</p>
-            <p className="text-slate-400 text-xs mt-1">Excel files only (.xlsx, .xls)</p>
+            <p className="text-orange-200/70 text-xs mt-1">Excel files only (.xlsx, .xls)</p>
           </div>
-          <div className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-colors">
+          <div className="px-5 py-2 rounded-lg bg-amber-700 hover:bg-amber-600 text-white text-sm font-semibold transition-colors">
             Choose File
           </div>
         </div>
 
-        <p className="text-slate-500 text-xs">File is read locally — nothing is uploaded to a server</p>
+        <p className="text-orange-200/50 text-xs">File is read locally — nothing is uploaded to a server</p>
       </div>
     );
   }
@@ -229,10 +229,10 @@ export default function Dashboard() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center"
-        style={{ background: "linear-gradient(135deg,#1e1b4b 0%,#1e3a5f 60%,#0f172a 100%)" }}>
+        style={{ background: "linear-gradient(135deg,#5c1414 0%,#a83018 50%,#d4700a 100%)" }}>
         <div className="text-center space-y-3">
-          <div className="w-8 h-8 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-sm text-blue-300">Reading your file…</p>
+          <div className="w-8 h-8 border-2 border-amber-400 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-sm text-amber-200">Reading your file…</p>
         </div>
       </div>
     );
@@ -339,21 +339,21 @@ export default function Dashboard() {
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             {/* Icon mark */}
             <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-xl flex items-center justify-center flex-shrink-0"
-              style={{ background: "linear-gradient(135deg,#6366f1,#3b82f6)", boxShadow: "0 0 14px 2px rgba(99,102,241,0.45)" }}>
+              style={{ background: "linear-gradient(135deg,#f0a000,#c04020)", boxShadow: "0 0 14px 2px rgba(240,160,0,0.45)" }}>
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
               </svg>
             </div>
             <div className="min-w-0">
               <h1 className="text-base sm:text-2xl font-extrabold tracking-tight leading-tight truncate"
-                style={{ fontFamily: "'Space Grotesk', sans-serif", background: "linear-gradient(90deg,#fff 0%,#bfdbfe 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+                style={{ fontFamily: "'Space Grotesk', sans-serif", background: "linear-gradient(90deg,#fff 0%,#fcd9a0 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
                 Sales vs. Target
               </h1>
               <div className="hidden sm:flex items-center gap-2 mt-0.5">
-                <span className="text-[10px] font-semibold uppercase tracking-widest text-indigo-300 bg-white/10 px-2 py-0.5 rounded-full">Retail Performance</span>
-                <span className="text-xs text-blue-300">{reportDate}</span>
+                <span className="text-[10px] font-semibold uppercase tracking-widest text-amber-200 bg-white/10 px-2 py-0.5 rounded-full">Retail Performance</span>
+                <span className="text-xs text-amber-200">{reportDate}</span>
               </div>
-              <span className="sm:hidden text-[10px] text-blue-300 leading-none">{reportDate}</span>
+              <span className="sm:hidden text-[10px] text-amber-200 leading-none">{reportDate}</span>
             </div>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
