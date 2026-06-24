@@ -1077,12 +1077,45 @@ export default function Dashboard() {
                     cursor={{ fill: "hsl(214 32% 94%)" }}
                   />
                   <Legend
-                    payload={[
-                      { value: "MTD %", type: "square", color: COLORS.blue },
-                      { value: "Projected EOM %", type: "square", color: COLORS.slate },
-                      { value: "Time Gone %", type: "line", color: COLORS.red },
-                    ]}
                     wrapperStyle={{ fontSize: 12 }}
+                    content={() => (
+                      <div className="flex items-center justify-center gap-5 pt-1">
+                        {/* MTD — solid glass bar swatch */}
+                        <div className="flex items-center gap-1.5">
+                          <svg width="16" height="16" viewBox="0 0 16 16">
+                            <defs>
+                              <linearGradient id="leg-mtd" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor={COLORS.green} stopOpacity={0.9} />
+                                <stop offset="100%" stopColor={COLORS.green} stopOpacity={0.65} />
+                              </linearGradient>
+                            </defs>
+                            <rect x="0" y="0" width="16" height="16" rx="3" fill={`url(#leg-mtd)`} />
+                            <rect x="1" y="1" width="14" height="6" rx="2" fill="white" fillOpacity={0.3} />
+                          </svg>
+                          <span className="text-xs text-muted-foreground">MTD %</span>
+                        </div>
+                        {/* Projected EOM — hatched swatch */}
+                        <div className="flex items-center gap-1.5">
+                          <svg width="16" height="16" viewBox="0 0 16 16">
+                            <defs>
+                              <pattern id="leg-hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
+                                <line x1="0" y1="0" x2="0" y2="5" stroke={COLORS.green} strokeWidth="2.5" strokeOpacity="0.55" />
+                              </pattern>
+                            </defs>
+                            <rect x="0" y="0" width="16" height="16" rx="3" fill={`url(#leg-hatch)`} />
+                            <rect x="0" y="0" width="16" height="16" rx="3" fill="none" stroke={COLORS.green} strokeWidth="1.5" strokeOpacity={0.75} />
+                          </svg>
+                          <span className="text-xs text-muted-foreground">Projected EOM %</span>
+                        </div>
+                        {/* Time Gone — dashed red line */}
+                        <div className="flex items-center gap-1.5">
+                          <svg width="20" height="16" viewBox="0 0 20 16">
+                            <line x1="0" y1="8" x2="20" y2="8" stroke={COLORS.red} strokeWidth="2" strokeDasharray="5 3" />
+                          </svg>
+                          <span className="text-xs text-muted-foreground">Time Gone %</span>
+                        </div>
+                      </div>
+                    )}
                   />
                   <ReferenceLine
                     y={timeGonePct}
