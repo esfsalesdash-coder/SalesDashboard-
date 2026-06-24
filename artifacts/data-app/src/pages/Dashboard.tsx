@@ -1165,27 +1165,27 @@ export default function Dashboard() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
-                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Supervisor</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Target (AED)</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">MTD Sales (AED)</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Balance (AED)</th>
-                      <th className="text-center px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">% Achieved</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Projected EOM</th>
-                      <th className="text-center px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Progress</th>
+                      <th className="text-left px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Supervisor</th>
+                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Target (AED)</th>
+                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">MTD Sales (AED)</th>
+                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Balance (AED)</th>
+                      <th className="text-center px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">% Achieved</th>
+                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Projected EOM</th>
+                      <th className="text-center px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Progress</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/40">
                     {[...supervisorWithProj].sort((a, b) => b.pct - a.pct).map((sv, i) => (
                       <tr key={sv.name} className={i % 2 === 0 ? "bg-card hover:bg-blue-50/40 transition-colors" : "bg-muted/40 hover:bg-blue-50/60 transition-colors"}>
-                        <td className="px-5 py-3 font-medium text-foreground">{sv.name}</td>
-                        <td className="px-5 py-3 text-right text-foreground">{fmtFull(sv.target)}</td>
-                        <td className="px-5 py-3 text-right text-foreground">{fmtFull(sv.mtd)}</td>
-                        <td className="px-5 py-3 text-right text-amber-600">{fmtFull(bal(sv.target, sv.mtd))}</td>
-                        <td className={`px-5 py-3 text-center font-bold ${pctColor(sv.pct)}`}>{sv.pct.toFixed(1)}%</td>
-                        <td className={`px-5 py-3 text-right font-semibold ${sv.proj >= 100 ? "text-emerald-600" : sv.proj >= 80 ? "text-amber-600" : "text-red-600"}`}>
+                        <td className="px-3 py-2.5 font-medium text-foreground">{sv.name}</td>
+                        <td className="px-3 py-2.5 text-right text-foreground">{fmtFull(sv.target)}</td>
+                        <td className="px-3 py-2.5 text-right text-foreground">{fmtFull(sv.mtd)}</td>
+                        <td className="px-3 py-2.5 text-right text-amber-600">{fmtFull(bal(sv.target, sv.mtd))}</td>
+                        <td className={`px-3 py-2.5 text-center font-bold ${pctColor(sv.pct)}`}>{sv.pct.toFixed(1)}%</td>
+                        <td className={`px-3 py-2.5 text-right font-semibold ${sv.proj >= 100 ? "text-emerald-600" : sv.proj >= 80 ? "text-amber-600" : "text-red-600"}`}>
                           {sv.proj.toFixed(1)}%
                         </td>
-                        <td className="px-5 py-3">
+                        <td className="px-3 py-2.5">
                           <div className="flex justify-center">
                             <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
                               <div className={`h-full rounded-full ${pctBg(sv.pct)}`} style={{ width: `${Math.min(sv.pct, 100)}%` }} />
@@ -1197,16 +1197,16 @@ export default function Dashboard() {
                   </tbody>
                   <tfoot className="border-t border-border">
                     <tr className="bg-muted/50 font-semibold">
-                      <td className="px-5 py-3 text-foreground">Total</td>
-                      <td className="px-5 py-3 text-right text-foreground">{fmtFull(overallKPIs.totalTarget)}</td>
-                      <td className="px-5 py-3 text-right text-blue-600">{fmtFull(overallKPIs.totalMTD)}</td>
-                      <td className="px-5 py-3 text-right text-amber-600">
+                      <td className="px-3 py-2.5 text-foreground">Total</td>
+                      <td className="px-3 py-2.5 text-right text-foreground">{fmtFull(overallKPIs.totalTarget)}</td>
+                      <td className="px-3 py-2.5 text-right text-blue-600">{fmtFull(overallKPIs.totalMTD)}</td>
+                      <td className="px-3 py-2.5 text-right text-amber-600">
                         {fmtFull(bal(overallKPIs.totalTarget, overallKPIs.totalMTD))}
                       </td>
-                      <td className={`px-5 py-3 text-center font-bold ${pctColor(overallKPIs.achievementPct)}`}>
+                      <td className={`px-3 py-2.5 text-center font-bold ${pctColor(overallKPIs.achievementPct)}`}>
                         {overallKPIs.achievementPct.toFixed(1)}%
                       </td>
-                      <td className={`px-5 py-3 text-right font-bold ${projectedPct >= 100 ? "text-emerald-600" : projectedPct >= 80 ? "text-amber-600" : "text-red-600"}`}>
+                      <td className={`px-3 py-2.5 text-right font-bold ${projectedPct >= 100 ? "text-emerald-600" : projectedPct >= 80 ? "text-amber-600" : "text-red-600"}`}>
                         {projectedPct.toFixed(1)}%
                       </td>
                       <td />
@@ -1317,12 +1317,12 @@ export default function Dashboard() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
-                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Account Executive</th>
-                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Supervisor</th>
-                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Zone</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Target (AED)</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">MTD Sales (AED)</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">
+                      <th className="text-left px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Account Executive</th>
+                      <th className="text-left px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Supervisor</th>
+                      <th className="text-left px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Zone</th>
+                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Target (AED)</th>
+                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">MTD Sales (AED)</th>
+                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">
                         {execFilter === "All" ? (
                           <button
                             onClick={() => setExecPctSort(d => d === "desc" ? "asc" : "desc")}
@@ -1348,14 +1348,14 @@ export default function Dashboard() {
                         : b.mtd - a.mtd
                     ).map((ex, i) => (
                       <tr key={i} className={i % 2 === 0 ? "bg-card hover:bg-blue-50/40 transition-colors" : "bg-muted/40 hover:bg-blue-50/60 transition-colors"}>
-                        <td className="px-5 py-3 font-medium text-foreground">{ex.name}</td>
-                        <td className="px-5 py-3 text-muted-foreground">{ex.supervisor}</td>
-                        <td className="px-5 py-3 text-muted-foreground">{ex.zone}</td>
-                        <td className="px-5 py-3 text-right text-foreground">{ex.target > 0 ? fmtFull(ex.target) : "—"}</td>
-                        <td className={`px-5 py-3 text-right font-medium ${ex.mtd < 0 ? "text-red-600" : "text-foreground"}`}>
+                        <td className="px-3 py-2.5 font-medium text-foreground">{ex.name}</td>
+                        <td className="px-3 py-2.5 text-muted-foreground">{ex.supervisor}</td>
+                        <td className="px-3 py-2.5 text-muted-foreground">{ex.zone}</td>
+                        <td className="px-3 py-2.5 text-right text-foreground">{ex.target > 0 ? fmtFull(ex.target) : "—"}</td>
+                        <td className={`px-3 py-2.5 text-right font-medium ${ex.mtd < 0 ? "text-red-600" : "text-foreground"}`}>
                           {fmtFull(ex.mtd)}
                         </td>
-                        <td className={`px-5 py-3 text-right font-bold ${ex.target === 0 ? "text-muted-foreground" : pctColor(ex.pct)}`}>
+                        <td className={`px-3 py-2.5 text-right font-bold ${ex.target === 0 ? "text-muted-foreground" : pctColor(ex.pct)}`}>
                           {ex.target === 0 ? "—" : `${ex.pct.toFixed(1)}%`}
                         </td>
                       </tr>
@@ -1363,10 +1363,10 @@ export default function Dashboard() {
                   </tbody>
                   <tfoot className="border-t border-border">
                     <tr className="bg-muted/50 font-semibold">
-                      <td className="px-5 py-3 text-foreground" colSpan={3}>Total</td>
-                      <td className="px-5 py-3 text-right text-foreground">{fmtFull(groupExecs.reduce((s, d) => s + d.target, 0))}</td>
-                      <td className="px-5 py-3 text-right text-blue-600">{fmtFull(groupExecs.reduce((s, d) => s + d.mtd, 0))}</td>
-                      <td className="px-5 py-3 text-right font-bold text-foreground">
+                      <td className="px-3 py-2.5 text-foreground" colSpan={3}>Total</td>
+                      <td className="px-3 py-2.5 text-right text-foreground">{fmtFull(groupExecs.reduce((s, d) => s + d.target, 0))}</td>
+                      <td className="px-3 py-2.5 text-right text-blue-600">{fmtFull(groupExecs.reduce((s, d) => s + d.mtd, 0))}</td>
+                      <td className="px-3 py-2.5 text-right font-bold text-foreground">
                         {(() => {
                           const t = groupExecs.reduce((s, d) => s + d.target, 0);
                           const m = groupExecs.reduce((s, d) => s + d.mtd, 0);
@@ -1510,23 +1510,23 @@ export default function Dashboard() {
                 <table className="w-full text-sm min-w-[680px]">
                   <thead>
                     <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
-                      <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Manager</th>
-                      <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Supervisor</th>
-                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Indomie Target (AED)</th>
-                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Other Brands Target (AED)</th>
-                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Total Target (AED)</th>
-                      <th className="text-center px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Indomie %</th>
+                      <th className="text-left px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Manager</th>
+                      <th className="text-left px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Supervisor</th>
+                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Indomie Target (AED)</th>
+                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Other Brands Target (AED)</th>
+                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Total Target (AED)</th>
+                      <th className="text-center px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Indomie %</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/40">
                     {supervisorBrandTargetSplit.map((sv, i) => (
                       <tr key={sv.name} className={i % 2 === 0 ? "bg-card hover:bg-blue-50/40 transition-colors" : "bg-muted/40 hover:bg-blue-50/60 transition-colors"}>
-                        <td className="px-4 py-3 text-xs font-medium text-muted-foreground whitespace-nowrap">{sv.manager}</td>
-                        <td className="px-4 py-3 font-medium text-foreground whitespace-nowrap">{sv.name}</td>
-                        <td className="px-4 py-3 text-right text-blue-600 whitespace-nowrap">{fmtFull(sv.indomie)}</td>
-                        <td className="px-4 py-3 text-right text-purple-600 whitespace-nowrap">{fmtFull(sv.other)}</td>
-                        <td className="px-4 py-3 text-right font-medium text-foreground whitespace-nowrap">{fmtFull(sv.total)}</td>
-                        <td className="px-4 py-3 text-center text-muted-foreground whitespace-nowrap">
+                        <td className="px-3 py-2.5 text-xs font-medium text-muted-foreground whitespace-nowrap">{sv.manager}</td>
+                        <td className="px-3 py-2.5 font-medium text-foreground whitespace-nowrap">{sv.name}</td>
+                        <td className="px-3 py-2.5 text-right text-blue-600 whitespace-nowrap">{fmtFull(sv.indomie)}</td>
+                        <td className="px-3 py-2.5 text-right text-purple-600 whitespace-nowrap">{fmtFull(sv.other)}</td>
+                        <td className="px-3 py-2.5 text-right font-medium text-foreground whitespace-nowrap">{fmtFull(sv.total)}</td>
+                        <td className="px-3 py-2.5 text-center text-muted-foreground whitespace-nowrap">
                           {sv.total > 0 ? `${((sv.indomie / sv.total) * 100).toFixed(0)}%` : "—"}
                         </td>
                       </tr>
@@ -1534,17 +1534,17 @@ export default function Dashboard() {
                   </tbody>
                   <tfoot className="border-t border-border">
                     <tr className="bg-muted/50 font-semibold">
-                      <td className="px-4 py-3 text-foreground whitespace-nowrap" colSpan={2}>Total</td>
-                      <td className="px-4 py-3 text-right text-blue-600 whitespace-nowrap">
+                      <td className="px-3 py-2.5 text-foreground whitespace-nowrap" colSpan={2}>Total</td>
+                      <td className="px-3 py-2.5 text-right text-blue-600 whitespace-nowrap">
                         {fmtFull(supervisorBrandTargetSplit.reduce((s, d) => s + d.indomie, 0))}
                       </td>
-                      <td className="px-4 py-3 text-right text-purple-600 whitespace-nowrap">
+                      <td className="px-3 py-2.5 text-right text-purple-600 whitespace-nowrap">
                         {fmtFull(supervisorBrandTargetSplit.reduce((s, d) => s + d.other, 0))}
                       </td>
-                      <td className="px-4 py-3 text-right text-foreground whitespace-nowrap">
+                      <td className="px-3 py-2.5 text-right text-foreground whitespace-nowrap">
                         {fmtFull(supervisorBrandTargetSplit.reduce((s, d) => s + d.total, 0))}
                       </td>
-                      <td className="px-4 py-3 text-center text-muted-foreground whitespace-nowrap">
+                      <td className="px-3 py-2.5 text-center text-muted-foreground whitespace-nowrap">
                         {(() => {
                           const ti = supervisorBrandTargetSplit.reduce((s, d) => s + d.indomie, 0);
                           const tt = supervisorBrandTargetSplit.reduce((s, d) => s + d.total, 0);
@@ -1702,12 +1702,12 @@ export default function Dashboard() {
                       </colgroup>
                       <thead>
                         <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
-                          <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Brand</th>
-                          <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Principal</th>
-                          <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Target</th>
-                          <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">MTD Sales</th>
-                          <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">% Achieved</th>
-                          <th className="text-center px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Progress</th>
+                          <th className="text-left px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Brand</th>
+                          <th className="text-left px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Principal</th>
+                          <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Target</th>
+                          <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">MTD Sales</th>
+                          <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">% Achieved</th>
+                          <th className="text-center px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Progress</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border/40">
@@ -1719,18 +1719,18 @@ export default function Dashboard() {
                           </tr>
                         ) : filtered.map((br, i) => (
                           <tr key={br.brand} className={i % 2 === 0 ? "bg-card hover:bg-blue-50/40 transition-colors" : "bg-muted/40 hover:bg-blue-50/60 transition-colors"}>
-                            <td className="px-5 py-3 font-medium text-foreground">{br.brand}</td>
-                            <td className="px-5 py-3 text-muted-foreground">{br.supplier}</td>
-                            <td className="px-5 py-3 text-right text-foreground">
+                            <td className="px-3 py-2.5 font-medium text-foreground">{br.brand}</td>
+                            <td className="px-3 py-2.5 text-muted-foreground">{br.supplier}</td>
+                            <td className="px-3 py-2.5 text-right text-foreground">
                               {br.target > 0 ? fmtFull(br.target) : "—"}
                             </td>
-                            <td className={`px-5 py-3 text-right font-medium ${br.mtd < 0 ? "text-red-600" : "text-foreground"}`}>
+                            <td className={`px-3 py-2.5 text-right font-medium ${br.mtd < 0 ? "text-red-600" : "text-foreground"}`}>
                               {fmtFull(br.mtd)}
                             </td>
-                            <td className={`px-5 py-3 text-right font-bold ${br.target > 0 ? pctColor(br.pct ?? 0) : "text-muted-foreground"}`}>
+                            <td className={`px-3 py-2.5 text-right font-bold ${br.target > 0 ? pctColor(br.pct ?? 0) : "text-muted-foreground"}`}>
                               {br.target > 0 ? `${(br.pct ?? 0).toFixed(1)}%` : "—"}
                             </td>
-                            <td className="px-5 py-3">
+                            <td className="px-3 py-2.5">
                               <div className="flex justify-center">
                                 {br.target > 0 && (br.pct ?? 0) >= 0 ? (
                                   <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
@@ -1969,13 +1969,13 @@ export default function Dashboard() {
                   </colgroup>
                   <thead>
                     <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
-                      <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">KAM</th>
-                      <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">KAE</th>
-                      <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Customer Group</th>
-                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Target (AED)</th>
-                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">MTD Sales (AED)</th>
-                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Balance (AED)</th>
-                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">% Ach</th>
+                      <th className="text-left px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">KAM</th>
+                      <th className="text-left px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">KAE</th>
+                      <th className="text-left px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Customer Group</th>
+                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Target (AED)</th>
+                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">MTD Sales (AED)</th>
+                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Balance (AED)</th>
+                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">% Ach</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/40">
@@ -1985,32 +1985,32 @@ export default function Dashboard() {
                       return [
                         ...kaes.map((ka: KeyAccountRow, i: number) => (
                           <tr key={ka.manager} className={i % 2 === 0 ? "bg-card hover:bg-blue-50/40 transition-colors" : "bg-muted/40 hover:bg-blue-50/60 transition-colors"}>
-                            <td className="px-4 py-3 text-xs text-muted-foreground">{i === 0 ? kamName : ""}</td>
-                            <td className="px-4 py-3 font-medium text-foreground">{ka.manager}</td>
-                            <td className="px-4 py-3 text-muted-foreground text-xs leading-relaxed">{ka.group}</td>
-                            <td className="px-4 py-3 text-right text-foreground">{fmtFull(ka.target)}</td>
-                            <td className="px-4 py-3 text-right text-foreground">{fmtFull(ka.mtd)}</td>
-                            <td className="px-4 py-3 text-right text-amber-600">{fmtFull(bal(ka.target, ka.mtd))}</td>
-                            <td className={`px-4 py-3 text-right font-bold ${pctColor(ka.pct)}`}>{ka.pct.toFixed(1)}%</td>
+                            <td className="px-3 py-2.5 text-xs text-muted-foreground">{i === 0 ? kamName : ""}</td>
+                            <td className="px-3 py-2.5 font-medium text-foreground">{ka.manager}</td>
+                            <td className="px-3 py-2.5 text-muted-foreground text-xs leading-relaxed">{ka.group}</td>
+                            <td className="px-3 py-2.5 text-right text-foreground">{fmtFull(ka.target)}</td>
+                            <td className="px-3 py-2.5 text-right text-foreground">{fmtFull(ka.mtd)}</td>
+                            <td className="px-3 py-2.5 text-right text-amber-600">{fmtFull(bal(ka.target, ka.mtd))}</td>
+                            <td className={`px-3 py-2.5 text-right font-bold ${pctColor(ka.pct)}`}>{ka.pct.toFixed(1)}%</td>
                           </tr>
                         )),
                         <tr key={`${kamName}-total`} className="bg-blue-50 font-semibold border-t border-border">
-                          <td className="px-4 py-2.5 text-foreground text-xs" colSpan={3}>{kamName} Total</td>
-                          <td className="px-4 py-2.5 text-right text-foreground">{fmtFull(kamTotals.target)}</td>
-                          <td className="px-4 py-2.5 text-right text-blue-600">{fmtFull(kamTotals.mtd)}</td>
-                          <td className="px-4 py-2.5 text-right text-amber-600">{fmtFull(bal(kamTotals.target, kamTotals.mtd))}</td>
-                          <td className={`px-4 py-2.5 text-right font-bold ${pctColor(kamTotals.pct)}`}>{kamTotals.pct.toFixed(1)}%</td>
+                          <td className="px-3 py-2 text-foreground text-xs" colSpan={3}>{kamName} Total</td>
+                          <td className="px-3 py-2 text-right text-foreground">{fmtFull(kamTotals.target)}</td>
+                          <td className="px-3 py-2 text-right text-blue-600">{fmtFull(kamTotals.mtd)}</td>
+                          <td className="px-3 py-2 text-right text-amber-600">{fmtFull(bal(kamTotals.target, kamTotals.mtd))}</td>
+                          <td className={`px-3 py-2 text-right font-bold ${pctColor(kamTotals.pct)}`}>{kamTotals.pct.toFixed(1)}%</td>
                         </tr>,
                       ];
                     })}
                   </tbody>
                   <tfoot className="border-t-2 border-border">
                     <tr className="bg-blue-100 font-semibold">
-                      <td className="px-4 py-3 text-foreground" colSpan={3}>Grand Total</td>
-                      <td className="px-4 py-3 text-right text-foreground">{fmtFull(kaTotalTarget)}</td>
-                      <td className="px-4 py-3 text-right text-blue-600">{fmtFull(kaTotalMTD)}</td>
-                      <td className="px-4 py-3 text-right text-amber-600">{fmtFull(kaTotalBal)}</td>
-                      <td className={`px-4 py-3 text-right font-bold ${pctColor(kaTotalPct)}`}>
+                      <td className="px-3 py-2.5 text-foreground" colSpan={3}>Grand Total</td>
+                      <td className="px-3 py-2.5 text-right text-foreground">{fmtFull(kaTotalTarget)}</td>
+                      <td className="px-3 py-2.5 text-right text-blue-600">{fmtFull(kaTotalMTD)}</td>
+                      <td className="px-3 py-2.5 text-right text-amber-600">{fmtFull(kaTotalBal)}</td>
+                      <td className={`px-3 py-2.5 text-right font-bold ${pctColor(kaTotalPct)}`}>
                         {kaTotalPct.toFixed(1)}%
                       </td>
                     </tr>
