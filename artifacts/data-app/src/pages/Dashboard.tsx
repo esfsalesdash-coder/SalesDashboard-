@@ -531,16 +531,16 @@ export default function Dashboard() {
       </div>
 
       {/* ─── DESKTOP TAB STRIP (sm+) ─── */}
-      <div className="hidden sm:block border-b border-border bg-white shadow-sm">
+      <div className="hidden sm:block border-b border-slate-200 bg-slate-50 sticky top-0 z-30 shadow-sm">
         <div className="max-w-[1400px] mx-auto px-6 flex">
           {tabs.map(t => (
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap ${
+              className={`px-5 py-3.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                 activeTab === t.id
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
+                  ? "border-primary text-primary bg-white"
+                  : "border-transparent text-slate-500 hover:text-slate-800 hover:bg-white/70"
               }`}
             >
               {tabIcons[t.id]}
