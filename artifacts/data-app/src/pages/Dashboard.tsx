@@ -1115,9 +1115,9 @@ export default function Dashboard() {
                       <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Target (AED)</th>
                       <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">MTD Sales (AED)</th>
                       <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Balance (AED)</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">% Achieved</th>
+                      <th className="text-center px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">% Achieved</th>
                       <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Projected EOM</th>
-                      <th className="px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Progress</th>
+                      <th className="text-center px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Progress</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/40">
@@ -1127,13 +1127,15 @@ export default function Dashboard() {
                         <td className="px-5 py-3 text-right text-foreground">{fmtFull(sv.target)}</td>
                         <td className="px-5 py-3 text-right text-foreground">{fmtFull(sv.mtd)}</td>
                         <td className="px-5 py-3 text-right text-amber-600">{fmtFull(bal(sv.target, sv.mtd))}</td>
-                        <td className={`px-5 py-3 text-right font-bold ${pctColor(sv.pct)}`}>{sv.pct.toFixed(1)}%</td>
+                        <td className={`px-5 py-3 text-center font-bold ${pctColor(sv.pct)}`}>{sv.pct.toFixed(1)}%</td>
                         <td className={`px-5 py-3 text-right font-semibold ${sv.proj >= 100 ? "text-emerald-600" : sv.proj >= 80 ? "text-amber-600" : "text-red-600"}`}>
                           {sv.proj.toFixed(1)}%
                         </td>
                         <td className="px-5 py-3">
-                          <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
-                            <div className={`h-full rounded-full ${pctBg(sv.pct)}`} style={{ width: `${Math.min(sv.pct, 100)}%` }} />
+                          <div className="flex justify-center">
+                            <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
+                              <div className={`h-full rounded-full ${pctBg(sv.pct)}`} style={{ width: `${Math.min(sv.pct, 100)}%` }} />
+                            </div>
                           </div>
                         </td>
                       </tr>
@@ -1147,7 +1149,7 @@ export default function Dashboard() {
                       <td className="px-5 py-3 text-right text-amber-600">
                         {fmtFull(bal(overallKPIs.totalTarget, overallKPIs.totalMTD))}
                       </td>
-                      <td className={`px-5 py-3 text-right font-bold ${pctColor(overallKPIs.achievementPct)}`}>
+                      <td className={`px-5 py-3 text-center font-bold ${pctColor(overallKPIs.achievementPct)}`}>
                         {overallKPIs.achievementPct.toFixed(1)}%
                       </td>
                       <td className={`px-5 py-3 text-right font-bold ${projectedPct >= 100 ? "text-emerald-600" : projectedPct >= 80 ? "text-amber-600" : "text-red-600"}`}>
