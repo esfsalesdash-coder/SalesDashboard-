@@ -587,9 +587,10 @@ export default function Dashboard() {
               onClick={() => setActiveTab(t.id)}
               className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === t.id
-                  ? "bg-primary text-primary-foreground shadow-sm"
+                  ? "text-white shadow-sm"
                   : "bg-muted text-muted-foreground hover:text-foreground"
               }`}
+              style={activeTab === t.id ? { background: "linear-gradient(135deg,#8b2020,#c04020 50%,#e89010)" } : undefined}
             >
               <span className="flex-shrink-0">{tabIcons[t.id]}</span>
               <span className="truncate">{t.short}</span>
@@ -607,9 +608,10 @@ export default function Dashboard() {
               onClick={() => setActiveTab(t.id)}
               className={`px-5 py-3.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                 activeTab === t.id
-                  ? "border-primary text-primary bg-white"
+                  ? "border-transparent text-amber-700 bg-white"
                   : "border-transparent text-slate-500 hover:text-slate-800 hover:bg-white/70"
               }`}
+              style={activeTab === t.id ? { borderBottomColor: "#c04020", borderBottomWidth: "2px" } : undefined}
             >
               {tabIcons[t.id]}
               {t.label}
