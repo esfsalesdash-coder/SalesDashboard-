@@ -1635,7 +1635,15 @@ export default function Dashboard() {
                     <span className="text-xs text-muted-foreground">{filtered.length} brand{filtered.length !== 1 ? "s" : ""}</span>
                   </div>
                   <div className="table-scroll-wrap">
-                    <table className="w-full text-sm">
+                    <table className="w-full text-sm table-fixed">
+                      <colgroup>
+                        <col className="w-48" />
+                        <col className="w-36" />
+                        <col className="w-28" />
+                        <col className="w-28" />
+                        <col className="w-28" />
+                        <col />
+                      </colgroup>
                       <thead>
                         <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
                           <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Brand</th>
@@ -1667,13 +1675,15 @@ export default function Dashboard() {
                               {br.target > 0 ? `${(br.pct ?? 0).toFixed(1)}%` : "—"}
                             </td>
                             <td className="px-5 py-3">
-                              {br.target > 0 && (br.pct ?? 0) >= 0 && (
-                                <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
+                              {br.target > 0 && (br.pct ?? 0) >= 0 ? (
+                                <div className="h-2 bg-muted rounded-full overflow-hidden w-full">
                                   <div
                                     className={`h-full rounded-full ${pctBg(br.pct ?? 0)}`}
                                     style={{ width: `${Math.min(br.pct ?? 0, 100)}%` }}
                                   />
                                 </div>
+                              ) : (
+                                <div className="h-2 w-full" />
                               )}
                             </td>
                           </tr>
