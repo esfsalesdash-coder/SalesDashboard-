@@ -74,6 +74,24 @@ const GlassBar = ({ x = 0, y = 0, width = 0, height = 0, fill = "#6366f1" }: Gla
   );
 };
 
+const HatchBar = (props: any) => {
+  const { x, y, width, height, fill } = props;
+  if (!width || !height || height <= 0) return null;
+  const pid = `hatch-${Math.round(x)}-${Math.round(y)}`;
+  const r = Math.min(4, width / 2, height / 2);
+  return (
+    <g>
+      <defs>
+        <pattern id={pid} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="5" stroke={fill} strokeWidth="2.5" strokeOpacity="0.55" />
+        </pattern>
+      </defs>
+      <rect x={x} y={y} width={width} height={height} fill={`url(#${pid})`} rx={r} ry={r} />
+      <rect x={x} y={y} width={width} height={height} fill="none" stroke={fill} strokeWidth={1.5} rx={r} ry={r} strokeOpacity={0.75} />
+    </g>
+  );
+};
+
 interface TooltipProps {
   active?: boolean;
   payload?: Array<{ name: string; value: number; color: string }>;
@@ -1081,7 +1099,7 @@ export default function Dashboard() {
                       />
                     ))}
                   </Bar>
-                  <Bar dataKey="proj" name="Projected EOM %" opacity={0.55} shape={<GlassBar />}>
+                  <Bar dataKey="proj" name="Projected EOM %" shape={<HatchBar />}>
                     {[...supervisorWithProj].sort((a, b) => b.pct - a.pct).map(entry => (
                       <Cell
                         key={entry.name}
