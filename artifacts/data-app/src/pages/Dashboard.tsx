@@ -1957,10 +1957,10 @@ export default function Dashboard() {
                 </div>
               </div>
               <div className="table-scroll-wrap">
-                <table className="w-full text-sm table-fixed min-w-[972px]">
+                <table className="w-full text-sm table-fixed min-w-[940px]">
                   <colgroup>
-                    <col className="w-28" />
                     <col className="w-24" />
+                    <col className="w-20" />
                     <col style={{ width: "240px" }} />
                     <col className="w-36" />
                     <col className="w-36" />
