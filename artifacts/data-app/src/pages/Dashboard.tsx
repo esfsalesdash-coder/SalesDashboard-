@@ -430,14 +430,68 @@ export default function Dashboard() {
       {(() => {
         if (!dataDate || staleAlertDismissed) return null;
         const today = new Date();
-        // Compare calendar days only (strip time)
         const todayDay  = new Date(today.getFullYear(), today.getMonth(), today.getDate());
         const dataDay   = new Date(dataDate.getFullYear(), dataDate.getMonth(), dataDate.getDate());
         const daysOld   = Math.floor((todayDay.getTime() - dataDay.getTime()) / 86_400_000);
-        if (daysOld <= 1) return null; // same day or 1 day behind — no alert
-        const dateLabel = dataDate.toLocaleString("en-US", { day: "numeric", month: "long", year: "numeric" });
-        const ageLabel  = daysOld === 1 ? "1 day" : daysOld < 30 ? `${daysOld} days`
-          : daysOld < 60 ? "1 month" : `${Math.floor(daysOld / 30)} months`;
+        if (daysOld <= 1) return null;
+
+        const monthLabel = dataDate.toLocaleString("en-US", { month: "long", year: "numeric" });
+        const dateLabel  = dataDate.toLocaleString("en-US", { day: "numeric", month: "long", year: "numeric" });
+        const ageLabel   = daysOld < 30 ? `${daysOld} days` : daysOld < 60 ? "1 month" : `${Math.floor(daysOld / 30)} months`;
+
+        // Closed month = data is from a previous calendar month
+        const isClosedMonth =
+          dataDate.getFullYear() < today.getFullYear() ||
+          (dataDate.getFullYear() === today.getFullYear() && dataDate.getMonth() < today.getMonth());
+
+        if (isClosedMonth) {
+          const ach        = overallKPIs.achievementPct;
+          const achieved   = ach >= 100;
+          const nearMiss   = ach >= 95 && ach < 100;
+          const gapAed     = fmt(Math.abs(overallKPIs.totalTarget - overallKPIs.totalMTD));
+
+          const bannerBg   = achieved ? "bg-emerald-50 border-emerald-200"  : nearMiss ? "bg-amber-50 border-amber-200"  : "bg-red-50 border-red-200";
+          const iconRing   = achieved ? "bg-emerald-100 border-emerald-300" : nearMiss ? "bg-amber-100 border-amber-300" : "bg-red-100 border-red-300";
+          const iconColor  = achieved ? "text-emerald-600"  : nearMiss ? "text-amber-600"  : "text-red-600";
+          const titleColor = achieved ? "text-emerald-800"  : nearMiss ? "text-amber-800"  : "text-red-800";
+          const bodyColor  = achieved ? "text-emerald-700"  : nearMiss ? "text-amber-700"  : "text-red-700";
+          const dismissColor = achieved ? "text-emerald-400 hover:text-emerald-600" : nearMiss ? "text-amber-400 hover:text-amber-600" : "text-red-400 hover:text-red-600";
+
+          const title = achieved
+            ? `${monthLabel} — Month Closed · Target Achieved ✓`
+            : nearMiss
+            ? `${monthLabel} — Month Closed · Target Narrowly Missed`
+            : `${monthLabel} — Month Closed · Below Target`;
+
+          const body = achieved
+            ? `Final result: ${ach.toFixed(1)}% achieved — AED ${fmt(overallKPIs.totalMTD)} delivered against AED ${fmt(overallKPIs.totalTarget)} target. Strong month for the team.`
+            : nearMiss
+            ? `Final result: ${ach.toFixed(1)}% achieved — AED ${gapAed} short of the AED ${fmt(overallKPIs.totalTarget)} target. Close, but a gap to close next month.`
+            : `Final result: ${ach.toFixed(1)}% achieved — AED ${gapAed} gap against AED ${fmt(overallKPIs.totalTarget)} target. This month is now closed; focus on recovery in the current period.`;
+
+          const icon = achieved
+            ? <svg xmlns="http://www.w3.org/2000/svg" className={`h-4 w-4 ${iconColor}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            : <svg xmlns="http://www.w3.org/2000/svg" className={`h-4 w-4 ${iconColor}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>;
+
+          return (
+            <div className={`${bannerBg} border-b`}>
+              <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-3 flex items-start gap-3">
+                <div className="flex-shrink-0 mt-0.5">
+                  <div className={`h-8 w-8 rounded-full ${iconRing} border flex items-center justify-center`}>{icon}</div>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className={`text-sm font-semibold ${titleColor}`}>{title}</p>
+                  <p className={`text-xs ${bodyColor} mt-0.5 leading-snug`}>{body}</p>
+                </div>
+                <button onClick={() => setStaleAlertDismissed(true)} className={`flex-shrink-0 ${dismissColor} transition-colors mt-0.5`} aria-label="Dismiss">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+          );
+        }
+
+        // Current month but stale — original warning
         return (
           <div className="bg-amber-50 border-b border-amber-200">
             <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-3 flex items-start gap-3">
@@ -454,11 +508,7 @@ export default function Dashboard() {
                   This report is <strong>{ageLabel} old</strong>. Targets accumulate over time, so achievement percentages and gap-vs-target figures will appear worse than actual performance at that date. Upload the latest file for accurate insights.
                 </p>
               </div>
-              <button
-                onClick={() => setStaleAlertDismissed(true)}
-                className="flex-shrink-0 text-amber-500 hover:text-amber-700 transition-colors mt-0.5"
-                aria-label="Dismiss"
-              >
+              <button onClick={() => setStaleAlertDismissed(true)} className="flex-shrink-0 text-amber-500 hover:text-amber-700 transition-colors mt-0.5" aria-label="Dismiss">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               </button>
             </div>
