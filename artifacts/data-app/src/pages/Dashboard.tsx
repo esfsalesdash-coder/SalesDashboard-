@@ -1163,15 +1163,18 @@ export default function Dashboard() {
               </div>
               <div className="table-scroll-wrap">
                 <table className="w-full text-sm">
+                  <colgroup>
+                    <col /><col /><col /><col /><col /><col /><col style={{ width: "99%" }} />
+                  </colgroup>
                   <thead>
                     <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
-                      <th className="text-left px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Supervisor</th>
-                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Target (AED)</th>
-                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">MTD Sales (AED)</th>
-                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Balance (AED)</th>
-                      <th className="text-center px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">% Achieved</th>
-                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Projected EOM</th>
-                      <th className="text-center px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Progress</th>
+                      <th className="text-left px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Supervisor</th>
+                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Target (AED)</th>
+                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">MTD Sales (AED)</th>
+                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Balance (AED)</th>
+                      <th className="text-center px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">% Achieved</th>
+                      <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Projected EOM</th>
+                      <th className="text-left px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Progress</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/40">
@@ -1186,10 +1189,8 @@ export default function Dashboard() {
                           {sv.proj.toFixed(1)}%
                         </td>
                         <td className="px-3 py-2.5">
-                          <div className="flex justify-center">
-                            <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
-                              <div className={`h-full rounded-full ${pctBg(sv.pct)}`} style={{ width: `${Math.min(sv.pct, 100)}%` }} />
-                            </div>
+                          <div className="h-2.5 bg-muted rounded-full overflow-hidden w-full min-w-[120px]">
+                            <div className={`h-full rounded-full ${pctBg(sv.pct)}`} style={{ width: `${Math.min(sv.pct, 100)}%` }} />
                           </div>
                         </td>
                       </tr>
@@ -1315,6 +1316,9 @@ export default function Dashboard() {
 
               <div className="table-scroll-wrap">
                 <table className="w-full text-sm">
+                  <colgroup>
+                    <col /><col /><col /><col /><col /><col /><col style={{ width: "99%" }} />
+                  </colgroup>
                   <thead>
                     <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
                       <th className="text-left px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Account Executive</th>
@@ -1337,6 +1341,7 @@ export default function Dashboard() {
                           </button>
                         ) : "% Achieved"}
                       </th>
+                      <th aria-hidden="true" className="px-3 py-2" />
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/40">
@@ -1358,6 +1363,7 @@ export default function Dashboard() {
                         <td className={`px-3 py-2.5 text-right font-bold ${ex.target === 0 ? "text-muted-foreground" : pctColor(ex.pct)}`}>
                           {ex.target === 0 ? "—" : `${ex.pct.toFixed(1)}%`}
                         </td>
+                        <td aria-hidden="true" className="px-3 py-2.5" />
                       </tr>
                     ))}
                   </tbody>
@@ -1373,6 +1379,7 @@ export default function Dashboard() {
                           return t > 0 ? `${(m / t * 100).toFixed(1)}%` : "—";
                         })()}
                       </td>
+                      <td aria-hidden="true" className="px-3 py-2.5" />
                     </tr>
                   </tfoot>
                 </table>
@@ -1508,6 +1515,9 @@ export default function Dashboard() {
               </div>
               <div className="table-scroll-wrap">
                 <table className="w-full text-sm min-w-[680px]">
+                  <colgroup>
+                    <col /><col /><col /><col /><col /><col /><col style={{ width: "99%" }} />
+                  </colgroup>
                   <thead>
                     <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
                       <th className="text-left px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Manager</th>
@@ -1516,6 +1526,7 @@ export default function Dashboard() {
                       <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Other Brands Target (AED)</th>
                       <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Total Target (AED)</th>
                       <th className="text-center px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Indomie %</th>
+                      <th aria-hidden="true" className="px-3 py-2" />
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/40">
@@ -1529,6 +1540,7 @@ export default function Dashboard() {
                         <td className="px-3 py-2.5 text-center text-muted-foreground whitespace-nowrap">
                           {sv.total > 0 ? `${((sv.indomie / sv.total) * 100).toFixed(0)}%` : "—"}
                         </td>
+                        <td aria-hidden="true" className="px-3 py-2.5" />
                       </tr>
                     ))}
                   </tbody>
@@ -1551,6 +1563,7 @@ export default function Dashboard() {
                           return `${((ti / tt) * 100).toFixed(0)}%`;
                         })()}
                       </td>
+                      <td aria-hidden="true" className="px-3 py-2.5" />
                     </tr>
                   </tfoot>
                 </table>
@@ -1691,14 +1704,9 @@ export default function Dashboard() {
                     <span className="text-xs text-muted-foreground">{filtered.length} brand{filtered.length !== 1 ? "s" : ""}</span>
                   </div>
                   <div className="table-scroll-wrap">
-                    <table className="w-full text-sm table-fixed">
+                    <table className="w-full text-sm">
                       <colgroup>
-                        <col style={{ width: "20%" }} />
-                        <col style={{ width: "16%" }} />
-                        <col style={{ width: "16%" }} />
-                        <col style={{ width: "16%" }} />
-                        <col style={{ width: "14%" }} />
-                        <col style={{ width: "18%" }} />
+                        <col /><col /><col /><col /><col /><col style={{ width: "99%" }} />
                       </colgroup>
                       <thead>
                         <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
@@ -1706,8 +1714,8 @@ export default function Dashboard() {
                           <th className="text-left px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Principal</th>
                           <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Target</th>
                           <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">MTD Sales</th>
-                          <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">% Achieved</th>
-                          <th className="text-center px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Progress</th>
+                          <th className="text-right px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">% Achieved</th>
+                          <th className="text-left px-3 py-2 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Progress</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border/40">
@@ -1731,18 +1739,16 @@ export default function Dashboard() {
                               {br.target > 0 ? `${(br.pct ?? 0).toFixed(1)}%` : "—"}
                             </td>
                             <td className="px-3 py-2.5">
-                              <div className="flex justify-center">
-                                {br.target > 0 && (br.pct ?? 0) >= 0 ? (
-                                  <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
-                                    <div
-                                      className={`h-full rounded-full ${pctBg(br.pct ?? 0)}`}
-                                      style={{ width: `${Math.min(br.pct ?? 0, 100)}%` }}
-                                    />
-                                  </div>
-                                ) : (
-                                  <div className="h-2 w-24" />
-                                )}
-                              </div>
+                              {br.target > 0 && (br.pct ?? 0) >= 0 ? (
+                                <div className="h-2.5 bg-muted rounded-full overflow-hidden w-full min-w-[120px]">
+                                  <div
+                                    className={`h-full rounded-full ${pctBg(br.pct ?? 0)}`}
+                                    style={{ width: `${Math.min(br.pct ?? 0, 100)}%` }}
+                                  />
+                                </div>
+                              ) : (
+                                <div className="h-2.5 w-full min-w-[120px]" />
+                              )}
                             </td>
                           </tr>
                         ))}

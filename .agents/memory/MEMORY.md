@@ -1,1 +1,2 @@
 - [Sales dashboard data quirks](sales-dashboard-data.md) — data-app Excel parsing: exclude rollup rows (colA==colB), Richard has null per-supervisor target, company totals come from overallKPIs.
+- [Dashboard table layout](dashboard-table-layout.md) — keep columns tight via auto layout + one 99%-width slack-absorbing column (Progress bar or aria-hidden spacer); never table-fixed/% colgroups.
