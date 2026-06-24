@@ -113,12 +113,12 @@ function CustomTooltip({ active, payload, label }: TooltipProps) {
 }
 
 const KPI_GRAD: Record<string, string> = {
-  indigo:  "from-indigo-500 to-indigo-700",
+  indigo:  "from-amber-500 to-orange-700",
   blue:    "from-blue-500 to-blue-700",
   emerald: "from-emerald-500 to-emerald-700",
   slate:   "from-slate-500 to-slate-700",
   amber:   "from-amber-400 to-orange-600",
-  violet:  "from-violet-500 to-violet-700",
+  violet:  "from-orange-500 to-red-700",
   rose:    "from-rose-500 to-rose-700",
 };
 
@@ -646,15 +646,15 @@ export default function Dashboard() {
                 <span className="text-xs text-muted-foreground">as of {reportDate}</span>
               </div>
               {/* % Achieved */}
-              <div className="bg-card border border-border rounded-xl p-3 sm:p-5 flex flex-col gap-1.5 sm:gap-2 border-l-4 border-l-indigo-500 relative overflow-hidden">
-                <div className="absolute top-2 right-2 sm:top-3 sm:right-3 h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-indigo-50 flex items-center justify-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <div className="bg-card border border-border rounded-xl p-3 sm:p-5 flex flex-col gap-1.5 sm:gap-2 border-l-4 border-l-amber-500 relative overflow-hidden">
+                <div className="absolute top-2 right-2 sm:top-3 sm:right-3 h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-amber-50 flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                 </div>
                 <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">% Achieved</span>
                 <span className={`text-lg sm:text-2xl font-bold leading-tight ${pctColor(overallKPIs.achievementPct)}`}>{overallKPIs.achievementPct.toFixed(1)}%</span>
                 <span className="text-xs text-muted-foreground">vs. {timeGonePct}% time gone</span>
                 <div className="h-1 rounded-full bg-muted overflow-hidden mt-1">
-                  <div className="h-full rounded-full bg-indigo-500" style={{ width: `${Math.min(overallKPIs.achievementPct, 100)}%` }} />
+                  <div className="h-full rounded-full bg-amber-500" style={{ width: `${Math.min(overallKPIs.achievementPct, 100)}%` }} />
                 </div>
               </div>
               {/* Balance to Go */}
@@ -672,9 +672,9 @@ export default function Dashboard() {
             <div className="bg-card border border-border rounded-xl overflow-hidden">
               {/* Section header */}
               <div className="flex items-center justify-between px-5 py-3.5 border-b border-border"
-                style={{ background: "linear-gradient(90deg, #f8faff 0%, #eef2ff 100%)" }}>
+                style={{ background: "linear-gradient(90deg, #fffbf5 0%, #fff3e0 100%)" }}>
                 <div className="flex items-center gap-2">
-                  <div className="h-6 w-6 rounded-md bg-gradient-to-br from-indigo-500 to-indigo-700 shadow-sm flex items-center justify-center">
+                  <div className="h-6 w-6 rounded-md shadow-sm flex items-center justify-center" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                   </div>
                   <h2 className="text-sm font-semibold text-foreground">Month-End Projection</h2>
@@ -803,8 +803,8 @@ export default function Dashboard() {
 
               {/* Supervisor Target vs MTD */}
               <div className="lg:col-span-2 bg-card border border-border rounded-xl overflow-hidden">
-                <div className="px-4 py-3.5 border-b border-border bg-gradient-to-r from-indigo-50 to-blue-50/40 flex items-center gap-2.5">
-                  <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-700 shadow-sm flex items-center justify-center flex-shrink-0">
+                <div className="px-4 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 to-orange-50/40 flex items-center gap-2.5">
+                  <div className="h-7 w-7 rounded-lg shadow-sm flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                   </div>
                   <h2 className="text-sm font-semibold text-foreground tracking-tight">Manager: Target vs MTD Sales</h2>
@@ -827,8 +827,8 @@ export default function Dashboard() {
 
             {/* Achievement % Ranking */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-violet-50 to-purple-50/40 flex items-center gap-2.5">
-                <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-violet-500 to-violet-700 shadow-sm flex items-center justify-center flex-shrink-0">
+              <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 to-orange-50/40 flex items-center gap-2.5">
+                <div className="h-7 w-7 rounded-lg shadow-sm flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                 </div>
                 <h2 className="text-sm font-semibold text-foreground tracking-tight">Achievement % by Supervisor</h2>
@@ -881,7 +881,7 @@ export default function Dashboard() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   {kamData.map((kam, idx) => {
                     const isOnPace = kam.pct >= timeGonePct;
-                    const avatarGrads = ["from-violet-500 to-purple-700", "from-rose-500 to-pink-700"];
+                    const avatarGrads = ["from-amber-500 to-orange-700", "from-orange-500 to-red-700"];
                     const accentGrad = isOnPace
                       ? "from-emerald-400 to-teal-500"
                       : kam.pct >= 40 ? "from-amber-400 to-orange-500" : "from-red-400 to-red-600";
@@ -1273,7 +1273,7 @@ export default function Dashboard() {
               <div className="px-4 py-4 border-b border-border space-y-4">
                 {/* Header */}
                 <div className="flex items-center gap-2">
-                  <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-700 shadow-sm flex items-center justify-center flex-shrink-0">
+                  <div className="h-7 w-7 rounded-lg shadow-sm flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                   </div>
                   <h2 className="text-sm font-semibold text-foreground">Account Executive Drill-Down</h2>
@@ -1332,9 +1332,10 @@ export default function Dashboard() {
                           onClick={() => setExecIndividual(s)}
                           className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all border max-w-[160px] text-left leading-tight ${
                             execIndividual === s
-                              ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                              ? "text-white border-transparent shadow-sm"
                               : "bg-muted/60 text-muted-foreground border-transparent hover:border-border hover:text-foreground"
                           }`}
+                          style={execIndividual === s ? { background: "linear-gradient(135deg,#f0a000,#c04020)" } : undefined}
                         >
                           {s}
                         </button>
@@ -1515,8 +1516,8 @@ export default function Dashboard() {
 
               {/* Other Brands Achievement % */}
               <div className="bg-card border border-border rounded-xl overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-purple-50 to-violet-50/40 flex items-center gap-2.5">
-                  <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-purple-500 to-purple-700 shadow-sm flex items-center justify-center flex-shrink-0">
+                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 to-orange-50/40 flex items-center gap-2.5">
+                  <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-amber-500 to-orange-700 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
                   </div>
                   <div>
@@ -1576,7 +1577,7 @@ export default function Dashboard() {
                         <td className="px-4 py-3 text-xs font-medium text-muted-foreground whitespace-nowrap">{sv.manager}</td>
                         <td className="px-4 py-3 font-medium text-foreground whitespace-nowrap">{sv.name}</td>
                         <td className="px-4 py-3 text-right text-blue-600 whitespace-nowrap">{fmtFull(sv.indomie)}</td>
-                        <td className="px-4 py-3 text-right text-purple-600 whitespace-nowrap">{fmtFull(sv.other)}</td>
+                        <td className="px-4 py-3 text-right text-amber-700 whitespace-nowrap">{fmtFull(sv.other)}</td>
                         <td className="px-4 py-3 text-right font-medium text-foreground whitespace-nowrap">{fmtFull(sv.total)}</td>
                         <td className="px-4 py-3 text-center text-muted-foreground whitespace-nowrap">
                           {sv.total > 0 ? `${((sv.indomie / sv.total) * 100).toFixed(0)}%` : "—"}
@@ -1590,7 +1591,7 @@ export default function Dashboard() {
                       <td className="px-4 py-3 text-right text-blue-600 whitespace-nowrap">
                         {fmtFull(supervisorBrandTargetSplit.reduce((s, d) => s + d.indomie, 0))}
                       </td>
-                      <td className="px-4 py-3 text-right text-purple-600 whitespace-nowrap">
+                      <td className="px-4 py-3 text-right text-amber-700 whitespace-nowrap">
                         {fmtFull(supervisorBrandTargetSplit.reduce((s, d) => s + d.other, 0))}
                       </td>
                       <td className="px-4 py-3 text-right text-foreground whitespace-nowrap">
@@ -1617,11 +1618,11 @@ export default function Dashboard() {
             {/* Filters row */}
             <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
               {/* Panel header */}
-              <div className="bg-gradient-to-r from-indigo-50 via-violet-50 to-purple-50 border-b border-border px-5 py-3 flex items-center gap-2.5">
-                <div className="h-6 w-6 rounded-md bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center flex-shrink-0 shadow-sm">
+              <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-red-50 border-b border-border px-5 py-3 flex items-center gap-2.5">
+                <div className="h-6 w-6 rounded-md flex items-center justify-center flex-shrink-0 shadow-sm" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                 </div>
-                <span className="text-xs font-bold uppercase tracking-widest text-indigo-700">Filter &amp; Sort</span>
+                <span className="text-xs font-bold uppercase tracking-widest text-amber-700">Filter &amp; Sort</span>
               </div>
 
               {/* Filter bar — stacks on mobile, side-by-side on sm+ */}
@@ -1637,7 +1638,7 @@ export default function Dashboard() {
                       placeholder="Search brand…"
                       value={brandSearch}
                       onChange={e => setBrandSearch(e.target.value)}
-                      className="w-full pl-8 pr-8 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg text-foreground placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400 transition-all"
+                      className="w-full pl-8 pr-8 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg text-foreground placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-amber-400 transition-all"
                     />
                     {brandSearch && (
                       <button onClick={() => setBrandSearch("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
@@ -1669,9 +1670,10 @@ export default function Dashboard() {
                         }}
                         className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1 border ${
                           brandSortCol === col.value
-                            ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-500 shadow-sm"
-                            : "bg-white text-slate-500 border-slate-200 hover:border-indigo-300 hover:text-indigo-600"
+                            ? "text-white border-transparent shadow-sm"
+                            : "bg-white text-slate-500 border-slate-200 hover:border-amber-300 hover:text-amber-700"
                         }`}
+                        style={brandSortCol === col.value ? { background: "linear-gradient(135deg,#f0a000,#c04020)" } : undefined}
                       >
                         {col.label}
                         {brandSortCol === col.value && (
@@ -1735,7 +1737,7 @@ export default function Dashboard() {
                 <div className="bg-card border border-border rounded-xl overflow-hidden">
                   <div className="px-5 py-4 border-b border-border flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-pink-500 to-pink-700 shadow-sm flex items-center justify-center flex-shrink-0">
+                      <div className="h-7 w-7 rounded-lg shadow-sm flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                       </div>
                       <h2 className="text-sm font-semibold text-foreground">Brandwise Performance Detail</h2>
@@ -1841,8 +1843,8 @@ export default function Dashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               {/* Bar chart — spans 2 columns */}
               <div className="bg-card border border-border rounded-xl overflow-hidden lg:col-span-2">
-                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-indigo-50 to-blue-50/40 flex items-center gap-2.5">
-                  <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-700 shadow-sm flex items-center justify-center flex-shrink-0">
+                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 to-orange-50/40 flex items-center gap-2.5">
+                  <div className="h-7 w-7 rounded-lg shadow-sm flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
                   </div>
                   <h2 className="text-sm font-semibold text-foreground tracking-tight">KAM: Target vs MTD Sales</h2>
@@ -1866,7 +1868,7 @@ export default function Dashboard() {
               <div className="flex flex-col gap-4">
                 {kamData.map((kam, idx) => {
                   const isOnPace = kam.pct >= timeGonePct;
-                  const avatarGrads = ["from-violet-500 to-purple-700", "from-rose-500 to-pink-700"];
+                  const avatarGrads = ["from-amber-500 to-orange-700", "from-orange-500 to-red-700"];
                   const barGrad = isOnPace
                     ? "from-emerald-400 to-teal-500"
                     : kam.pct >= 40 ? "from-amber-400 to-orange-500" : "from-red-400 to-red-600";
@@ -1908,11 +1910,11 @@ export default function Dashboard() {
                         {/* Pace tick */}
                         <div className="relative h-4 mt-0.5">
                           <div
-                            className="absolute top-0 w-px h-2.5 bg-blue-400/70"
+                            className="absolute top-0 w-px h-2.5 bg-amber-400/70"
                             style={{ left: `${Math.min(timeGonePct, 100)}%` }}
                           />
                           <span
-                            className="absolute text-[9px] text-blue-400/80 font-semibold"
+                            className="absolute text-[9px] text-amber-600/80 font-semibold"
                             style={{ left: `${Math.min(timeGonePct, 100)}%`, top: "10px", transform: "translateX(-50%)" }}
                           >
                             {timeGonePct}% pace
@@ -1964,8 +1966,8 @@ export default function Dashboard() {
 
               {/* Other Brands */}
               <div className="bg-card border border-border rounded-xl overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-purple-50 to-violet-50/40 flex items-center gap-2.5">
-                  <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-purple-500 to-purple-700 shadow-sm flex items-center justify-center flex-shrink-0">
+                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 to-orange-50/40 flex items-center gap-2.5">
+                  <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-amber-500 to-orange-700 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
                   </div>
                   <div>
