@@ -737,7 +737,7 @@ export default function Dashboard() {
               {/* Donut */}
               <div className="relative bg-card border border-border rounded-xl p-4 flex flex-col items-center justify-center overflow-hidden">
                 <div className="flex items-center gap-2 mb-2 self-start z-10">
-                  <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-cyan-400 to-indigo-600 shadow-md flex items-center justify-center flex-shrink-0">
+                  <div className="h-7 w-7 rounded-lg shadow-md flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                   </div>
                   <h2 className="text-sm font-semibold text-muted-foreground">Overall Achievement</h2>
@@ -746,9 +746,9 @@ export default function Dashboard() {
                   <svg width="190" height="190" viewBox="0 0 190 190" className="absolute">
                     <defs>
                       <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%"   stopColor="#22d3ee" />
-                        <stop offset="50%"  stopColor="#6366f1" />
-                        <stop offset="100%" stopColor="#a855f7" />
+                        <stop offset="0%"   stopColor="#f0a000" />
+                        <stop offset="50%"  stopColor="#c04020" />
+                        <stop offset="100%" stopColor="#8b2020" />
                       </linearGradient>
                       <linearGradient id="sheenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                         <stop offset="0%"   stopColor="white" stopOpacity="0" />
