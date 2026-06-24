@@ -1622,11 +1622,11 @@ export default function Dashboard() {
                 <span className="text-xs font-bold uppercase tracking-widest text-indigo-700">Filter &amp; Sort</span>
               </div>
 
-              {/* Single-row filter bar — 3 sections */}
-              <div className="flex items-stretch divide-x divide-slate-100">
+              {/* Filter bar — stacks on mobile, side-by-side on sm+ */}
+              <div className="flex flex-col sm:flex-row sm:items-stretch divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
 
                 {/* ① Brand search */}
-                <div className="flex flex-col gap-1.5 px-5 py-4 w-72 shrink-0">
+                <div className="flex flex-col gap-1.5 px-5 py-4 sm:w-64 sm:shrink-0">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Brand</span>
                   <div className="relative">
                     <svg xmlns="http://www.w3.org/2000/svg" className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -1741,12 +1741,12 @@ export default function Dashboard() {
                     <span className="text-xs text-muted-foreground">{filtered.length} brand{filtered.length !== 1 ? "s" : ""}</span>
                   </div>
                   <div className="table-scroll-wrap">
-                    <table className="w-full text-sm table-fixed">
+                    <table className="w-full text-sm" style={{ minWidth: "540px" }}>
                       <colgroup>
-                        <col style={{ width: "20%" }} />
+                        <col style={{ width: "22%" }} />
                         <col style={{ width: "16%" }} />
-                        <col style={{ width: "16%" }} />
-                        <col style={{ width: "16%" }} />
+                        <col style={{ width: "15%" }} />
+                        <col style={{ width: "15%" }} />
                         <col style={{ width: "14%" }} />
                         <col style={{ width: "18%" }} />
                       </colgroup>
