@@ -578,8 +578,8 @@ export default function Dashboard() {
           {[
             { id: "overview"   as Tab, label: "Overview",     short: "Overview" },
             { id: "managerkpi" as Tab, label: "Managers KPI", short: "Managers KPI" },
-            { id: "supervisors"as Tab, label: "Supervisors",  short: "Supervisors" },
-            { id: "accounts"   as Tab, label: "KA Managers",  short: "KA Managers" },
+            { id: "supervisors"as Tab, label: "Supervisors",  short: "Supervisors KPI" },
+            { id: "accounts"   as Tab, label: "KA Managers",  short: "KA Managers KPI" },
             { id: "brands"     as Tab, label: "Brands",       short: "Brands" },
           ].map(t => (
             <button
