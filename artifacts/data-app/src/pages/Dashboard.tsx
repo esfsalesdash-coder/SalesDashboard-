@@ -1300,9 +1300,10 @@ export default function Dashboard() {
                         onClick={() => { setExecFilter(s); setExecIndividual("All"); }}
                         className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all border ${
                           execFilter === s
-                            ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                            ? "text-white border-transparent shadow-sm"
                             : "bg-muted/60 text-muted-foreground border-transparent hover:border-border hover:text-foreground"
                         }`}
+                        style={execFilter === s ? { background: "linear-gradient(135deg,#f0a000,#c04020)" } : undefined}
                       >
                         {s}
                       </button>
