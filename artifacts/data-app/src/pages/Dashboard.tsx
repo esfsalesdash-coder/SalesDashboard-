@@ -390,14 +390,14 @@ export default function Dashboard() {
             {/* Time Gone — compact badge on mobile, full ring on sm+ */}
             <div className="sm:hidden flex items-center gap-1 bg-white/10 border border-white/25 rounded-lg px-2 py-1.5">
               <p className="text-sm font-extrabold text-white leading-none">{timeGonePct}%</p>
-              <p className="text-[9px] text-blue-300 leading-none">gone</p>
+              <p className="text-[9px] text-amber-200 leading-none">gone</p>
             </div>
             <div className="hidden sm:flex items-center gap-3 bg-white/10 border border-white/25 rounded-2xl px-4 py-2.5"
-              style={{ boxShadow: "0 0 18px 2px rgba(99,130,255,0.25), inset 0 1px 0 rgba(255,255,255,0.12)" }}>
+              style={{ boxShadow: "0 0 18px 2px rgba(240,160,0,0.25), inset 0 1px 0 rgba(255,255,255,0.12)" }}>
               <div className="text-right">
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-blue-300">Time Gone</p>
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-amber-200">Time Gone</p>
                 <p className="text-xl font-extrabold text-white leading-tight">{timeGonePct}%</p>
-                <p className="text-[10px] text-blue-200 leading-tight">{daysGone} of {daysTotal} days</p>
+                <p className="text-[10px] text-amber-200 leading-tight">{daysGone} of {daysTotal} days</p>
               </div>
               {/* Circular progress ring */}
               <div className="relative h-12 w-12 flex-shrink-0">
@@ -412,8 +412,8 @@ export default function Dashboard() {
                   />
                   <defs>
                     <linearGradient id="timeRing" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#60a5fa" />
-                      <stop offset="100%" stopColor="#a78bfa" />
+                      <stop offset="0%" stopColor="#f0a000" />
+                      <stop offset="100%" stopColor="#c04020" />
                     </linearGradient>
                   </defs>
                 </svg>
