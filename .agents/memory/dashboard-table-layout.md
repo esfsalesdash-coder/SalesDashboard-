@@ -7,11 +7,24 @@ description: How dashboard tables avoid wide inter-column gaps and keep columns 
 
 The user wants table columns clustered tightly together, not spread evenly across the card width.
 
-**Rule:** In `artifacts/data-app/src/pages/Dashboard.tsx`, tables use **auto layout** (NOT `table-fixed`, NOT percentage colgroups) so each data column sizes to its content and they bunch together. The table stays `w-full` for full-card width by giving ONE column a `style={{ width: "99%" }}` so it absorbs all the slack.
+## Correct approach (verified working)
 
-- Tables with a Progress bar (Supervisor Performance Summary, Brandwise Performance Detail): the **Progress column** is the slack absorber; its bar is `w-full min-w-[120px]` so it fills the wide column.
-- Tables without a visual column (Account Executive, Brand Target Breakdown): a **trailing empty spacer column** is the absorber. Spacer `<th>`/`<td>` must be `aria-hidden="true"` so screen readers don't announce a blank column.
+**Tables WITH a Progress bar** (Supervisor Performance Summary, Brandwise Performance Detail):
+- `table-fixed w-full` + `<colgroup>` with **pixel widths** on every data column
+- The **Progress column has no colgroup width** (just `<col />`) so it absorbs the remaining space
+- Progress bar is `w-full h-2.5` (fills the flex column) — no fixed `w-24`
+- Supervisor table: 160/140/140/140/110/120/flex
+- Brand table: 175/140/130/130/110/flex
 
-**Why:** `table-fixed` + even/percentage colgroups forced every column to a fixed fraction of full width, so short content (brand names, numbers) floated with large gaps. Reducing cell padding alone did NOT fix it — the layout model was the root cause.
+**Tables WITHOUT a Progress bar** (Account Executive, Brand Target Breakdown by Supervisor):
+- Drop `w-full` entirely → `className="text-sm"` only (auto layout)
+- Auto layout sizes each column to its content → columns sit tight with no gaps
+- No colgroup needed; browser handles widths naturally
 
-**How to apply:** When adding/editing a table here, keep auto layout + a single 99%-width absorber column, and keep colgroup/thead/tbody/tfoot column counts (and footer colSpans) balanced.
+**Why:**
+- With `table-fixed` + percentage colgroups (the original) or `w-full` + auto layout, columns spread evenly and short content floats in oversized cells.
+- Making ONE column absorb ALL slack (width:99% approach) clusters everything to one side, leaving a giant single column — looks terrible.
+- Pixel-width colgroup + flex Progress is the correct pattern: each data col is exactly as wide as it needs to be; the visual Progress bar fills the remaining space intentionally.
+- For non-progress tables, auto layout without `w-full` is simplest: browser sizes to content, no gaps.
+
+**How to apply:** When adding/editing a table, check if it has a Progress column. If yes, use table-fixed + pixel-width colgroup (all data cols) + flex last col + `w-full` bar. If no, just use `className="text-sm"` (no `w-full`).
