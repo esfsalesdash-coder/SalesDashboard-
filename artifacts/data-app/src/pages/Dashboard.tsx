@@ -1507,27 +1507,42 @@ export default function Dashboard() {
         {activeTab === "brands" && (
           <>
             {/* Filters row */}
-            <div className="bg-card border border-border rounded-xl p-4 space-y-3">
-              {/* Search by brand name */}
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-medium text-muted-foreground w-24 shrink-0">Brand</span>
-                <input
-                  type="text"
-                  placeholder="Search brand…"
-                  value={brandSearch}
-                  onChange={e => setBrandSearch(e.target.value)}
-                  className="flex-1 max-w-xs px-3 py-1.5 text-sm bg-muted border border-border rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                />
-                {brandSearch && (
-                  <button onClick={() => setBrandSearch("")} className="text-xs text-muted-foreground hover:text-foreground">
-                    Clear
-                  </button>
-                )}
+            <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
+              {/* Panel header */}
+              <div className="bg-gradient-to-r from-indigo-50 via-violet-50 to-purple-50 border-b border-border px-5 py-3 flex items-center gap-2.5">
+                <div className="h-6 w-6 rounded-md bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                </div>
+                <span className="text-xs font-bold uppercase tracking-widest text-indigo-700">Filter &amp; Sort</span>
               </div>
+
+              <div className="p-4 space-y-4">
+              {/* Search by brand name */}
+              <div className="flex items-center gap-4">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400 w-24 shrink-0">Brand</span>
+                <div className="relative flex-1 max-w-sm">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input
+                    type="text"
+                    placeholder="Search brand…"
+                    value={brandSearch}
+                    onChange={e => setBrandSearch(e.target.value)}
+                    className="w-full pl-8 pr-8 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg text-foreground placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400 transition-all"
+                  />
+                  {brandSearch && (
+                    <button onClick={() => setBrandSearch("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="h-px bg-slate-100" />
+
               {/* Sort column */}
-              <div className="flex items-center gap-3 flex-wrap">
-                <span className="text-xs font-medium text-muted-foreground w-24 shrink-0">Sort by</span>
-                <div className="flex gap-2 flex-wrap">
+              <div className="flex items-center gap-4 flex-wrap">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400 w-24 shrink-0">Sort by</span>
+                <div className="flex gap-1.5 flex-wrap">
                   {([
                     { label: "Brand",      value: "brand" },
                     { label: "Target",     value: "target" },
@@ -1544,44 +1559,48 @@ export default function Dashboard() {
                           setBrandSortDir("asc");
                         }
                       }}
-                      className={`px-3 py-1 rounded-md text-xs font-medium transition-colors flex items-center gap-1 ${
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1 border ${
                         brandSortCol === col.value
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted text-muted-foreground hover:text-foreground"
+                          ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-500 shadow-sm shadow-indigo-200"
+                          : "bg-white text-slate-500 border-slate-200 hover:border-indigo-300 hover:text-indigo-600"
                       }`}
                     >
                       {col.label}
                       {brandSortCol === col.value && (
-                        <span>{brandSortDir === "asc" ? "↑" : "↓"}</span>
+                        <span className="font-bold">{brandSortDir === "asc" ? "↑" : "↓"}</span>
                       )}
                     </button>
                   ))}
                 </div>
               </div>
+
+              <div className="h-px bg-slate-100" />
+
               {/* Filter by achievement */}
-              <div className="flex items-center gap-3 flex-wrap">
-                <span className="text-xs font-medium text-muted-foreground w-24 shrink-0">Achievement</span>
-                <div className="flex gap-2 flex-wrap">
+              <div className="flex items-center gap-4 flex-wrap">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400 w-24 shrink-0">Achievement</span>
+                <div className="flex gap-1.5 flex-wrap">
                   {[
-                    { label: "All",         value: "All" },
-                    { label: `On Pace ≥${timeGonePct}%`, value: "onpace" },
-                    { label: `50–${timeGonePct}%`,      value: "mid" },
-                    { label: "Below 50%",   value: "low" },
-                    { label: "No Target",   value: "none" },
+                    { label: "All",                        value: "All",     color: "from-slate-600 to-slate-700" },
+                    { label: `On Pace ≥${timeGonePct}%`,  value: "onpace",  color: "from-emerald-500 to-green-600" },
+                    { label: `50–${timeGonePct}%`,         value: "mid",     color: "from-amber-500 to-orange-500" },
+                    { label: "Below 50%",                  value: "low",     color: "from-red-500 to-rose-600" },
+                    { label: "No Target",                  value: "none",    color: "from-slate-400 to-slate-500" },
                   ].map(opt => (
                     <button
                       key={opt.value}
                       onClick={() => setBrandAchievement(opt.value)}
-                      className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border ${
                         brandAchievement === opt.value
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted text-muted-foreground hover:text-foreground"
+                          ? `bg-gradient-to-r ${opt.color} text-white border-transparent shadow-sm`
+                          : "bg-white text-slate-500 border-slate-200 hover:border-slate-300 hover:text-slate-700"
                       }`}
                     >
                       {opt.label}
                     </button>
                   ))}
                 </div>
+              </div>
               </div>
             </div>
 
