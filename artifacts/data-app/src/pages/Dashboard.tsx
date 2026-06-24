@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react";
-import logo from '@assets/image_1782289954232.png';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ResponsiveContainer, Cell,
@@ -177,10 +176,11 @@ export default function Dashboard() {
           onChange={e => { const f = e.target.files?.[0]; if (f) void loadFile(f); e.target.value = ""; }} />
 
         {/* Logo */}
-        <div className="h-20 w-20 rounded-2xl overflow-hidden flex items-center justify-center"
-          style={{ background: "linear-gradient(135deg,#3d0c0c 0%,#6b1a08 100%)", boxShadow: "0 0 32px 8px rgba(240,160,0,0.65), 0 0 64px 16px rgba(192,64,32,0.35), inset 0 1px 0 rgba(255,200,80,0.2)" }}>
-          <img src={logo} alt="Logo" className="h-16 w-16 object-contain"
-            style={{ filter: "drop-shadow(0 0 8px rgba(255,180,0,0.95)) drop-shadow(0 0 18px rgba(240,120,0,0.7)) drop-shadow(0 0 32px rgba(200,60,20,0.5))" }} />
+        <div className="h-16 w-16 rounded-2xl flex items-center justify-center"
+          style={{ background: "linear-gradient(135deg,#f0a000,#c04020)", boxShadow: "0 0 28px 4px rgba(240,160,0,0.5)" }}>
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
         </div>
 
         <div className="text-center">
@@ -338,10 +338,11 @@ export default function Dashboard() {
         <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             {/* Icon mark */}
-            <div className="h-9 w-9 sm:h-11 sm:w-11 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0"
-              style={{ background: "linear-gradient(135deg,#3d0c0c 0%,#6b1a08 100%)", boxShadow: "0 0 14px 4px rgba(240,160,0,0.6), 0 0 28px 6px rgba(192,64,32,0.35), inset 0 1px 0 rgba(255,200,80,0.15)" }}>
-              <img src={logo} alt="Logo" className="h-7 w-7 sm:h-9 sm:w-9 object-contain"
-                style={{ filter: "drop-shadow(0 0 5px rgba(255,180,0,0.9)) drop-shadow(0 0 10px rgba(240,120,0,0.6))" }} />
+            <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-xl flex items-center justify-center flex-shrink-0"
+              style={{ background: "linear-gradient(135deg,#f0a000,#c04020)", boxShadow: "0 0 14px 2px rgba(240,160,0,0.45)" }}>
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
             </div>
             <div className="min-w-0">
               <h1 className="text-base sm:text-2xl font-extrabold tracking-tight leading-tight truncate"
