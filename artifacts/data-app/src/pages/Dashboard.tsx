@@ -1957,7 +1957,7 @@ export default function Dashboard() {
                 </div>
               </div>
               <div className="table-scroll-wrap">
-                <table className="w-full text-sm table-fixed min-w-[960px]">
+                <table className="w-full text-sm table-fixed min-w-[980px]">
                   <colgroup>
                     <col className="w-24" />
                     <col className="w-28" />
@@ -1965,7 +1965,7 @@ export default function Dashboard() {
                     <col className="w-36" />
                     <col className="w-36" />
                     <col className="w-36" />
-                    <col className="w-20" />
+                    <col className="w-24" />
                   </colgroup>
                   <thead>
                     <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
