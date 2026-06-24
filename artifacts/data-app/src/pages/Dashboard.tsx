@@ -1161,7 +1161,7 @@ export default function Dashboard() {
                   <h2 className="text-sm font-semibold text-foreground">Supervisor Performance Summary</h2>
                 </div>
               </div>
-              <div className="table-scroll-wrap px-4">
+              <div className="table-scroll-wrap">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
@@ -1313,7 +1313,7 @@ export default function Dashboard() {
                 </div>
               )}
 
-              <div className="table-scroll-wrap px-4">
+              <div className="table-scroll-wrap">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
@@ -1506,7 +1506,7 @@ export default function Dashboard() {
                   <h2 className="text-sm font-semibold text-foreground">Brand Target Breakdown by Supervisor</h2>
                 </div>
               </div>
-              <div className="table-scroll-wrap px-4">
+              <div className="table-scroll-wrap">
                 <table className="w-full text-sm min-w-[680px]">
                   <thead>
                     <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
@@ -1690,7 +1690,7 @@ export default function Dashboard() {
                     </div>
                     <span className="text-xs text-muted-foreground">{filtered.length} brand{filtered.length !== 1 ? "s" : ""}</span>
                   </div>
-                  <div className="table-scroll-wrap px-4">
+                  <div className="table-scroll-wrap">
                     <table className="w-full text-sm table-fixed">
                       <colgroup>
                         <col style={{ width: "20%" }} />
@@ -1956,7 +1956,7 @@ export default function Dashboard() {
                   <h2 className="text-sm font-semibold text-foreground">Key Accounts Detail by KAM</h2>
                 </div>
               </div>
-              <div className="table-scroll-wrap px-4">
+              <div className="table-scroll-wrap">
                 <table className="w-full text-sm table-fixed min-w-[820px]">
                   <colgroup>
                     <col className="w-28" />
