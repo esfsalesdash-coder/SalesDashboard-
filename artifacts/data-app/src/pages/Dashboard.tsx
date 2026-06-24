@@ -1080,31 +1080,39 @@ export default function Dashboard() {
                     wrapperStyle={{ fontSize: 12 }}
                     content={() => (
                       <div className="flex items-center justify-center gap-5 pt-1">
-                        {/* MTD — solid glass bar swatch */}
+                        {/* MTD — solid swatches: green / amber / red */}
                         <div className="flex items-center gap-1.5">
-                          <svg width="16" height="16" viewBox="0 0 16 16">
-                            <defs>
-                              <linearGradient id="leg-mtd" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor={COLORS.green} stopOpacity={0.9} />
-                                <stop offset="100%" stopColor={COLORS.green} stopOpacity={0.65} />
-                              </linearGradient>
-                            </defs>
-                            <rect x="0" y="0" width="16" height="16" rx="3" fill={`url(#leg-mtd)`} />
-                            <rect x="1" y="1" width="14" height="6" rx="2" fill="white" fillOpacity={0.3} />
-                          </svg>
+                          <div className="flex gap-0.5">
+                            {[COLORS.green, COLORS.amber, COLORS.red].map(c => (
+                              <svg key={c} width="12" height="16" viewBox="0 0 12 16">
+                                <defs>
+                                  <linearGradient id={`leg-s-${c.replace('#','')}`} x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stopColor={c} stopOpacity={0.9} />
+                                    <stop offset="100%" stopColor={c} stopOpacity={0.65} />
+                                  </linearGradient>
+                                </defs>
+                                <rect x="0" y="0" width="12" height="16" rx="2" fill={`url(#leg-s-${c.replace('#','')})`} />
+                                <rect x="1" y="1" width="10" height="5" rx="1" fill="white" fillOpacity={0.28} />
+                              </svg>
+                            ))}
+                          </div>
                           <span className="text-xs text-muted-foreground">MTD %</span>
                         </div>
-                        {/* Projected EOM — hatched swatch */}
+                        {/* Projected EOM — hatched swatches: green / amber / red */}
                         <div className="flex items-center gap-1.5">
-                          <svg width="16" height="16" viewBox="0 0 16 16">
-                            <defs>
-                              <pattern id="leg-hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
-                                <line x1="0" y1="0" x2="0" y2="5" stroke={COLORS.green} strokeWidth="2.5" strokeOpacity="0.55" />
-                              </pattern>
-                            </defs>
-                            <rect x="0" y="0" width="16" height="16" rx="3" fill={`url(#leg-hatch)`} />
-                            <rect x="0" y="0" width="16" height="16" rx="3" fill="none" stroke={COLORS.green} strokeWidth="1.5" strokeOpacity={0.75} />
-                          </svg>
+                          <div className="flex gap-0.5">
+                            {[COLORS.green, COLORS.amber, COLORS.red].map(c => (
+                              <svg key={c} width="12" height="16" viewBox="0 0 12 16">
+                                <defs>
+                                  <pattern id={`leg-h-${c.replace('#','')}`} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
+                                    <line x1="0" y1="0" x2="0" y2="5" stroke={c} strokeWidth="2.5" strokeOpacity="0.55" />
+                                  </pattern>
+                                </defs>
+                                <rect x="0" y="0" width="12" height="16" rx="2" fill={`url(#leg-h-${c.replace('#','')})`} />
+                                <rect x="0" y="0" width="12" height="16" rx="2" fill="none" stroke={c} strokeWidth="1.5" strokeOpacity={0.75} />
+                              </svg>
+                            ))}
+                          </div>
                           <span className="text-xs text-muted-foreground">Projected EOM %</span>
                         </div>
                         {/* Time Gone — dashed red line */}
@@ -1128,7 +1136,7 @@ export default function Dashboard() {
                     {[...supervisorWithProj].sort((a, b) => b.pct - a.pct).map(entry => (
                       <Cell
                         key={entry.name}
-                        fill={entry.pct >= timeGonePct ? COLORS.green : entry.pct >= 35 ? COLORS.amber : COLORS.red}
+                        fill={entry.proj >= 100 ? COLORS.green : entry.proj >= 80 ? COLORS.amber : COLORS.red}
                       />
                     ))}
                   </Bar>
@@ -1143,7 +1151,7 @@ export default function Dashboard() {
                 </BarChart>
               </ResponsiveContainer>
               <p className="text-xs text-muted-foreground mt-1">
-                Color = MTD pace · Faded bar = Projected EOM · Green ≥ 100% · Amber ≥ 80% · Red &lt; 80%
+                Color = Projected EOM outcome · Green ≥ 100% · Amber ≥ 80% · Red &lt; 80% · Solid = MTD · Striped = Projected EOM
               </p>
               </div>
             </div>
