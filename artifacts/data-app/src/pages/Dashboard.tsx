@@ -1651,7 +1651,7 @@ export default function Dashboard() {
                           <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Target</th>
                           <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">MTD Sales</th>
                           <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">% Achieved</th>
-                          <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Progress</th>
+                          <th className="text-center px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Progress</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border/40">
@@ -1675,16 +1675,18 @@ export default function Dashboard() {
                               {br.target > 0 ? `${(br.pct ?? 0).toFixed(1)}%` : "—"}
                             </td>
                             <td className="px-5 py-3">
-                              {br.target > 0 && (br.pct ?? 0) >= 0 ? (
-                                <div className="h-2 bg-muted rounded-full overflow-hidden w-full">
-                                  <div
-                                    className={`h-full rounded-full ${pctBg(br.pct ?? 0)}`}
-                                    style={{ width: `${Math.min(br.pct ?? 0, 100)}%` }}
-                                  />
-                                </div>
-                              ) : (
-                                <div className="h-2 w-full" />
-                              )}
+                              <div className="flex justify-center">
+                                {br.target > 0 && (br.pct ?? 0) >= 0 ? (
+                                  <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
+                                    <div
+                                      className={`h-full rounded-full ${pctBg(br.pct ?? 0)}`}
+                                      style={{ width: `${Math.min(br.pct ?? 0, 100)}%` }}
+                                    />
+                                  </div>
+                                ) : (
+                                  <div className="h-2 w-24" />
+                                )}
+                              </div>
                             </td>
                           </tr>
                         ))}
