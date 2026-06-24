@@ -2025,7 +2025,7 @@ export default function Dashboard() {
                       <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Target (AED)</th>
                       <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">MTD Sales (AED)</th>
                       <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Balance (AED)</th>
-                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">% Ach</th>
+                      <th className="text-center px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">% Ach</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/40">
@@ -2041,7 +2041,7 @@ export default function Dashboard() {
                             <td className="px-4 py-3 text-right text-foreground">{fmtFull(ka.target)}</td>
                             <td className="px-4 py-3 text-right text-foreground">{fmtFull(ka.mtd)}</td>
                             <td className="px-4 py-3 text-right text-amber-600">{fmtFull(bal(ka.target, ka.mtd))}</td>
-                            <td className={`px-4 py-3 text-right font-bold ${pctColor(ka.pct)}`}>{ka.pct.toFixed(1)}%</td>
+                            <td className={`px-4 py-3 text-center font-bold ${pctColor(ka.pct)}`}>{ka.pct.toFixed(1)}%</td>
                           </tr>
                         )),
                         <tr key={`${kamName}-total`} className="bg-blue-50 font-semibold border-t border-border">
@@ -2049,7 +2049,7 @@ export default function Dashboard() {
                           <td className="px-4 py-2.5 text-right text-foreground">{fmtFull(kamTotals.target)}</td>
                           <td className="px-4 py-2.5 text-right text-blue-600">{fmtFull(kamTotals.mtd)}</td>
                           <td className="px-4 py-2.5 text-right text-amber-600">{fmtFull(bal(kamTotals.target, kamTotals.mtd))}</td>
-                          <td className={`px-4 py-2.5 text-right font-bold ${pctColor(kamTotals.pct)}`}>{kamTotals.pct.toFixed(1)}%</td>
+                          <td className={`px-4 py-2.5 text-center font-bold ${pctColor(kamTotals.pct)}`}>{kamTotals.pct.toFixed(1)}%</td>
                         </tr>,
                       ];
                     })}
@@ -2060,7 +2060,7 @@ export default function Dashboard() {
                       <td className="px-4 py-3 text-right text-foreground">{fmtFull(kaTotalTarget)}</td>
                       <td className="px-4 py-3 text-right text-blue-600">{fmtFull(kaTotalMTD)}</td>
                       <td className="px-4 py-3 text-right text-amber-600">{fmtFull(kaTotalBal)}</td>
-                      <td className={`px-4 py-3 text-right font-bold ${pctColor(kaTotalPct)}`}>
+                      <td className={`px-4 py-3 text-center font-bold ${pctColor(kaTotalPct)}`}>
                         {kaTotalPct.toFixed(1)}%
                       </td>
                     </tr>
