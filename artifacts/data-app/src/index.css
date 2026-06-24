@@ -9,11 +9,6 @@
   }
 }
 
-/* Prevent header text from ever wrapping — columns scroll horizontally instead */
-.table-scroll-wrap table thead th {
-  white-space: nowrap;
-}
-
 /* First/last cell inset — data sits inset from card edges while row bg stretches full width */
 .table-scroll-wrap table th:first-child,
 .table-scroll-wrap table td:first-child {
