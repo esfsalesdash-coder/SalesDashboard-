@@ -12,11 +12,11 @@
 /* First/last cell inset — data sits inset from card edges while row bg stretches full width */
 .table-scroll-wrap table th:first-child,
 .table-scroll-wrap table td:first-child {
-  padding-left: 1.5rem !important;
+  padding-left: 2.5rem !important;
 }
 .table-scroll-wrap table th:last-child,
 .table-scroll-wrap table td:last-child {
-  padding-right: 1.5rem !important;
+  padding-right: 2.5rem !important;
 }
 
 /* Right-edge scroll hint for horizontally-scrollable table containers */
