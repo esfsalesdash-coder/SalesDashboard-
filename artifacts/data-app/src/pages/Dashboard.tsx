@@ -1083,33 +1083,28 @@ export default function Dashboard() {
                         {/* MTD — solid swatches: green / amber / red */}
                         <div className="flex items-center gap-1.5">
                           <div className="flex gap-0.5">
-                            {[COLORS.green, COLORS.amber, COLORS.red].map(c => (
+                            {([COLORS.green, COLORS.amber, COLORS.red] as string[]).map(c => (
                               <svg key={c} width="12" height="16" viewBox="0 0 12 16">
-                                <defs>
-                                  <linearGradient id={`leg-s-${c.replace('#','')}`} x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stopColor={c} stopOpacity={0.9} />
-                                    <stop offset="100%" stopColor={c} stopOpacity={0.65} />
-                                  </linearGradient>
-                                </defs>
-                                <rect x="0" y="0" width="12" height="16" rx="2" fill={`url(#leg-s-${c.replace('#','')})`} />
-                                <rect x="1" y="1" width="10" height="5" rx="1" fill="white" fillOpacity={0.28} />
+                                <rect x="0" y="0" width="12" height="16" rx="2" fill={c} fillOpacity={0.85} />
+                                <rect x="1" y="1" width="10" height="5" rx="1" fill="white" fillOpacity={0.3} />
                               </svg>
                             ))}
                           </div>
                           <span className="text-xs text-muted-foreground">MTD %</span>
                         </div>
-                        {/* Projected EOM — hatched swatches: green / amber / red */}
+                        {/* Projected EOM — inline hatched swatches (no pattern refs): green / amber / red */}
                         <div className="flex items-center gap-1.5">
                           <div className="flex gap-0.5">
-                            {[COLORS.green, COLORS.amber, COLORS.red].map(c => (
-                              <svg key={c} width="12" height="16" viewBox="0 0 12 16">
-                                <defs>
-                                  <pattern id={`leg-h-${c.replace('#','')}`} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
-                                    <line x1="0" y1="0" x2="0" y2="5" stroke={c} strokeWidth="2.5" strokeOpacity="0.55" />
-                                  </pattern>
-                                </defs>
-                                <rect x="0" y="0" width="12" height="16" rx="2" fill={`url(#leg-h-${c.replace('#','')})`} />
-                                <rect x="0" y="0" width="12" height="16" rx="2" fill="none" stroke={c} strokeWidth="1.5" strokeOpacity={0.75} />
+                            {([COLORS.green, COLORS.amber, COLORS.red] as string[]).map(c => (
+                              <svg key={c} width="12" height="16" viewBox="0 0 12 16" style={{ overflow: "hidden" }}>
+                                <rect x="0" y="0" width="12" height="16" rx="2" fill={c} fillOpacity={0.08} />
+                                {[-6,-1,4,9,14].map(offset => (
+                                  <line key={offset}
+                                    x1={offset} y1="0" x2={offset + 12} y2="16"
+                                    stroke={c} strokeWidth="2.2" strokeOpacity="0.65"
+                                  />
+                                ))}
+                                <rect x="0" y="0" width="12" height="16" rx="2" fill="none" stroke={c} strokeWidth="1.5" strokeOpacity={0.85} />
                               </svg>
                             ))}
                           </div>
