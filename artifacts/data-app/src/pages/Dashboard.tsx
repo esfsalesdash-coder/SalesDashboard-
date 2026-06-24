@@ -1459,7 +1459,7 @@ export default function Dashboard() {
                       <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Indomie Target (AED)</th>
                       <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Other Brands Target (AED)</th>
                       <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Total Target (AED)</th>
-                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Indomie %</th>
+                      <th className="text-center px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Indomie %</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/40">
@@ -1470,7 +1470,7 @@ export default function Dashboard() {
                         <td className="px-4 py-3 text-right text-blue-600 whitespace-nowrap">{fmtFull(sv.indomie)}</td>
                         <td className="px-4 py-3 text-right text-purple-600 whitespace-nowrap">{fmtFull(sv.other)}</td>
                         <td className="px-4 py-3 text-right font-medium text-foreground whitespace-nowrap">{fmtFull(sv.total)}</td>
-                        <td className="px-4 py-3 text-right text-muted-foreground whitespace-nowrap">
+                        <td className="px-4 py-3 text-center text-muted-foreground whitespace-nowrap">
                           {sv.total > 0 ? `${((sv.indomie / sv.total) * 100).toFixed(0)}%` : "—"}
                         </td>
                       </tr>
@@ -1488,7 +1488,7 @@ export default function Dashboard() {
                       <td className="px-4 py-3 text-right text-foreground whitespace-nowrap">
                         {fmtFull(supervisorBrandTargetSplit.reduce((s, d) => s + d.total, 0))}
                       </td>
-                      <td className="px-4 py-3 text-right text-muted-foreground whitespace-nowrap">
+                      <td className="px-4 py-3 text-center text-muted-foreground whitespace-nowrap">
                         {(() => {
                           const ti = supervisorBrandTargetSplit.reduce((s, d) => s + d.indomie, 0);
                           const tt = supervisorBrandTargetSplit.reduce((s, d) => s + d.total, 0);
