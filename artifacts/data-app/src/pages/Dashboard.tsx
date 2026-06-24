@@ -1957,13 +1957,13 @@ export default function Dashboard() {
                 </div>
               </div>
               <div className="table-scroll-wrap">
-                <table className="w-full text-sm table-fixed min-w-[840px]">
+                <table className="w-full text-sm table-fixed min-w-[880px]">
                   <colgroup>
                     <col className="w-28" />
                     <col className="w-24" />
                     <col style={{ width: "200px" }} />
                     <col className="w-28" />
-                    <col className="w-28" />
+                    <col className="w-36" />
                     <col className="w-28" />
                     <col className="w-24" />
                   </colgroup>
@@ -1973,7 +1973,7 @@ export default function Dashboard() {
                       <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">KAE</th>
                       <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Customer Group</th>
                       <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Target (AED)</th>
-                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">MTD Sales (AED)</th>
+                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">MTD Sales (AED)</th>
                       <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Balance (AED)</th>
                       <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">% Ach</th>
                     </tr>
