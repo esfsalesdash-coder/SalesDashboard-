@@ -1637,12 +1637,12 @@ export default function Dashboard() {
                   <div className="table-scroll-wrap">
                     <table className="w-full text-sm table-fixed">
                       <colgroup>
-                        <col className="w-48" />
-                        <col className="w-36" />
-                        <col className="w-28" />
-                        <col className="w-28" />
-                        <col className="w-28" />
-                        <col />
+                        <col style={{ width: "20%" }} />
+                        <col style={{ width: "16%" }} />
+                        <col style={{ width: "16%" }} />
+                        <col style={{ width: "16%" }} />
+                        <col style={{ width: "14%" }} />
+                        <col style={{ width: "18%" }} />
                       </colgroup>
                       <thead>
                         <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
