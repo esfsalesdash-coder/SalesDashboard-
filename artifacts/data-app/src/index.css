@@ -18,6 +18,12 @@
 .table-scroll-wrap table td:last-child {
   padding-right: 2.5rem !important;
 }
+@media (max-width: 639px) {
+  .table-scroll-wrap table th:first-child,
+  .table-scroll-wrap table td:first-child {
+    padding-left: 1rem !important;
+  }
+}
 
 /* Right-edge scroll hint for horizontally-scrollable table containers */
 .table-scroll-wrap {
