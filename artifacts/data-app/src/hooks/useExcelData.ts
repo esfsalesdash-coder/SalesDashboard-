@@ -95,13 +95,12 @@ function parseWorkbook(wb: XLSX.WorkBook, summaryTab: string): SalesData {
     return { daysTotal: new Date(year, monthIdx + 1, 0).getDate(), reportMonthIdx: monthIdx, reportYear: year };
   })();
 
-  // Time gone = yesterday's day number within the report month
-  // (sales data always reflects the previous day, so today=23rd → 22 days gone)
+  // Time gone = today's day number within the report month
   const today = new Date();
   const isCurrentMonth = today.getFullYear() === reportYear && today.getMonth() === reportMonthIdx;
   const daysGone = isCurrentMonth
-    ? Math.max(1, today.getDate() - 1)   // today minus 1 day
-    : daysTotal;                           // past month → fully elapsed
+    ? today.getDate()   // actual current day
+    : daysTotal;        // past month → fully elapsed
   const timeGonePct = Math.round((daysGone / daysTotal) * 100);
 
   // ── Sales exec / supervisor / manager parsing ────────────────────────────────
