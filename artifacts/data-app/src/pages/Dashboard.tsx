@@ -1663,7 +1663,7 @@ export default function Dashboard() {
                       {top10BrandsByTarget.map((entry, idx) => (
                         <Cell
                           key={idx}
-                          fill={entry.pct >= timeGonePct ? COLORS.green : entry.pct >= 40 ? COLORS.amber : COLORS.red}
+                          fill={entry.pct >= timeGonePct ? COLORS.green : entry.pct >= 50 ? COLORS.amber : COLORS.red}
                           fillOpacity={0.9}
                         />
                       ))}
@@ -1671,9 +1671,9 @@ export default function Dashboard() {
                   </BarChart>
                 </ResponsiveContainer>
                 <div className="flex items-center gap-4 mt-2 justify-end">
-                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: COLORS.green }}/>On / ahead of pace</span>
-                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: COLORS.amber }}/>Below pace (≥40%)</span>
-                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: COLORS.red }}/>Critical (&lt;40%)</span>
+                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: COLORS.green }}/>On / ahead of pace (≥{timeGonePct}%)</span>
+                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: COLORS.amber }}/>50–{timeGonePct}% (below pace)</span>
+                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: COLORS.red }}/>Critical (&lt;50%)</span>
                 </div>
               </div>
             </div>
