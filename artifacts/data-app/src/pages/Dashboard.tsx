@@ -330,10 +330,9 @@ export default function Dashboard() {
 
   const brandFiltered = brandData.filter(b => b.target > 0 || b.mtd > 0);
   const top10BrandsByTarget = [...brandFiltered]
-    .sort((a, b) => b.target - a.target)
-    .slice(0, 10)
-    .map(b => ({ brand: b.brand, pct: b.pct ?? 0, target: b.target, mtd: b.mtd }))
-    .reverse(); // reverse so largest target renders at top in vertical layout
+    .sort((a, b) => a.target - b.target)   // ascending → largest renders at top in Recharts vertical layout
+    .slice(-10)
+    .map(b => ({ brand: b.brand, pct: b.pct ?? 0, target: b.target, mtd: b.mtd }));
 
   return (
     <>
@@ -1664,16 +1663,17 @@ export default function Dashboard() {
                       {top10BrandsByTarget.map((entry, idx) => (
                         <Cell
                           key={idx}
-                          fill={entry.pct >= timeGonePct ? "#f0a000" : "#c04020"}
-                          fillOpacity={0.85}
+                          fill={entry.pct >= timeGonePct ? COLORS.green : entry.pct >= 40 ? COLORS.amber : COLORS.red}
+                          fillOpacity={0.9}
                         />
                       ))}
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
                 <div className="flex items-center gap-4 mt-2 justify-end">
-                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: "#f0a000" }}/>On pace</span>
-                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: "#c04020" }}/>Behind pace</span>
+                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: COLORS.green }}/>On / ahead of pace</span>
+                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: COLORS.amber }}/>Below pace (≥40%)</span>
+                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: COLORS.red }}/>Critical (&lt;40%)</span>
                 </div>
               </div>
             </div>
