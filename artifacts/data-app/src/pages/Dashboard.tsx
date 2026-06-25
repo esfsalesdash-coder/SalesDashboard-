@@ -330,8 +330,8 @@ export default function Dashboard() {
 
   const brandFiltered = brandData.filter(b => b.target > 0 || b.mtd > 0);
   const top10BrandsByTarget = [...brandFiltered]
-    .sort((a, b) => a.target - b.target)   // ascending → largest renders at top in Recharts vertical layout
-    .slice(-10)
+    .sort((a, b) => b.target - a.target)   // descending → data[0] = largest → renders at top
+    .slice(0, 10)
     .map(b => ({ brand: b.brand, pct: b.pct ?? 0, target: b.target, mtd: b.mtd }));
 
   return (
