@@ -329,6 +329,11 @@ export default function Dashboard() {
   ];
 
   const brandFiltered = brandData.filter(b => b.target > 0 || b.mtd > 0);
+  const top10BrandsByTarget = [...brandFiltered]
+    .sort((a, b) => b.target - a.target)
+    .slice(0, 10)
+    .map(b => ({ brand: b.brand, pct: b.pct ?? 0, target: b.target, mtd: b.mtd }))
+    .reverse(); // reverse so largest target renders at top in vertical layout
 
   return (
     <>
@@ -1616,6 +1621,63 @@ export default function Dashboard() {
         {/* ─── BRAND PERFORMANCE TAB ─── */}
         {activeTab === "brands" && (
           <>
+            {/* ── Top 10 Brands: Achievement % vs Time Gone ── */}
+            <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
+              <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-red-50 border-b border-border px-5 py-3 flex items-center gap-2.5">
+                <div className="h-6 w-6 rounded-md flex items-center justify-center flex-shrink-0 shadow-sm" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </div>
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-widest text-amber-700">Top 10 Brands by Target — Achievement % vs Time Gone</span>
+                  <span className="text-[11px] text-muted-foreground ml-3">Dashed line = {timeGonePct}% pace</span>
+                </div>
+              </div>
+              <div className="px-5 py-4">
+                <ResponsiveContainer width="100%" height={top10BrandsByTarget.length * 36 + 24}>
+                  <BarChart data={top10BrandsByTarget} layout="vertical" barSize={18} margin={{ top: 0, right: 56, left: 8, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 91%)" horizontal={false} />
+                    <XAxis
+                      type="number"
+                      domain={[0, (dataMax: number) => Math.max(100, dataMax + 5)]}
+                      tickFormatter={v => `${v}%`}
+                      tick={{ fontSize: 11 }}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis
+                      type="category"
+                      dataKey="brand"
+                      width={110}
+                      tick={{ fontSize: 11, fill: "hsl(215 20% 40%)" }}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <Tooltip
+                      formatter={(value: number, _name: string, props: any) => {
+                        const d = props.payload as typeof top10BrandsByTarget[0];
+                        return [`${value.toFixed(1)}% (AED ${fmt(d.mtd)} / ${fmt(d.target)})`, "Achievement"];
+                      }}
+                      contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid hsl(214 32% 88%)" }}
+                    />
+                    <ReferenceLine x={timeGonePct} stroke="#c04020" strokeDasharray="5 3" strokeWidth={1.5} label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 10, fill: "#c04020", fontWeight: 700 }} />
+                    <Bar dataKey="pct" name="Achievement %" radius={[0, 4, 4, 0]}>
+                      {top10BrandsByTarget.map((entry, idx) => (
+                        <Cell
+                          key={idx}
+                          fill={entry.pct >= timeGonePct ? "#f0a000" : "#c04020"}
+                          fillOpacity={0.85}
+                        />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+                <div className="flex items-center gap-4 mt-2 justify-end">
+                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: "#f0a000" }}/>On pace</span>
+                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: "#c04020" }}/>Behind pace</span>
+                </div>
+              </div>
+            </div>
+
             {/* Filters row */}
             <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
               {/* Panel header */}
