@@ -1191,7 +1191,7 @@ export default function Dashboard() {
                         {/* Time Gone — dashed line */}
                         <div className="flex items-center gap-1.5">
                           <svg width="20" height="16" viewBox="0 0 20 16">
-                            <line x1="0" y1="8" x2="20" y2="8" stroke={COLORS.red} strokeWidth="2" strokeDasharray="5 3" />
+                            <line x1="0" y1="8" x2="20" y2="8" stroke="#2563eb" strokeWidth="2" strokeDasharray="5 3" />
                           </svg>
                           <span className="text-xs text-muted-foreground">Time Gone %</span>
                         </div>
