@@ -1568,8 +1568,8 @@ export default function Dashboard() {
                       const d = p.payload as typeof brandPerfData[0];
                       return [`${v.toFixed(1)}% (AED ${fmtFull(d.other_mtd)} / ${fmtFull(d.other_target)})`, "Other Brands"];
                     }} />
-                    <ReferenceLine x={timeGonePct} stroke={COLORS.amber} strokeDasharray="5 3" strokeWidth={2}
-                      label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 9, fill: COLORS.amber }} />
+                    <ReferenceLine x={timeGonePct} stroke="#2563eb" strokeDasharray="5 3" strokeWidth={2}
+                      label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 9, fill: "#2563eb" }} />
                     <Bar dataKey="other_pct" name="Other Brands %" shape={<GlassBar />}>
                       {brandPerfData.map(entry => (
                         <Cell key={entry.name}
