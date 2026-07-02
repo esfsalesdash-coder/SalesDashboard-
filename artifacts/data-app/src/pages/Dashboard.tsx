@@ -1383,16 +1383,22 @@ export default function Dashboard() {
                 <div className="px-5 py-4 border-b border-border">
                   <ResponsiveContainer width="100%" height={Math.max(180, groupExecs.length * 38)}>
                     <BarChart
-                      data={[...groupExecs].sort((a, b) => b.mtd - a.mtd)}
+                      data={[...groupExecs].sort((a, b) => b.mtd - a.mtd).map(e => ({
+                        ...e,
+                        expectedMTD: +(e.target * timeGonePct / 100).toFixed(0),
+                      }))}
                       layout="vertical"
                       margin={{ left: 20, right: 30 }}
                     >
                       <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
                       <XAxis type="number" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={(v) => fmt(v)} />
                       <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-                      <Tooltip content={<CustomTooltip />} />
+                      <Tooltip
+                        formatter={(value: number, name: string) => [`AED ${fmtFull(value)}`, name]}
+                        contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid hsl(214 32% 88%)" }}
+                      />
                       <Legend wrapperStyle={{ fontSize: 12 }} />
-                      <Bar dataKey="target" name="Target" fill={COLORS.slate} barSize={11} shape={<GlassBar />} />
+                      <Bar dataKey="expectedMTD" name={`Expected by now (${timeGonePct}% pace)`} fill={COLORS.slate} barSize={11} shape={<GlassBar />} />
                       <Bar dataKey="mtd" name="MTD Sales" fill={COLORS.blue} barSize={11} shape={<GlassBar />} />
                     </BarChart>
                   </ResponsiveContainer>
