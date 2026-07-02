@@ -1107,6 +1107,10 @@ export default function Dashboard() {
         {activeTab === "supervisors" && (
           <>
             {/* Achievement % vs Time Gone + Projected EOM chart */}
+            {(() => {
+              const showProjection = timeGonePct >= 50;
+              const sortedSvProj = [...supervisorWithProj].sort((a, b) => b.pct - a.pct);
+              return (
             <div className="bg-card border border-border rounded-xl overflow-hidden">
               <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 to-yellow-50/40 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
@@ -1115,19 +1119,28 @@ export default function Dashboard() {
                   </div>
                   <h2 className="text-sm font-semibold text-foreground tracking-tight">Achievement % vs Time Gone ({timeGonePct}%)</h2>
                 </div>
-                <span className="text-xs text-muted-foreground">Striped = Projected EOM at current pace</span>
+                {showProjection && (
+                  <span className="text-xs text-muted-foreground">Striped = Projected EOM at current pace</span>
+                )}
               </div>
               <div className="p-5">
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart
-                  data={[...supervisorWithProj].sort((a, b) => b.pct - a.pct)}
-                  barSize={18}
+                  data={sortedSvProj}
+                  barSize={showProjection ? 18 : 24}
                   barGap={2}
                   margin={{ top: 16, right: 16, left: 8, bottom: 8 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-                  <YAxis domain={[0, (dataMax: number) => Math.ceil(Math.max(dataMax, 100) / 10) * 10]} unit="%" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={52} />
+                  <YAxis
+                    domain={[0, (dataMax: number) => Math.ceil(Math.max(dataMax, showProjection ? 100 : timeGonePct + 20) / 10) * 10]}
+                    unit="%"
+                    tick={{ fontSize: 11 }}
+                    tickLine={false}
+                    axisLine={false}
+                    width={52}
+                  />
                   <Tooltip
                     formatter={(v: number, name: string) => [`${v.toFixed(1)}%`, name]}
                     cursor={{ fill: "hsl(214 32% 94%)" }}
@@ -1136,7 +1149,7 @@ export default function Dashboard() {
                     wrapperStyle={{ fontSize: 12 }}
                     content={() => (
                       <div className="flex items-center justify-center gap-5 pt-1">
-                        {/* MTD — solid swatches: green / amber / red */}
+                        {/* MTD — solid swatches */}
                         <div className="flex items-center gap-1.5">
                           <div className="flex gap-0.5">
                             {([COLORS.green, COLORS.amber, COLORS.red] as string[]).map(c => (
@@ -1148,25 +1161,27 @@ export default function Dashboard() {
                           </div>
                           <span className="text-xs text-muted-foreground">MTD %</span>
                         </div>
-                        {/* Projected EOM — inline hatched swatches (no pattern refs): green / amber / red */}
-                        <div className="flex items-center gap-1.5">
-                          <div className="flex gap-0.5">
-                            {([COLORS.green, COLORS.amber, COLORS.red] as string[]).map(c => (
-                              <svg key={c} width="12" height="16" viewBox="0 0 12 16" style={{ overflow: "hidden" }}>
-                                <rect x="0" y="0" width="12" height="16" rx="2" fill={c} fillOpacity={0.08} />
-                                {[-6,-1,4,9,14].map(offset => (
-                                  <line key={offset}
-                                    x1={offset} y1="0" x2={offset + 12} y2="16"
-                                    stroke={c} strokeWidth="2.2" strokeOpacity="0.65"
-                                  />
-                                ))}
-                                <rect x="0" y="0" width="12" height="16" rx="2" fill="none" stroke={c} strokeWidth="1.5" strokeOpacity={0.85} />
-                              </svg>
-                            ))}
+                        {/* Projected EOM — only shown when ≥ 50% time gone */}
+                        {showProjection && (
+                          <div className="flex items-center gap-1.5">
+                            <div className="flex gap-0.5">
+                              {([COLORS.green, COLORS.amber, COLORS.red] as string[]).map(c => (
+                                <svg key={c} width="12" height="16" viewBox="0 0 12 16" style={{ overflow: "hidden" }}>
+                                  <rect x="0" y="0" width="12" height="16" rx="2" fill={c} fillOpacity={0.08} />
+                                  {[-6,-1,4,9,14].map(offset => (
+                                    <line key={offset}
+                                      x1={offset} y1="0" x2={offset + 12} y2="16"
+                                      stroke={c} strokeWidth="2.2" strokeOpacity="0.65"
+                                    />
+                                  ))}
+                                  <rect x="0" y="0" width="12" height="16" rx="2" fill="none" stroke={c} strokeWidth="1.5" strokeOpacity={0.85} />
+                                </svg>
+                              ))}
+                            </div>
+                            <span className="text-xs text-muted-foreground">Projected EOM %</span>
                           </div>
-                          <span className="text-xs text-muted-foreground">Projected EOM %</span>
-                        </div>
-                        {/* Time Gone — dashed red line */}
+                        )}
+                        {/* Time Gone — dashed line */}
                         <div className="flex items-center gap-1.5">
                           <svg width="20" height="16" viewBox="0 0 20 16">
                             <line x1="0" y1="8" x2="20" y2="8" stroke={COLORS.red} strokeWidth="2" strokeDasharray="5 3" />
@@ -1184,28 +1199,34 @@ export default function Dashboard() {
                     label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 10, fill: COLORS.red }}
                   />
                   <Bar dataKey="pct" name="MTD %" shape={<GlassBar />}>
-                    {[...supervisorWithProj].sort((a, b) => b.pct - a.pct).map(entry => (
+                    {sortedSvProj.map(entry => (
                       <Cell
                         key={entry.name}
-                        fill={entry.proj >= 100 ? COLORS.green : entry.proj >= 80 ? COLORS.amber : COLORS.red}
+                        fill={entry.pct >= timeGonePct ? COLORS.green : entry.pct >= 50 ? COLORS.amber : COLORS.red}
                       />
                     ))}
                   </Bar>
-                  <Bar dataKey="proj" name="Projected EOM %" shape={<HatchBar />}>
-                    {[...supervisorWithProj].sort((a, b) => b.pct - a.pct).map(entry => (
-                      <Cell
-                        key={entry.name}
-                        fill={entry.proj >= 100 ? COLORS.green : entry.proj >= 80 ? COLORS.amber : COLORS.red}
-                      />
-                    ))}
-                  </Bar>
+                  {showProjection && (
+                    <Bar dataKey="proj" name="Projected EOM %" shape={<HatchBar />}>
+                      {sortedSvProj.map(entry => (
+                        <Cell
+                          key={entry.name}
+                          fill={entry.proj >= 100 ? COLORS.green : entry.proj >= 80 ? COLORS.amber : COLORS.red}
+                        />
+                      ))}
+                    </Bar>
+                  )}
                 </BarChart>
               </ResponsiveContainer>
               <p className="text-xs text-muted-foreground mt-1">
-                Color = Projected EOM outcome · Green ≥ 100% · Amber ≥ 80% · Red &lt; 80% · Solid = MTD · Striped = Projected EOM
+                {showProjection
+                  ? "Color = Projected EOM outcome · Green ≥ 100% · Amber ≥ 80% · Red < 80% · Solid = MTD · Striped = Projected EOM"
+                  : "Color = MTD pace · Green ≥ time gone % · Amber ≥ 50% · Red < 50% · Projection shown after 50% of month elapsed"}
               </p>
               </div>
             </div>
+              );
+            })()}
 
             {/* Supervisor table */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
