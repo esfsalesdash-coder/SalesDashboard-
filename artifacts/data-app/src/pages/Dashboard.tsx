@@ -1141,7 +1141,7 @@ export default function Dashboard() {
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
                   <YAxis
-                    domain={[0, (dataMax: number) => Math.ceil(Math.max(dataMax, showProjection ? 100 : timeGonePct + 20) / 10) * 10]}
+                    domain={[0, (dataMax: number) => Math.ceil(Math.max(dataMax, showProjection ? 100 : timeGonePct) * 1.3 / 5) * 5]}
                     unit="%"
                     tick={{ fontSize: 11 }}
                     tickLine={false}
