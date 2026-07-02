@@ -53,9 +53,11 @@ interface GlassBarProps {
   x?: number; y?: number; width?: number; height?: number; fill?: string;
 }
 const GlassBar = ({ x = 0, y = 0, width = 0, height = 0, fill = "#6366f1" }: GlassBarProps) => {
-  if (!height || height <= 0 || !width || width <= 0) return null;
+  const absW = Math.abs(width);
+  const drawX = width < 0 ? x + width : x;
+  if (!height || height <= 0 || absW < 1) return null;
   const id = `gb${fill.replace(/[^a-z0-9]/gi, "")}`;
-  const r  = Math.min(4, width / 2, height / 2);
+  const r  = Math.min(4, absW / 2, height / 2);
   const sheenH = Math.min(height * 0.45, 28);
   return (
     <g>
@@ -71,11 +73,11 @@ const GlassBar = ({ x = 0, y = 0, width = 0, height = 0, fill = "#6366f1" }: Gla
         </linearGradient>
       </defs>
       {/* body */}
-      <rect x={x} y={y} width={width} height={height} fill={`url(#${id})`} rx={r} ry={r} />
+      <rect x={drawX} y={y} width={absW} height={height} fill={`url(#${id})`} rx={r} ry={r} />
       {/* top sheen */}
-      <rect x={x + 1} y={y + 1} width={width - 2} height={sheenH} fill={`url(#${id}s)`} rx={r - 1} ry={r - 1} />
+      <rect x={drawX + 1} y={y + 1} width={Math.max(0, absW - 2)} height={sheenH} fill={`url(#${id}s)`} rx={r - 1} ry={r - 1} />
       {/* left edge highlight */}
-      <rect x={x + 1} y={y + r} width={Math.min(2, width - 2)} height={height - r * 2} fill="white" fillOpacity={0.18} />
+      <rect x={drawX + 1} y={y + r} width={Math.min(2, Math.max(0, absW - 2))} height={height - r * 2} fill="white" fillOpacity={0.18} />
     </g>
   );
 };
@@ -1382,16 +1384,24 @@ export default function Dashboard() {
               {execFilter !== "All" && groupExecs.length > 0 && (
                 <div className="px-5 py-4 border-b border-border">
                   <ResponsiveContainer width="100%" height={Math.max(180, groupExecs.length * 38)}>
-                    <BarChart
-                      data={[...groupExecs].sort((a, b) => b.mtd - a.mtd).map(e => ({
+                    {(() => {
+                      const execChartData = [...groupExecs].sort((a, b) => b.mtd - a.mtd).map(e => ({
                         ...e,
                         expectedMTD: +(e.target * timeGonePct / 100).toFixed(0),
-                      }))}
+                      }));
+                      const minMTD = Math.min(...execChartData.map(e => e.mtd));
+                      const maxMTD = Math.max(...execChartData.map(e => e.mtd));
+                      const xMin = minMTD < 0
+                        ? Math.floor(Math.min(minMTD * 1.1, -maxMTD * 0.15) / 100) * 100
+                        : 0;
+                      return (
+                    <BarChart
+                      data={execChartData}
                       layout="vertical"
                       margin={{ left: 20, right: 30 }}
                     >
                       <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
-                      <XAxis type="number" domain={[(dataMin: number) => dataMin < 0 ? Math.floor(dataMin * 1.1 / 100) * 100 : 0, 'auto']} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={(v) => fmt(v)} />
+                      <XAxis type="number" domain={[xMin, 'auto']} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={(v) => fmt(v)} />
                       <ReferenceLine x={0} stroke="hsl(215 16% 47%)" strokeWidth={1} />
                       <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
                       <Tooltip
@@ -1406,6 +1416,8 @@ export default function Dashboard() {
                         )}
                       />
                     </BarChart>
+                      );
+                    })()}
                   </ResponsiveContainer>
                 </div>
               )}
