@@ -1473,7 +1473,7 @@ export default function Dashboard() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {[...managerData].sort((a, b) => b.target - a.target).map(mg => (
                 <div key={mg.name} className="bg-card border border-border rounded-xl overflow-hidden flex flex-col">
-                  <div className={`h-1 ${pctBg(mg.pct)}`} />
+                  <div className={`h-1 ${paceBg(mg.pct, timeGonePct)}`} />
                   <div className="p-4 flex flex-col gap-3 flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -1503,7 +1503,7 @@ export default function Dashboard() {
                     </div>
 
                     <div className="h-1.5 bg-muted rounded-full overflow-hidden mt-auto">
-                      <div className={`h-full rounded-full transition-all ${pctBg(mg.pct)}`} style={{ width: `${Math.min(mg.pct, 100)}%` }} />
+                      <div className={`h-full rounded-full transition-all ${paceBg(mg.pct, timeGonePct)}`} style={{ width: `${Math.min(mg.pct, 100)}%` }} />
                     </div>
                   </div>
                 </div>
