@@ -462,24 +462,45 @@ export default function Dashboard() {
           const nearMiss   = ach >= 95 && ach < 100;
           const gapAed     = fmt(Math.abs(overallKPIs.totalTarget - overallKPIs.totalMTD));
 
-          const bannerBg   = achieved ? "bg-emerald-50 border-emerald-200"  : nearMiss ? "bg-amber-50 border-amber-200"  : "bg-red-50 border-red-200";
-          const iconRing   = achieved ? "bg-emerald-100 border-emerald-300" : nearMiss ? "bg-amber-100 border-amber-300" : "bg-red-100 border-red-300";
-          const iconColor  = achieved ? "text-emerald-600"  : nearMiss ? "text-amber-600"  : "text-red-600";
-          const titleColor = achieved ? "text-emerald-800"  : nearMiss ? "text-amber-800"  : "text-red-800";
-          const bodyColor  = achieved ? "text-emerald-700"  : nearMiss ? "text-amber-700"  : "text-red-700";
-          const dismissColor = achieved ? "text-emerald-400 hover:text-emerald-600" : nearMiss ? "text-amber-400 hover:text-amber-600" : "text-red-400 hover:text-red-600";
+          // Was this file uploaded on (or after) the last day of the month?
+          const reportDay          = dataDate.getDate();
+          const daysRemainingAtReport = daysTotal - reportDay;
+          const isFullMonthData    = daysRemainingAtReport <= 1;
 
-          const title = achieved
-            ? `${monthLabel} — Month Closed · Target Achieved ✓`
-            : nearMiss
-            ? `${monthLabel} — Month Closed · Target Narrowly Missed`
-            : `${monthLabel} — Month Closed · Below Target`;
+          const bannerBg   = isFullMonthData
+            ? (achieved ? "bg-emerald-50 border-emerald-200" : nearMiss ? "bg-amber-50 border-amber-200" : "bg-red-50 border-red-200")
+            : "bg-slate-50 border-slate-200";
+          const iconRing   = isFullMonthData
+            ? (achieved ? "bg-emerald-100 border-emerald-300" : nearMiss ? "bg-amber-100 border-amber-300" : "bg-red-100 border-red-300")
+            : "bg-slate-100 border-slate-300";
+          const iconColor  = isFullMonthData
+            ? (achieved ? "text-emerald-600" : nearMiss ? "text-amber-600" : "text-red-600")
+            : "text-slate-500";
+          const titleColor = isFullMonthData
+            ? (achieved ? "text-emerald-800" : nearMiss ? "text-amber-800" : "text-red-800")
+            : "text-slate-700";
+          const bodyColor  = isFullMonthData
+            ? (achieved ? "text-emerald-700" : nearMiss ? "text-amber-700" : "text-red-700")
+            : "text-slate-600";
+          const dismissColor = isFullMonthData
+            ? (achieved ? "text-emerald-400 hover:text-emerald-600" : nearMiss ? "text-amber-400 hover:text-amber-600" : "text-red-400 hover:text-red-600")
+            : "text-slate-400 hover:text-slate-600";
 
-          const body = achieved
-            ? `Final result: ${ach.toFixed(1)}% achieved — AED ${fmt(overallKPIs.totalMTD)} delivered against AED ${fmt(overallKPIs.totalTarget)} target. Strong month for the team.`
-            : nearMiss
-            ? `Final result: ${ach.toFixed(1)}% achieved — AED ${gapAed} short of the AED ${fmt(overallKPIs.totalTarget)} target. Close, but a gap to close next month.`
-            : `Final result: ${ach.toFixed(1)}% achieved — AED ${gapAed} gap against AED ${fmt(overallKPIs.totalTarget)} target. This month is now closed; focus on recovery in the current period.`;
+          const title = isFullMonthData
+            ? (achieved
+                ? `${monthLabel} — Month Closed · Target Achieved ✓`
+                : nearMiss
+                ? `${monthLabel} — Month Closed · Target Narrowly Missed`
+                : `${monthLabel} — Month Closed · Below Target`)
+            : `${monthLabel} — Month Closed · Partial data (day ${reportDay} of ${daysTotal})`;
+
+          const body = isFullMonthData
+            ? (achieved
+                ? `Final result: ${ach.toFixed(1)}% achieved — AED ${fmt(overallKPIs.totalMTD)} delivered against AED ${fmt(overallKPIs.totalTarget)} target. Strong month for the team.`
+                : nearMiss
+                ? `Final result: ${ach.toFixed(1)}% achieved — AED ${gapAed} short of the AED ${fmt(overallKPIs.totalTarget)} target. Close, but a gap to close next month.`
+                : `Final result: ${ach.toFixed(1)}% achieved — AED ${gapAed} gap against AED ${fmt(overallKPIs.totalTarget)} target. This month is now closed; focus on recovery in the current period.`)
+            : `Data as of ${dateLabel} (${daysRemainingAtReport} day${daysRemainingAtReport !== 1 ? 's' : ''} were still remaining). ${ach.toFixed(1)}% achieved at that point — the month has since closed. Upload the final month-end file for definitive results.`;
 
           const icon = achieved
             ? <svg xmlns="http://www.w3.org/2000/svg" className={`h-4 w-4 ${iconColor}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
