@@ -656,7 +656,8 @@ export default function Dashboard() {
                 <span className="text-xs text-muted-foreground">as of {reportDate}</span>
               </div>
               {/* % Achieved */}
-              <div className="bg-card border border-border rounded-xl p-3 sm:p-5 flex flex-col gap-1.5 sm:gap-2 border-l-4 border-l-amber-500 relative overflow-hidden">
+              <div className="bg-card border border-border rounded-xl p-3 sm:p-5 flex flex-col gap-1.5 sm:gap-2 border-l-4 relative overflow-hidden"
+                style={{ borderLeftColor: overallKPIs.achievementPct >= timeGonePct ? "#10b981" : overallKPIs.achievementPct >= timeGonePct * 0.5 ? "#f59e0b" : "#ef4444" }}>
                 <div className="absolute top-2 right-2 sm:top-3 sm:right-3 h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-amber-50 flex items-center justify-center">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                 </div>
