@@ -1200,10 +1200,10 @@ export default function Dashboard() {
                   />
                   <ReferenceLine
                     y={timeGonePct}
-                    stroke={COLORS.red}
+                    stroke="#2563eb"
                     strokeDasharray="6 3"
                     strokeWidth={2}
-                    label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 10, fill: COLORS.red }}
+                    label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 10, fill: "#2563eb" }}
                   />
                   <Bar dataKey="pct" name="MTD %" shape={<GlassBar />}>
                     {sortedSvProj.map(entry => (
@@ -1534,8 +1534,8 @@ export default function Dashboard() {
                       const d = p.payload as typeof brandPerfData[0];
                       return [`${v.toFixed(1)}% (AED ${fmtFull(d.indomie_mtd)} / ${fmtFull(d.indomie_target)})`, "Indomie"];
                     }} />
-                    <ReferenceLine x={timeGonePct} stroke={COLORS.amber} strokeDasharray="5 3" strokeWidth={2}
-                      label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 9, fill: COLORS.amber }} />
+                    <ReferenceLine x={timeGonePct} stroke="#2563eb" strokeDasharray="5 3" strokeWidth={2}
+                      label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 9, fill: "#2563eb" }} />
                     <Bar dataKey="indomie_pct" name="Indomie %" shape={<GlassBar />}>
                       {brandPerfData.map(entry => (
                         <Cell key={entry.name}
@@ -1686,7 +1686,7 @@ export default function Dashboard() {
                       }}
                       contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid hsl(214 32% 88%)" }}
                     />
-                    <ReferenceLine x={timeGonePct} stroke="#c04020" strokeDasharray="5 3" strokeWidth={1.5} label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 10, fill: "#c04020", fontWeight: 700 }} />
+                    <ReferenceLine x={timeGonePct} stroke="#2563eb" strokeDasharray="5 3" strokeWidth={1.5} label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 10, fill: "#2563eb", fontWeight: 700 }} />
                     <Bar dataKey="pct" name="Achievement %" radius={[0, 4, 4, 0]}>
                       {top10BrandsByTarget.map((entry, idx) => (
                         <Cell
@@ -2041,8 +2041,8 @@ export default function Dashboard() {
                       const d = p.payload as typeof keyAccountsData[0];
                       return [`${v.toFixed(1)}% (AED ${fmtFull(d.indomie_mtd)} / ${fmtFull(d.indomie_target)})`, "Indomie"];
                     }} />
-                    <ReferenceLine x={timeGonePct} stroke={COLORS.amber} strokeDasharray="5 3" strokeWidth={2}
-                      label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 9, fill: COLORS.amber }} />
+                    <ReferenceLine x={timeGonePct} stroke="#2563eb" strokeDasharray="5 3" strokeWidth={2}
+                      label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 9, fill: "#2563eb" }} />
                     <Bar dataKey={(d) => d.indomie_target > 0 ? +(d.indomie_mtd / d.indomie_target * 100).toFixed(1) : 0}
                       name="Indomie %" shape={<GlassBar />}>
                       {keyAccountsData.map(entry => {
@@ -2076,8 +2076,8 @@ export default function Dashboard() {
                       const d = p.payload as typeof keyAccountsData[0];
                       return [`${v.toFixed(1)}% (AED ${fmtFull(d.other_mtd)} / ${fmtFull(d.other_target)})`, "Other Brands"];
                     }} />
-                    <ReferenceLine x={timeGonePct} stroke={COLORS.amber} strokeDasharray="5 3" strokeWidth={2}
-                      label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 9, fill: COLORS.amber }} />
+                    <ReferenceLine x={timeGonePct} stroke="#2563eb" strokeDasharray="5 3" strokeWidth={2}
+                      label={{ value: `${timeGonePct}%`, position: "insideTopRight", fontSize: 9, fill: "#2563eb" }} />
                     <Bar dataKey={(d) => d.other_target > 0 ? +(d.other_mtd / d.other_target * 100).toFixed(1) : 0}
                       name="Other Brands %" shape={<GlassBar />}>
                       {keyAccountsData.map((entry: KeyAccountRow) => {
