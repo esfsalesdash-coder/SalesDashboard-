@@ -1391,7 +1391,7 @@ export default function Dashboard() {
                       margin={{ left: 20, right: 30 }}
                     >
                       <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
-                      <XAxis type="number" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={(v) => fmt(v)} />
+                      <XAxis type="number" domain={[0, 'auto']} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={(v) => fmt(v)} />
                       <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
                       <Tooltip
                         formatter={(value: number, name: string) => [`AED ${fmtFull(value)}`, name]}
