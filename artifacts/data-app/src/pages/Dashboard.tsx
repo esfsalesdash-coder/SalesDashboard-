@@ -1528,7 +1528,7 @@ export default function Dashboard() {
                 <ResponsiveContainer width="100%" height={340}>
                   <BarChart data={brandPerfData} barSize={18} layout="vertical">
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
-                    <XAxis type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
+                    <XAxis type="number" domain={[0, (dataMax: number) => Math.ceil(Math.max(dataMax, timeGonePct) * 1.3 / 5) * 5]} unit="%" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
                     <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={90} />
                     <Tooltip formatter={(v: number, _: string, p) => {
                       const d = p.payload as typeof brandPerfData[0];
@@ -1562,7 +1562,7 @@ export default function Dashboard() {
                 <ResponsiveContainer width="100%" height={340}>
                   <BarChart data={brandPerfData} barSize={18} layout="vertical">
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
-                    <XAxis type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
+                    <XAxis type="number" domain={[0, (dataMax: number) => Math.ceil(Math.max(dataMax, timeGonePct) * 1.3 / 5) * 5]} unit="%" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
                     <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={90} />
                     <Tooltip formatter={(v: number, _: string, p) => {
                       const d = p.payload as typeof brandPerfData[0];
@@ -1665,7 +1665,7 @@ export default function Dashboard() {
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 91%)" horizontal={false} />
                     <XAxis
                       type="number"
-                      domain={[0, (dataMax: number) => Math.max(100, dataMax + 5)]}
+                      domain={[0, (dataMax: number) => Math.ceil(Math.max(dataMax, timeGonePct) * 1.3 / 5) * 5]}
                       tickFormatter={v => `${v}%`}
                       tick={{ fontSize: 11 }}
                       tickLine={false}
@@ -2035,7 +2035,7 @@ export default function Dashboard() {
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={keyAccountsData} barSize={18} layout="vertical">
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
-                    <XAxis type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
+                    <XAxis type="number" domain={[0, (dataMax: number) => Math.ceil(Math.max(dataMax, timeGonePct) * 1.3 / 5) * 5]} unit="%" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
                     <YAxis type="category" dataKey="manager" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={90} />
                     <Tooltip formatter={(v: number, _: string, p) => {
                       const d = p.payload as typeof keyAccountsData[0];
@@ -2070,7 +2070,7 @@ export default function Dashboard() {
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={keyAccountsData} barSize={18} layout="vertical">
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
-                    <XAxis type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
+                    <XAxis type="number" domain={[0, (dataMax: number) => Math.ceil(Math.max(dataMax, timeGonePct) * 1.3 / 5) * 5]} unit="%" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
                     <YAxis type="category" dataKey="manager" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={90} />
                     <Tooltip formatter={(v: number, _: string, p) => {
                       const d = p.payload as typeof keyAccountsData[0];
