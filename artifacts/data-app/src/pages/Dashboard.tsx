@@ -26,19 +26,25 @@ const fmt = (n: number) =>
 const fmtFull = (n: number) =>
   new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(n);
 
-function pctColor(pct: number) {
-  if (pct >= 70) return "text-emerald-600 dark:text-emerald-400";
-  if (pct >= 50) return "text-blue-600 dark:text-blue-400";
-  if (pct >= 35) return "text-amber-600 dark:text-amber-400";
+// Colour helpers — all keyed against the current time-gone pace, not fixed thresholds.
+// pct >= tgp  → on/ahead of pace → green
+// pct >= tgp*0.5 → behind but within half-pace → amber
+// pct <  tgp*0.5 → critical → red
+function paceColor(pct: number, tgp: number) {
+  if (pct >= tgp)       return "text-emerald-600 dark:text-emerald-400";
+  if (pct >= tgp * 0.5) return "text-amber-600 dark:text-amber-400";
   return "text-red-600 dark:text-red-400";
 }
 
-function pctBg(pct: number) {
-  if (pct >= 70) return "bg-emerald-500";
-  if (pct >= 50) return "bg-blue-500";
-  if (pct >= 35) return "bg-amber-500";
+function paceBg(pct: number, tgp: number) {
+  if (pct >= tgp)       return "bg-emerald-500";
+  if (pct >= tgp * 0.5) return "bg-amber-500";
   return "bg-red-500";
 }
+
+// Keep old names as thin wrappers so any print-only or misc reference still compiles.
+const pctColor = (pct: number) => paceColor(pct, 70);
+const pctBg    = (pct: number) => paceBg(pct, 70);
 
 const bal = (target: number, mtd: number) => Math.max(0, target - mtd);
 
@@ -655,10 +661,10 @@ export default function Dashboard() {
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                 </div>
                 <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">% Achieved</span>
-                <span className={`text-lg sm:text-2xl font-bold leading-tight ${pctColor(overallKPIs.achievementPct)}`}>{overallKPIs.achievementPct.toFixed(1)}%</span>
+                <span className={`text-lg sm:text-2xl font-bold leading-tight ${paceColor(overallKPIs.achievementPct, timeGonePct)}`}>{overallKPIs.achievementPct.toFixed(1)}%</span>
                 <span className="text-xs text-muted-foreground">vs. {timeGonePct}% time gone</span>
                 <div className="h-1 rounded-full bg-muted overflow-hidden mt-1">
-                  <div className="h-full rounded-full bg-amber-500" style={{ width: `${Math.min(overallKPIs.achievementPct, 100)}%` }} />
+                  <div className={`h-full rounded-full ${paceBg(overallKPIs.achievementPct, timeGonePct)}`} style={{ width: `${Math.min(overallKPIs.achievementPct, 100)}%` }} />
                 </div>
               </div>
               {/* Balance to Go */}
@@ -845,11 +851,11 @@ export default function Dashboard() {
                   <div key={sv.name} className="flex flex-col gap-1">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-medium text-foreground">{sv.name}</span>
-                      <span className={`text-sm font-bold ${pctColor(sv.pct)}`}>{sv.pct.toFixed(1)}%</span>
+                      <span className={`text-sm font-bold ${paceColor(sv.pct, timeGonePct)}`}>{sv.pct.toFixed(1)}%</span>
                     </div>
                     <div className="h-2 bg-muted rounded-full overflow-hidden">
                       <div
-                        className={`h-full rounded-full transition-all ${pctBg(sv.pct)}`}
+                        className={`h-full rounded-full transition-all ${paceBg(sv.pct, timeGonePct)}`}
                         style={{ width: `${Math.min(sv.pct, 100)}%` }}
                       />
                     </div>
@@ -888,7 +894,7 @@ export default function Dashboard() {
                     const avatarGrads = ["from-amber-500 to-orange-700", "from-orange-500 to-red-700"];
                     const accentGrad = isOnPace
                       ? "from-emerald-400 to-teal-500"
-                      : kam.pct >= 40 ? "from-amber-400 to-orange-500" : "from-red-400 to-red-600";
+                      : kam.pct >= timeGonePct * 0.5 ? "from-amber-400 to-orange-500" : "from-red-400 to-red-600";
                     return (
                       <div key={kam.name} className="border border-border rounded-xl overflow-hidden bg-gradient-to-br from-slate-50/60 to-white dark:from-slate-900/40 dark:to-card">
                         <div className={`h-[3px] bg-gradient-to-r ${accentGrad}`} />
@@ -916,7 +922,7 @@ export default function Dashboard() {
                               <p className="text-[11px] text-muted-foreground mt-0.5">Tgt: AED {fmt(kam.target)}</p>
                             </div>
                             <div className="text-right">
-                              <p className={`text-2xl font-extrabold tabular-nums leading-none ${pctColor(kam.pct)}`}>{kam.pct.toFixed(1)}%</p>
+                              <p className={`text-2xl font-extrabold tabular-nums leading-none ${paceColor(kam.pct, timeGonePct)}`}>{kam.pct.toFixed(1)}%</p>
                               <p className="text-[11px] text-muted-foreground mt-1">AED {fmt(bal(kam.target, kam.mtd))} left</p>
                             </div>
                           </div>
@@ -1258,14 +1264,14 @@ export default function Dashboard() {
                         <td className="px-5 py-3 text-right text-foreground">{fmtFull(sv.target)}</td>
                         <td className="px-5 py-3 text-right text-foreground">{fmtFull(sv.mtd)}</td>
                         <td className="px-5 py-3 text-right text-amber-600">{fmtFull(bal(sv.target, sv.mtd))}</td>
-                        <td className={`px-5 py-3 text-center font-bold ${pctColor(sv.pct)}`}>{sv.pct.toFixed(1)}%</td>
+                        <td className={`px-5 py-3 text-center font-bold ${paceColor(sv.pct, timeGonePct)}`}>{sv.pct.toFixed(1)}%</td>
                         <td className={`px-5 py-3 text-right font-semibold ${sv.proj >= 100 ? "text-emerald-600" : sv.proj >= 80 ? "text-amber-600" : "text-red-600"}`}>
                           {sv.proj.toFixed(1)}%
                         </td>
                         <td className="px-5 py-3">
                           <div className="flex justify-center">
                             <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
-                              <div className={`h-full rounded-full ${pctBg(sv.pct)}`} style={{ width: `${Math.min(sv.pct, 100)}%` }} />
+                              <div className={`h-full rounded-full ${paceBg(sv.pct, timeGonePct)}`} style={{ width: `${Math.min(sv.pct, 100)}%` }} />
                             </div>
                           </div>
                         </td>
@@ -1280,7 +1286,7 @@ export default function Dashboard() {
                       <td className="px-5 py-3 text-right text-amber-600">
                         {fmtFull(bal(overallKPIs.totalTarget, overallKPIs.totalMTD))}
                       </td>
-                      <td className={`px-5 py-3 text-center font-bold ${pctColor(overallKPIs.achievementPct)}`}>
+                      <td className={`px-5 py-3 text-center font-bold ${paceColor(overallKPIs.achievementPct, timeGonePct)}`}>
                         {overallKPIs.achievementPct.toFixed(1)}%
                       </td>
                       <td className={`px-5 py-3 text-right font-bold ${projectedPct >= 100 ? "text-emerald-600" : projectedPct >= 80 ? "text-amber-600" : "text-red-600"}`}>
@@ -1434,7 +1440,7 @@ export default function Dashboard() {
                         <td className={`px-5 py-3 text-right font-medium ${ex.mtd < 0 ? "text-red-600" : "text-foreground"}`}>
                           {fmtFull(ex.mtd)}
                         </td>
-                        <td className={`px-5 py-3 text-right font-bold ${ex.target === 0 ? "text-muted-foreground" : pctColor(ex.pct)}`}>
+                        <td className={`px-5 py-3 text-right font-bold ${ex.target === 0 ? "text-muted-foreground" : paceColor(ex.pct, timeGonePct)}`}>
                           {ex.target === 0 ? "—" : `${ex.pct.toFixed(1)}%`}
                         </td>
                       </tr>
@@ -1475,9 +1481,9 @@ export default function Dashboard() {
                         <p className="text-[17px] font-bold text-foreground mt-0.5 leading-tight truncate">{mg.name}</p>
                       </div>
                       <span className={`shrink-0 mt-0.5 text-sm font-bold tabular-nums px-2.5 py-1 rounded-lg ${
-                        mg.pct >= 70 ? "bg-emerald-100 text-emerald-700" :
-                        mg.pct >= 50 ? "bg-blue-100 text-blue-700" :
-                                       "bg-red-100 text-red-600"
+                        mg.pct >= timeGonePct       ? "bg-emerald-100 text-emerald-700" :
+                        mg.pct >= timeGonePct * 0.5 ? "bg-amber-100 text-amber-700" :
+                                                      "bg-red-100 text-red-600"
                       }`}>{mg.pct.toFixed(1)}%</span>
                     </div>
 
@@ -1532,7 +1538,7 @@ export default function Dashboard() {
                     <Bar dataKey="indomie_pct" name="Indomie %" shape={<GlassBar />}>
                       {brandPerfData.map(entry => (
                         <Cell key={entry.name}
-                          fill={entry.indomie_pct >= timeGonePct ? COLORS.green : entry.indomie_pct >= 40 ? COLORS.amber : COLORS.red} />
+                          fill={entry.indomie_pct >= timeGonePct ? COLORS.green : entry.indomie_pct >= timeGonePct * 0.5 ? COLORS.amber : COLORS.red} />
                       ))}
                     </Bar>
                   </BarChart>
@@ -1566,7 +1572,7 @@ export default function Dashboard() {
                     <Bar dataKey="other_pct" name="Other Brands %" shape={<GlassBar />}>
                       {brandPerfData.map(entry => (
                         <Cell key={entry.name}
-                          fill={entry.other_pct >= timeGonePct ? COLORS.green : entry.other_pct >= 40 ? COLORS.amber : COLORS.red} />
+                          fill={entry.other_pct >= timeGonePct ? COLORS.green : entry.other_pct >= timeGonePct * 0.5 ? COLORS.amber : COLORS.red} />
                       ))}
                     </Bar>
                   </BarChart>
@@ -1684,7 +1690,7 @@ export default function Dashboard() {
                       {top10BrandsByTarget.map((entry, idx) => (
                         <Cell
                           key={idx}
-                          fill={entry.pct >= timeGonePct ? COLORS.green : entry.pct >= 50 ? COLORS.amber : COLORS.red}
+                          fill={entry.pct >= timeGonePct ? COLORS.green : entry.pct >= timeGonePct * 0.5 ? COLORS.amber : COLORS.red}
                           fillOpacity={0.9}
                         />
                       ))}
@@ -1865,7 +1871,7 @@ export default function Dashboard() {
                             <td className={`px-5 py-3 text-right font-medium ${br.mtd < 0 ? "text-red-600" : "text-foreground"}`}>
                               {fmtFull(br.mtd)}
                             </td>
-                            <td className={`px-5 py-3 text-right font-bold ${br.target > 0 ? pctColor(br.pct ?? 0) : "text-muted-foreground"}`}>
+                            <td className={`px-5 py-3 text-right font-bold ${br.target > 0 ? paceColor(br.pct ?? 0, timeGonePct) : "text-muted-foreground"}`}>
                               {br.target > 0 ? `${(br.pct ?? 0).toFixed(1)}%` : "—"}
                             </td>
                             <td className="px-5 py-3">
@@ -1955,10 +1961,10 @@ export default function Dashboard() {
                   const avatarGrads = ["from-amber-500 to-orange-700", "from-orange-500 to-red-700"];
                   const barGrad = isOnPace
                     ? "from-emerald-400 to-teal-500"
-                    : kam.pct >= 40 ? "from-amber-400 to-orange-500" : "from-red-400 to-red-600";
+                    : kam.pct >= timeGonePct * 0.5 ? "from-amber-400 to-orange-500" : "from-red-400 to-red-600";
                   const accentBar = isOnPace
                     ? "from-emerald-500 to-teal-500"
-                    : kam.pct >= 40 ? "from-amber-400 to-orange-500" : "from-red-500 to-red-600";
+                    : kam.pct >= timeGonePct * 0.5 ? "from-amber-400 to-orange-500" : "from-red-500 to-red-600";
                   return (
                     <div key={kam.name} className="bg-card border border-border rounded-xl overflow-hidden flex-1 shadow-sm">
                       <div className={`h-[3px] bg-gradient-to-r ${accentBar}`} />
@@ -1983,7 +1989,7 @@ export default function Dashboard() {
                         <p className="text-2xl font-extrabold text-foreground tabular-nums">AED {fmt(kam.mtd)}</p>
                         <p className="text-xs text-muted-foreground mt-0.5">Target: AED {fmt(kam.target)}</p>
                         {/* Achievement % */}
-                        <p className={`text-sm font-bold mt-2 ${pctColor(kam.pct)}`}>{kam.pct.toFixed(1)}% achieved</p>
+                        <p className={`text-sm font-bold mt-2 ${paceColor(kam.pct, timeGonePct)}`}>{kam.pct.toFixed(1)}% achieved</p>
                         {/* Gradient progress bar */}
                         <div className="mt-2 h-2 rounded-full bg-muted overflow-hidden">
                           <div
@@ -2040,7 +2046,7 @@ export default function Dashboard() {
                       name="Indomie %" shape={<GlassBar />}>
                       {keyAccountsData.map(entry => {
                         const p = entry.indomie_target > 0 ? entry.indomie_mtd / entry.indomie_target * 100 : 0;
-                        return <Cell key={entry.manager} fill={p >= timeGonePct ? COLORS.green : p >= 40 ? COLORS.amber : COLORS.red} />;
+                        return <Cell key={entry.manager} fill={p >= timeGonePct ? COLORS.green : p >= timeGonePct * 0.5 ? COLORS.amber : COLORS.red} />;
                       })}
                     </Bar>
                   </BarChart>
@@ -2075,7 +2081,7 @@ export default function Dashboard() {
                       name="Other Brands %" shape={<GlassBar />}>
                       {keyAccountsData.map((entry: KeyAccountRow) => {
                         const p = entry.other_target > 0 ? entry.other_mtd / entry.other_target * 100 : 0;
-                        return <Cell key={entry.manager} fill={p >= timeGonePct ? COLORS.green : p >= 40 ? COLORS.amber : COLORS.red} />;
+                        return <Cell key={entry.manager} fill={p >= timeGonePct ? COLORS.green : p >= timeGonePct * 0.5 ? COLORS.amber : COLORS.red} />;
                       })}
                     </Bar>
                   </BarChart>
@@ -2129,7 +2135,7 @@ export default function Dashboard() {
                             <td className="px-4 py-3 text-right text-foreground">{fmtFull(ka.target)}</td>
                             <td className="px-4 py-3 text-right text-foreground">{fmtFull(ka.mtd)}</td>
                             <td className="px-4 py-3 text-right text-amber-600">{fmtFull(bal(ka.target, ka.mtd))}</td>
-                            <td className={`px-4 py-3 text-center font-bold ${pctColor(ka.pct)}`}>{ka.pct.toFixed(1)}%</td>
+                            <td className={`px-4 py-3 text-center font-bold ${paceColor(ka.pct, timeGonePct)}`}>{ka.pct.toFixed(1)}%</td>
                           </tr>
                         )),
                         <tr key={`${kamName}-total`} className="bg-blue-50 font-semibold border-t border-border">
@@ -2137,7 +2143,7 @@ export default function Dashboard() {
                           <td className="px-4 py-2.5 text-right text-foreground">{fmtFull(kamTotals.target)}</td>
                           <td className="px-4 py-2.5 text-right text-blue-600">{fmtFull(kamTotals.mtd)}</td>
                           <td className="px-4 py-2.5 text-right text-amber-600">{fmtFull(bal(kamTotals.target, kamTotals.mtd))}</td>
-                          <td className={`px-4 py-2.5 text-center font-bold ${pctColor(kamTotals.pct)}`}>{kamTotals.pct.toFixed(1)}%</td>
+                          <td className={`px-4 py-2.5 text-center font-bold ${paceColor(kamTotals.pct, timeGonePct)}`}>{kamTotals.pct.toFixed(1)}%</td>
                         </tr>,
                       ];
                     })}
@@ -2148,7 +2154,7 @@ export default function Dashboard() {
                       <td className="px-4 py-3 text-right text-foreground">{fmtFull(kaTotalTarget)}</td>
                       <td className="px-4 py-3 text-right text-blue-600">{fmtFull(kaTotalMTD)}</td>
                       <td className="px-4 py-3 text-right text-amber-600">{fmtFull(kaTotalBal)}</td>
-                      <td className={`px-4 py-3 text-center font-bold ${pctColor(kaTotalPct)}`}>
+                      <td className={`px-4 py-3 text-center font-bold ${paceColor(kaTotalPct, timeGonePct)}`}>
                         {kaTotalPct.toFixed(1)}%
                       </td>
                     </tr>
@@ -2219,7 +2225,7 @@ export default function Dashboard() {
           </div>
           <div className="pr-kpi">
             <div className="label">% Achieved</div>
-            <div className={`value ${overallKPIs.achievementPct >= timeGonePct ? "pr-green" : overallKPIs.achievementPct >= 35 ? "pr-amber" : "pr-red"}`}>
+            <div className={`value ${overallKPIs.achievementPct >= timeGonePct ? "pr-green" : overallKPIs.achievementPct >= timeGonePct * 0.5 ? "pr-amber" : "pr-red"}`}>
               {overallKPIs.achievementPct.toFixed(1)}%
             </div>
             <div className="sub">vs. {timeGonePct}% time gone</div>
@@ -2279,7 +2285,7 @@ export default function Dashboard() {
                   <td className="r">{fmtFull(mg.target)}</td>
                   <td className="r pr-blue">{fmtFull(mg.mtd)}</td>
                   <td className="r pr-amber">{fmtFull(bal(mg.target, mg.mtd))}</td>
-                  <td className={`r ${mg.pct >= timeGonePct ? "pr-green" : mg.pct >= 35 ? "pr-amber" : "pr-red"}`} style={{ fontWeight:700 }}>{mg.pct.toFixed(1)}%</td>
+                  <td className={`r ${mg.pct >= timeGonePct ? "pr-green" : mg.pct >= timeGonePct * 0.5 ? "pr-amber" : "pr-red"}`} style={{ fontWeight:700 }}>{mg.pct.toFixed(1)}%</td>
                   <td className={`r ${mgProj >= 100 ? "pr-green" : mgProj >= 80 ? "pr-amber" : "pr-red"}`} style={{ fontWeight:600 }}>{mgProj.toFixed(1)}%</td>
                 </tr>
               );
@@ -2319,7 +2325,7 @@ export default function Dashboard() {
                 <td className="r">{fmtFull(sv.target)}</td>
                 <td className="r pr-blue">{fmtFull(sv.mtd)}</td>
                 <td className="r pr-amber">{fmtFull(bal(sv.target, sv.mtd))}</td>
-                <td className={`r ${sv.pct >= timeGonePct ? "pr-green" : sv.pct >= 35 ? "pr-amber" : "pr-red"}`} style={{ fontWeight:700 }}>{sv.pct.toFixed(1)}%</td>
+                <td className={`r ${sv.pct >= timeGonePct ? "pr-green" : sv.pct >= timeGonePct * 0.5 ? "pr-amber" : "pr-red"}`} style={{ fontWeight:700 }}>{sv.pct.toFixed(1)}%</td>
                 <td className={`r ${sv.proj >= 100 ? "pr-green" : sv.proj >= 80 ? "pr-amber" : "pr-red"}`} style={{ fontWeight:600 }}>{sv.proj.toFixed(1)}%</td>
               </tr>
             ))}
@@ -2359,7 +2365,7 @@ export default function Dashboard() {
                 <td className="r">{fmtFull(ka.target)}</td>
                 <td className="r pr-blue">{fmtFull(ka.mtd)}</td>
                 <td className="r pr-amber">{fmtFull(bal(ka.target, ka.mtd))}</td>
-                <td className={`r ${ka.pct >= timeGonePct ? "pr-green" : ka.pct >= 35 ? "pr-amber" : "pr-red"}`} style={{ fontWeight:700 }}>{ka.pct.toFixed(1)}%</td>
+                <td className={`r ${ka.pct >= timeGonePct ? "pr-green" : ka.pct >= timeGonePct * 0.5 ? "pr-amber" : "pr-red"}`} style={{ fontWeight:700 }}>{ka.pct.toFixed(1)}%</td>
               </tr>
             ))}
           </tbody>
