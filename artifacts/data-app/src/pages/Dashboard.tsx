@@ -1425,6 +1425,12 @@ export default function Dashboard() {
                       );
                     })()}
                   </ResponsiveContainer>
+                  {groupExecs.some(e => e.mtd < 0) && (
+                    <p className="mt-1 px-1 text-[11px] text-red-500 flex items-center gap-1">
+                      <span className="inline-block w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: COLORS.red }} />
+                      Red bar = negative MTD sales (returns / credits exceed sales)
+                    </p>
+                  )}
                 </div>
               )}
 
