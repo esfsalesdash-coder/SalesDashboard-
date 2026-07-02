@@ -1385,15 +1385,14 @@ export default function Dashboard() {
                 <div className="px-5 py-4 border-b border-border">
                   <ResponsiveContainer width="100%" height={Math.max(180, groupExecs.length * 38)}>
                     {(() => {
-                      const execChartData = [...groupExecs].sort((a, b) => b.mtd - a.mtd).map(e => ({
-                        ...e,
-                        expectedMTD: +(e.target * timeGonePct / 100).toFixed(0),
-                      }));
-                      const minMTD = Math.min(...execChartData.map(e => e.mtd));
-                      const maxMTD = Math.max(...execChartData.map(e => e.mtd));
-                      const xMin = minMTD < 0
-                        ? Math.floor(Math.min(minMTD * 1.1, -maxMTD * 0.15) / 100) * 100
-                        : 0;
+                      const execChartData = [...groupExecs]
+                        .sort((a, b) => Math.abs(b.mtd) - Math.abs(a.mtd))
+                        .map(e => ({
+                          ...e,
+                          expectedMTD: +(e.target * timeGonePct / 100).toFixed(0),
+                          absMTD: Math.abs(e.mtd),
+                          isNeg: e.mtd < 0,
+                        }));
                       return (
                     <BarChart
                       data={execChartData}
@@ -1401,18 +1400,25 @@ export default function Dashboard() {
                       margin={{ left: 20, right: 30 }}
                     >
                       <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" horizontal={false} />
-                      <XAxis type="number" domain={[xMin, 'auto']} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={(v) => fmt(v)} />
-                      <ReferenceLine x={0} stroke="hsl(215 16% 47%)" strokeWidth={1} />
+                      <XAxis type="number" domain={[0, 'auto']} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={(v) => fmt(v)} />
                       <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
                       <Tooltip
-                        formatter={(value: number, name: string) => [`AED ${fmtFull(value)}`, name]}
+                        formatter={(_value: number, name: string, props: { payload?: { mtd: number; expectedMTD: number; isNeg: boolean } }) => {
+                          const d = props.payload;
+                          if (!d) return ['', name];
+                          if (name === 'MTD Sales') {
+                            const label = d.isNeg ? `AED ${fmtFull(d.mtd)} (negative)` : `AED ${fmtFull(d.mtd)}`;
+                            return [label, name];
+                          }
+                          return [`AED ${fmtFull(d.expectedMTD)}`, name];
+                        }}
                         contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid hsl(214 32% 88%)" }}
                       />
                       <Legend wrapperStyle={{ fontSize: 12 }} />
                       <Bar dataKey="expectedMTD" name={`Expected by now (${timeGonePct}% pace)`} fill={COLORS.slate} barSize={11} shape={<GlassBar />} />
-                      <Bar dataKey="mtd" name="MTD Sales" barSize={11}
-                        shape={(props: GlassBarProps & { value?: number }) => (
-                          <GlassBar {...props} fill={(props.value ?? 0) < 0 ? COLORS.red : COLORS.blue} />
+                      <Bar dataKey="absMTD" name="MTD Sales" fill={COLORS.blue} barSize={11}
+                        shape={(props: GlassBarProps & { payload?: { isNeg: boolean } }) => (
+                          <GlassBar {...props} fill={props.payload?.isNeg ? COLORS.red : COLORS.blue} />
                         )}
                       />
                     </BarChart>
