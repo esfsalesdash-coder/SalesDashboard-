@@ -1936,7 +1936,7 @@ export default function Dashboard() {
                                 {br.target > 0 && (br.pct ?? 0) >= 0 ? (
                                   <div className="h-2 bg-muted rounded-full overflow-hidden w-24">
                                     <div
-                                      className={`h-full rounded-full ${pctBg(br.pct ?? 0)}`}
+                                      className={`h-full rounded-full ${paceBg(br.pct ?? 0, timeGonePct)}`}
                                       style={{ width: `${Math.min(br.pct ?? 0, 100)}%` }}
                                     />
                                   </div>
