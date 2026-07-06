@@ -1756,8 +1756,8 @@ export default function Dashboard() {
                 </ResponsiveContainer>
                 <div className="flex items-center gap-4 mt-2 justify-end">
                   <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: COLORS.green }}/>On / ahead of pace (≥{timeGonePct}%)</span>
-                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: COLORS.amber }}/>50–{timeGonePct}% (below pace)</span>
-                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: COLORS.red }}/>Critical (&lt;50%)</span>
+                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: COLORS.amber }}/>Below pace ({Math.round(timeGonePct * 0.5)}–{timeGonePct}%)</span>
+                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: COLORS.red }}/>Critical (&lt;{Math.round(timeGonePct * 0.5)}%)</span>
                 </div>
               </div>
             </div>
