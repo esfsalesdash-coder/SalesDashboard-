@@ -1834,18 +1834,18 @@ export default function Dashboard() {
                 {/* ③ Achievement filter */}
                 <div className="flex flex-col gap-1.5 px-5 py-4 flex-1">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Achievement</span>
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <div className="flex gap-1.5 flex-wrap">
                     {[
-                      { label: "All",                        value: "All",    color: "from-slate-600 to-slate-700" },
-                      { label: `On Pace ≥${timeGonePct}%`,  value: "onpace", color: "from-emerald-500 to-green-600" },
-                      { label: `Below pace (${Math.round(timeGonePct * 0.5)}–${timeGonePct}%)`, value: "mid", color: "from-amber-500 to-orange-500" },
-                      { label: `Critical (<${Math.round(timeGonePct * 0.5)}%)`,               value: "low", color: "from-red-500 to-rose-600" },
-                      { label: "No Target",                  value: "none",   color: "from-slate-400 to-slate-500" },
+                      { label: "All",                                                          value: "All",    color: "from-slate-600 to-slate-700" },
+                      { label: `On pace ≥${timeGonePct}%`,                                    value: "onpace", color: "from-emerald-500 to-green-600" },
+                      { label: `Lagging ${Math.round(timeGonePct * 0.5)}–${timeGonePct}%`,    value: "mid",    color: "from-amber-500 to-orange-500" },
+                      { label: `Critical <${Math.round(timeGonePct * 0.5)}%`,                 value: "low",    color: "from-red-500 to-rose-600" },
+                      { label: "No target",                                                    value: "none",   color: "from-slate-400 to-slate-500" },
                     ].map(opt => (
                       <button
                         key={opt.value}
                         onClick={() => setBrandAchievement(opt.value)}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+                        className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition-all border ${
                           brandAchievement === opt.value
                             ? `bg-gradient-to-r ${opt.color} text-white border-transparent shadow-sm`
                             : "bg-white text-slate-500 border-slate-200 hover:border-slate-300 hover:text-slate-700"
