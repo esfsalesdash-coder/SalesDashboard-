@@ -1868,8 +1868,8 @@ export default function Dashboard() {
                   if (brandAchievement === "All")    return true;
                   if (brandAchievement === "none")   return br.target === 0;
                   if (brandAchievement === "onpace") return br.target > 0 && (br.pct ?? 0) >= timeGonePct;
-                  if (brandAchievement === "mid")    return br.target > 0 && (br.pct ?? 0) >= 50 && (br.pct ?? 0) < timeGonePct;
-                  if (brandAchievement === "low")    return br.target > 0 && (br.pct ?? 0) < 50;
+                  if (brandAchievement === "mid")    return br.target > 0 && (br.pct ?? 0) >= timeGonePct * 0.5 && (br.pct ?? 0) < timeGonePct;
+                  if (brandAchievement === "low")    return br.target > 0 && (br.pct ?? 0) < timeGonePct * 0.5;
                   return true;
                 })
                 .sort((a, b) => {
