@@ -1834,7 +1834,7 @@ export default function Dashboard() {
                 {/* ③ Achievement filter */}
                 <div className="flex flex-col gap-1.5 px-5 py-4 flex-1">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Achievement</span>
-                  <div className="flex gap-1.5 flex-wrap">
+                  <div className="grid grid-cols-3 gap-1.5">
                     {[
                       { label: "All",                        value: "All",    color: "from-slate-600 to-slate-700" },
                       { label: `On Pace ≥${timeGonePct}%`,  value: "onpace", color: "from-emerald-500 to-green-600" },
