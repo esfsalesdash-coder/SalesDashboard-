@@ -2003,33 +2003,8 @@ export default function Dashboard() {
               />
             </div>
 
-            {/* KAM chart + individual KAM cards side by side */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              {/* Bar chart — spans 2 columns */}
-              <div className="bg-card border border-border rounded-xl overflow-hidden lg:col-span-2">
-                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 to-orange-50/40 flex items-center gap-2.5">
-                  <div className="h-7 w-7 rounded-lg shadow-sm flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-                  </div>
-                  <h2 className="text-sm font-semibold text-foreground tracking-tight">KAM: Target vs MTD Sales</h2>
-                </div>
-                <div className="p-5">
-                <ResponsiveContainer width="100%" height={220}>
-                  <BarChart data={kamData} barSize={64} barGap={8}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 88%)" vertical={false} />
-                    <XAxis dataKey="name" tick={{ fontSize: 13 }} tickLine={false} axisLine={false} />
-                    <YAxis tickFormatter={fmt} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={58} />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="target" name="Target"    fill={COLORS.slate} shape={<GlassBar />} />
-                    <Bar dataKey="mtd"    name="MTD Sales" fill={COLORS.blue}  shape={<GlassBar />} />
-                  </BarChart>
-                </ResponsiveContainer>
-                </div>
-              </div>
-
-              {/* Individual KAM cards stacked */}
-              <div className="flex flex-col gap-4">
+            {/* Individual KAM cards */}
+            <div className="flex flex-wrap gap-4">
                 {kamData.map((kam, idx) => {
                   const isOnPace = kam.pct >= timeGonePct;
                   const avatarGrads = ["from-amber-500 to-orange-700", "from-orange-500 to-red-700"];
@@ -2088,7 +2063,6 @@ export default function Dashboard() {
                     </div>
                   );
                 })}
-              </div>
             </div>
 
             {/* Indomie & Other Brands % achievement per KAE — dual horizontal bar charts */}
