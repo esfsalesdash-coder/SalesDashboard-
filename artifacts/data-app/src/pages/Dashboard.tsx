@@ -1460,7 +1460,7 @@ export default function Dashboard() {
                   <thead>
                     <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
                       <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Account Executive</th>
-                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Supervisor</th>
+                      {execFilter === "All" && <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Supervisor</th>}
                       <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Zone</th>
                       <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Target (AED)</th>
                       <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">MTD Sales (AED)</th>
@@ -1491,7 +1491,7 @@ export default function Dashboard() {
                     ).map((ex, i) => (
                       <tr key={i} className={i % 2 === 0 ? "bg-card hover:bg-blue-50/40 transition-colors" : "bg-muted/40 hover:bg-blue-50/60 transition-colors"}>
                         <td className="px-5 py-3 font-medium text-foreground">{ex.name}</td>
-                        <td className="px-5 py-3 text-muted-foreground">{ex.supervisor}</td>
+                        {execFilter === "All" && <td className="px-5 py-3 text-muted-foreground">{ex.supervisor}</td>}
                         <td className="px-5 py-3 text-muted-foreground">{ex.zone}</td>
                         <td className="px-5 py-3 text-right text-foreground">{ex.target > 0 ? fmtFull(ex.target) : "—"}</td>
                         <td className={`px-5 py-3 text-right font-medium ${ex.mtd < 0 ? "text-red-600" : "text-foreground"}`}>
