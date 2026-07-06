@@ -1487,7 +1487,7 @@ export default function Dashboard() {
                         ? execPctSort === "desc"
                           ? (b.target > 0 ? b.pct : -1) - (a.target > 0 ? a.pct : -1)
                           : (a.target > 0 ? a.pct : -1) - (b.target > 0 ? b.pct : -1)
-                        : b.mtd - a.mtd
+                        : (b.target > 0 ? b.pct : -1) - (a.target > 0 ? a.pct : -1)
                     ).map((ex, i) => (
                       <tr key={i} className={i % 2 === 0 ? "bg-card hover:bg-blue-50/40 transition-colors" : "bg-muted/40 hover:bg-blue-50/60 transition-colors"}>
                         <td className="px-5 py-3 font-medium text-foreground">{ex.name}</td>
