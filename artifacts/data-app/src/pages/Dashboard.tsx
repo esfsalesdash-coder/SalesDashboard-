@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ResponsiveContainer, Cell,
@@ -1660,19 +1660,36 @@ export default function Dashboard() {
                       <th className="text-center px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Indomie %</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border/40">
-                    {supervisorBrandTargetSplit.map((sv, i) => (
-                      <tr key={sv.name} className={i % 2 === 0 ? "bg-card hover:bg-blue-50/40 transition-colors" : "bg-muted/40 hover:bg-blue-50/60 transition-colors"}>
-                        <td className="px-4 py-3 text-xs font-medium text-muted-foreground whitespace-nowrap">{sv.manager}</td>
-                        <td className="px-4 py-3 font-medium text-foreground whitespace-nowrap">{sv.name}</td>
-                        <td className="px-4 py-3 text-right text-blue-600 whitespace-nowrap">{fmtFull(sv.indomie)}</td>
-                        <td className="px-4 py-3 text-right text-amber-700 whitespace-nowrap">{fmtFull(sv.other)}</td>
-                        <td className="px-4 py-3 text-right font-medium text-foreground whitespace-nowrap">{fmtFull(sv.total)}</td>
-                        <td className="px-4 py-3 text-center text-muted-foreground whitespace-nowrap">
-                          {sv.total > 0 ? `${((sv.indomie / sv.total) * 100).toFixed(0)}%` : "—"}
-                        </td>
-                      </tr>
-                    ))}
+                  <tbody>
+                    {(() => {
+                      const groups: { manager: string; rows: typeof supervisorBrandTargetSplit }[] = [];
+                      supervisorBrandTargetSplit.forEach(sv => {
+                        const last = groups[groups.length - 1];
+                        if (last && last.manager === sv.manager) last.rows.push(sv);
+                        else groups.push({ manager: sv.manager, rows: [sv] });
+                      });
+                      return groups.map((group, gi) => (
+                        <React.Fragment key={String(group.manager ?? gi)}>
+                          <tr className={`${gi > 0 ? "border-t-2 border-slate-200" : ""} bg-slate-50`}>
+                            <td colSpan={6} className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                              {group.manager || "—"}
+                            </td>
+                          </tr>
+                          {group.rows.map((sv, i) => (
+                            <tr key={sv.name} className={`divide-y divide-border/40 ${i % 2 === 0 ? "bg-card hover:bg-blue-50/40" : "bg-muted/40 hover:bg-blue-50/60"} transition-colors`}>
+                              <td className="px-4 py-2.5 text-xs text-muted-foreground/40 whitespace-nowrap pl-6">↳</td>
+                              <td className="px-4 py-2.5 font-medium text-foreground whitespace-nowrap">{sv.name}</td>
+                              <td className="px-4 py-2.5 text-right text-blue-600 whitespace-nowrap">{fmtFull(sv.indomie)}</td>
+                              <td className="px-4 py-2.5 text-right text-amber-700 whitespace-nowrap">{fmtFull(sv.other)}</td>
+                              <td className="px-4 py-2.5 text-right font-medium text-foreground whitespace-nowrap">{fmtFull(sv.total)}</td>
+                              <td className="px-4 py-2.5 text-center text-muted-foreground whitespace-nowrap">
+                                {sv.total > 0 ? `${((sv.indomie / sv.total) * 100).toFixed(0)}%` : "—"}
+                              </td>
+                            </tr>
+                          ))}
+                        </React.Fragment>
+                      ));
+                    })()}
                   </tbody>
                   <tfoot className="border-t border-border">
                     <tr className="bg-muted/50 font-semibold">
