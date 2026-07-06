@@ -1838,8 +1838,8 @@ export default function Dashboard() {
                     {[
                       { label: "All",                        value: "All",    color: "from-slate-600 to-slate-700" },
                       { label: `On Pace ≥${timeGonePct}%`,  value: "onpace", color: "from-emerald-500 to-green-600" },
-                      { label: `50–${timeGonePct}%`,         value: "mid",    color: "from-amber-500 to-orange-500" },
-                      { label: "Below 50%",                  value: "low",    color: "from-red-500 to-rose-600" },
+                      { label: `Below pace (${Math.round(timeGonePct * 0.5)}–${timeGonePct}%)`, value: "mid", color: "from-amber-500 to-orange-500" },
+                      { label: `Critical (<${Math.round(timeGonePct * 0.5)}%)`,               value: "low", color: "from-red-500 to-rose-600" },
                       { label: "No Target",                  value: "none",   color: "from-slate-400 to-slate-500" },
                     ].map(opt => (
                       <button
