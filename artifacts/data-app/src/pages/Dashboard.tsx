@@ -445,11 +445,13 @@ export default function Dashboard() {
         const todayDay  = new Date(today.getFullYear(), today.getMonth(), today.getDate());
         const dataDay   = new Date(dataDate.getFullYear(), dataDate.getMonth(), dataDate.getDate());
         const daysOld   = Math.floor((todayDay.getTime() - dataDay.getTime()) / 86_400_000);
-        if (daysOld <= 1) return null;
+        if (daysOld <= 1) return null;  // T-1 (yesterday) is always expected — hide
 
         const monthLabel = dataDate.toLocaleString("en-US", { month: "long", year: "numeric" });
         const dateLabel  = dataDate.toLocaleString("en-US", { day: "numeric", month: "long", year: "numeric" });
-        const ageLabel   = daysOld < 30 ? `${daysOld} days` : daysOld < 60 ? "1 month" : `${Math.floor(daysOld / 30)} months`;
+        // T-1 adjusted: subtract 1 since sales data is always previous-day by nature
+        const staleDays  = daysOld - 1;
+        const ageLabel   = staleDays === 1 ? "1 day" : staleDays < 30 ? `${staleDays} days` : staleDays < 60 ? "1 month" : `${Math.floor(staleDays / 30)} months`;
 
         // Closed month = data is from a previous calendar month
         const isClosedMonth =
