@@ -95,25 +95,13 @@ function parseWorkbook(wb: XLSX.WorkBook, summaryTab: string): SalesData {
     return { daysTotal: new Date(year, monthIdx + 1, 0).getDate(), reportMonthIdx: monthIdx, reportYear: year };
   })();
 
-  // Time gone = the day number from the report date in the file (T-1 basis).
-  // If the exact day can be parsed from reportDate, use it so the ring reflects
-  // the uploaded file's date and updates immediately on upload.
-  // Fallback: today T-1 for current month, full month for past months.
+  // Time gone = yesterday's day number within the report month
+  // (sales data always reflects the previous day, so today=23rd → 22 days gone)
   const today = new Date();
-  const parsedReportDay = (() => {
-    if (!reportDate) return null;
-    const d = new Date(reportDate);
-    if (!isNaN(d.getTime()) && d.getMonth() === reportMonthIdx && d.getFullYear() === reportYear) {
-      return d.getDate();
-    }
-    return null;
-  })();
   const isCurrentMonth = today.getFullYear() === reportYear && today.getMonth() === reportMonthIdx;
-  const daysGone = parsedReportDay !== null
-    ? parsedReportDay                          // use exact day from the file
-    : isCurrentMonth
-      ? Math.max(1, today.getDate() - 1)       // fallback: today T-1
-      : daysTotal;                             // past month → fully elapsed
+  const daysGone = isCurrentMonth
+    ? Math.max(1, today.getDate() - 1)   // today minus 1 day
+    : daysTotal;                           // past month → fully elapsed
   const timeGonePct = Math.round((daysGone / daysTotal) * 100);
 
   // ── Sales exec / supervisor / manager parsing ────────────────────────────────
