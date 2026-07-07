@@ -707,8 +707,7 @@ export default function Dashboard() {
             {/* Month-End Projection */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
               {/* Section header */}
-              <div className="flex items-center justify-between px-5 py-3.5 border-b border-border"
-                style={{ background: "linear-gradient(90deg, #fffbf5 0%, #fff3e0 100%)" }}>
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60">
                 <div className="flex items-center gap-2">
                   <div className="h-6 w-6 rounded-md shadow-sm flex items-center justify-center" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
@@ -898,7 +897,7 @@ export default function Dashboard() {
             {/* Key Accounts summary */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
               {/* Card header */}
-              <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-emerald-50 to-teal-50/40 flex items-center justify-between">
+              <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
@@ -1262,7 +1261,7 @@ export default function Dashboard() {
 
             {/* Supervisor table */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-border">
+              <div className="px-5 py-4 border-b border-border bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60">
                 <div className="flex items-center gap-2">
                   <div className="h-7 w-7 rounded-lg shadow-sm flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -1327,7 +1326,7 @@ export default function Dashboard() {
 
             {/* Account Executive drill-down */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="px-4 py-4 border-b border-border space-y-4">
+              <div className="px-4 py-4 border-b border-border bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60 space-y-4">
                 {/* Header */}
                 <div className="flex items-center gap-2">
                   <div className="h-7 w-7 rounded-lg shadow-sm flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
@@ -1642,7 +1641,7 @@ export default function Dashboard() {
 
             {/* Brand target breakdown table */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-border">
+              <div className="px-5 py-4 border-b border-border bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60">
                 <div className="flex items-center gap-2">
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-teal-500 to-teal-700 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
@@ -1803,7 +1802,7 @@ export default function Dashboard() {
                 });
               return (
                 <div className="bg-card border border-border rounded-xl overflow-hidden">
-                  <div className="px-5 py-4 border-b border-border flex items-center justify-between">
+                  <div className="px-5 py-4 border-b border-border bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60 flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className="h-7 w-7 rounded-lg shadow-sm flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
@@ -2122,7 +2121,7 @@ export default function Dashboard() {
 
             {/* KA detail table grouped by KAM */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-border">
+              <div className="px-5 py-4 border-b border-border bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60">
                 <div className="flex items-center gap-2">
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
