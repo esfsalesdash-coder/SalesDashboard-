@@ -1328,7 +1328,7 @@ export default function Dashboard() {
 
             {/* Account Executive drill-down */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="px-4 py-4 border-b border-border bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60 space-y-4">
+              <div className="px-4 py-4 border-b border-border space-y-4">
                 {/* Header */}
                 <div className="flex items-center gap-2">
                   <div className="h-7 w-7 rounded-lg shadow-sm flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
