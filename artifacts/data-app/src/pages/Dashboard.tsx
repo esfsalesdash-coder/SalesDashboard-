@@ -839,7 +839,7 @@ export default function Dashboard() {
 
               {/* Supervisor Target vs MTD */}
               <div className="lg:col-span-2 bg-card border border-border rounded-xl overflow-hidden">
-                <div className="px-4 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 to-orange-50/40 flex items-center gap-2.5">
+                <div className="px-4 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60 flex items-center gap-2.5">
                   <div className="h-7 w-7 rounded-lg shadow-sm flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                   </div>
@@ -863,7 +863,7 @@ export default function Dashboard() {
 
             {/* Achievement % Ranking */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 to-orange-50/40 flex items-center gap-2.5">
+              <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60 flex items-center gap-2.5">
                 <div className="h-7 w-7 rounded-lg shadow-sm flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                 </div>
@@ -1144,7 +1144,7 @@ export default function Dashboard() {
               const sortedSvProj = [...supervisorWithProj].sort((a, b) => b.pct - a.pct);
               return (
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 to-yellow-50/40 flex items-center justify-between">
+              <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -1273,14 +1273,14 @@ export default function Dashboard() {
               <div className="table-scroll-wrap">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
-                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Supervisor</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Target (AED)</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">MTD Sales (AED)</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Balance (AED)</th>
-                      <th className="text-center px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">% Achieved</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Projected EOM</th>
-                      <th className="text-center px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Progress</th>
+                    <tr className="bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60">
+                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900">Supervisor</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900">Target (AED)</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900">MTD Sales (AED)</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900">Balance (AED)</th>
+                      <th className="text-center px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900">% Achieved</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900">Projected EOM</th>
+                      <th className="text-center px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900">Progress</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/40">
@@ -1460,13 +1460,13 @@ export default function Dashboard() {
               <div className="table-scroll-wrap">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
-                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Account Executive</th>
-                      {execFilter === "All" && <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Supervisor</th>}
-                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Zone</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Target (AED)</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">MTD Sales (AED)</th>
-                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">
+                    <tr className="bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60">
+                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900 whitespace-nowrap">Account Executive</th>
+                      {execFilter === "All" && <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900 whitespace-nowrap">Supervisor</th>}
+                      <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900 whitespace-nowrap">Zone</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900 whitespace-nowrap">Target (AED)</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900 whitespace-nowrap">MTD Sales (AED)</th>
+                      <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900">
                         {execFilter === "All" ? (
                           <button
                             onClick={() => setExecPctSort(d => d === "desc" ? "asc" : "desc")}
@@ -1573,7 +1573,7 @@ export default function Dashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {/* Indomie Achievement % */}
               <div className="bg-card border border-border rounded-xl overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-orange-50 to-amber-50/40 flex items-center gap-2.5">
+                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60 flex items-center gap-2.5">
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-orange-500 to-orange-700 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
                   </div>
@@ -1607,7 +1607,7 @@ export default function Dashboard() {
 
               {/* Other Brands Achievement % */}
               <div className="bg-card border border-border rounded-xl overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 to-orange-50/40 flex items-center gap-2.5">
+                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60 flex items-center gap-2.5">
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-amber-500 to-orange-700 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
                   </div>
@@ -1653,13 +1653,13 @@ export default function Dashboard() {
               <div className="table-scroll-wrap">
                 <table className="w-full text-sm min-w-[680px]">
                   <thead>
-                    <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
-                      <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Manager</th>
-                      <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Supervisor</th>
-                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Indomie Target (AED)</th>
-                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Other Brands Target (AED)</th>
-                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Total Target (AED)</th>
-                      <th className="text-center px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Indomie %</th>
+                    <tr className="bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60">
+                      <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900 whitespace-nowrap">Manager</th>
+                      <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900 whitespace-nowrap">Supervisor</th>
+                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900 whitespace-nowrap">Indomie Target (AED)</th>
+                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900 whitespace-nowrap">Other Brands Target (AED)</th>
+                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900 whitespace-nowrap">Total Target (AED)</th>
+                      <th className="text-center px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900 whitespace-nowrap">Indomie %</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1725,7 +1725,7 @@ export default function Dashboard() {
           <>
             {/* ── Top 10 Brands: Achievement % vs Time Gone ── */}
             <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
-              <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-red-50 border-b border-border px-5 py-3 flex items-center gap-2.5">
+              <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60 border-b border-border px-5 py-3 flex items-center gap-2.5">
                 <div className="h-6 w-6 rounded-md flex items-center justify-center flex-shrink-0 shadow-sm" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                 </div>
@@ -1901,13 +1901,13 @@ export default function Dashboard() {
                         <col style={{ width: "18%" }} />
                       </colgroup>
                       <thead>
-                        <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
-                          <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Brand</th>
-                          <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Principal</th>
-                          <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Target</th>
-                          <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">MTD Sales</th>
-                          <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">% Achieved</th>
-                          <th className="text-center px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Progress</th>
+                        <tr className="bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60">
+                          <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900">Brand</th>
+                          <th className="text-left px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900">Principal</th>
+                          <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900">Target</th>
+                          <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900">MTD Sales</th>
+                          <th className="text-right px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900">% Achieved</th>
+                          <th className="text-center px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900">Progress</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border/40">
@@ -2051,7 +2051,7 @@ export default function Dashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {/* Indomie */}
               <div className="bg-card border border-border rounded-xl overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-orange-50 to-amber-50/40 flex items-center gap-2.5">
+                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60 flex items-center gap-2.5">
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-orange-500 to-orange-700 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
                   </div>
@@ -2086,7 +2086,7 @@ export default function Dashboard() {
 
               {/* Other Brands */}
               <div className="bg-card border border-border rounded-xl overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 to-orange-50/40 flex items-center gap-2.5">
+                <div className="px-5 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60 flex items-center gap-2.5">
                   <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-amber-500 to-orange-700 shadow-sm flex items-center justify-center flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
                   </div>
@@ -2142,14 +2142,14 @@ export default function Dashboard() {
                     <col className="w-24" />
                   </colgroup>
                   <thead>
-                    <tr className="bg-gradient-to-r from-slate-800 to-slate-700">
-                      <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">KAM</th>
-                      <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">KAE</th>
-                      <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">Customer Group</th>
-                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Target (AED)</th>
-                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">MTD Sales (AED)</th>
-                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200 whitespace-nowrap">Balance (AED)</th>
-                      <th className="text-center px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-200">% Ach</th>
+                    <tr className="bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60">
+                      <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900">KAM</th>
+                      <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900">KAE</th>
+                      <th className="text-left px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900">Customer Group</th>
+                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900 whitespace-nowrap">Target (AED)</th>
+                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900 whitespace-nowrap">MTD Sales (AED)</th>
+                      <th className="text-right px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900 whitespace-nowrap">Balance (AED)</th>
+                      <th className="text-center px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] text-amber-900">% Ach</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/40">
