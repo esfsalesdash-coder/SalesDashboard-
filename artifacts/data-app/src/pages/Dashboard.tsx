@@ -1328,15 +1328,15 @@ export default function Dashboard() {
 
             {/* Account Executive drill-down */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="px-4 py-4 border-b border-border space-y-4">
-                {/* Header */}
-                <div className="flex items-center gap-2">
-                  <div className="h-7 w-7 rounded-lg shadow-sm flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                  </div>
-                  <h2 className="text-sm font-semibold text-foreground">Account Executive Drill-Down</h2>
+              {/* Card title header */}
+              <div className="px-4 py-3.5 border-b border-border bg-gradient-to-r from-amber-50 via-orange-50 to-red-50/60 flex items-center gap-2">
+                <div className="h-7 w-7 rounded-lg shadow-sm flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 </div>
-
+                <h2 className="text-sm font-semibold text-foreground">Account Executive Drill-Down</h2>
+              </div>
+              {/* Filter pills — plain background */}
+              <div className="px-4 py-4 border-b border-border space-y-4">
                 {/* Level 1 — filter by supervisor */}
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
