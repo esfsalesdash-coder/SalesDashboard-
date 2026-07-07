@@ -1781,104 +1781,6 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* Filters row */}
-            <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
-              {/* Panel header */}
-              <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-red-50 border-b border-border px-5 py-3 flex items-center gap-2.5">
-                <div className="h-6 w-6 rounded-md flex items-center justify-center flex-shrink-0 shadow-sm" style={{ background: "linear-gradient(135deg,#f0a000,#c04020)" }}>
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-                </div>
-                <span className="text-xs font-bold uppercase tracking-widest text-amber-700">Filter &amp; Sort</span>
-              </div>
-
-              {/* Filter bar — stacks on mobile, side-by-side on sm+ */}
-              <div className="flex flex-col sm:flex-row sm:items-stretch divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
-
-                {/* ① Brand search */}
-                <div className="flex flex-col gap-1.5 px-5 py-4 sm:w-64 sm:shrink-0">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Brand</span>
-                  <div className="relative">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <input
-                      type="text"
-                      placeholder="Search brand…"
-                      value={brandSearch}
-                      onChange={e => setBrandSearch(e.target.value)}
-                      className="w-full pl-8 pr-8 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg text-foreground placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-amber-400 transition-all"
-                    />
-                    {brandSearch && (
-                      <button onClick={() => setBrandSearch("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* ② Sort by */}
-                <div className="flex flex-col gap-1.5 px-5 py-4 flex-1">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Sort by</span>
-                  <div className="flex gap-1.5 flex-wrap">
-                    {([
-                      { label: "Brand",      value: "brand" },
-                      { label: "Target",     value: "target" },
-                      { label: "MTD Sales",  value: "mtd" },
-                      { label: "% Achieved", value: "pct" },
-                    ] as const).map(col => (
-                      <button
-                        key={col.value}
-                        onClick={() => {
-                          if (brandSortCol === col.value) {
-                            setBrandSortDir(d => d === "asc" ? "desc" : "asc");
-                          } else {
-                            setBrandSortCol(col.value);
-                            setBrandSortDir("asc");
-                          }
-                        }}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1 border ${
-                          brandSortCol === col.value
-                            ? "text-white border-transparent shadow-sm"
-                            : "bg-white text-slate-500 border-slate-200 hover:border-amber-300 hover:text-amber-700"
-                        }`}
-                        style={brandSortCol === col.value ? { background: "linear-gradient(135deg,#f0a000,#c04020)" } : undefined}
-                      >
-                        {col.label}
-                        {brandSortCol === col.value && (
-                          <span className="font-bold">{brandSortDir === "asc" ? "↑" : "↓"}</span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* ③ Achievement filter */}
-                <div className="flex flex-col gap-1.5 px-5 py-4 flex-1">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Achievement</span>
-                  <div className="flex gap-1.5 flex-wrap">
-                    {[
-                      { label: "All",                                                          value: "All",    color: "from-slate-600 to-slate-700" },
-                      { label: `On pace ≥${timeGonePct}%`,                                    value: "onpace", color: "from-emerald-500 to-green-600" },
-                      { label: `Lagging ${Math.round(timeGonePct * 0.5)}–${timeGonePct}%`,    value: "mid",    color: "from-amber-500 to-orange-500" },
-                      { label: `Critical <${Math.round(timeGonePct * 0.5)}%`,                 value: "low",    color: "from-red-500 to-rose-600" },
-                      { label: "No target",                                                    value: "none",   color: "from-slate-400 to-slate-500" },
-                    ].map(opt => (
-                      <button
-                        key={opt.value}
-                        onClick={() => setBrandAchievement(opt.value)}
-                        className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition-all border ${
-                          brandAchievement === opt.value
-                            ? `bg-gradient-to-r ${opt.color} text-white border-transparent shadow-sm`
-                            : "bg-white text-slate-500 border-slate-200 hover:border-slate-300 hover:text-slate-700"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-              </div>
-            </div>
-
             {/* Brand table */}
             {(() => {
               const filtered = brandData
@@ -1910,6 +1812,84 @@ export default function Dashboard() {
                     </div>
                     <span className="text-xs text-muted-foreground">{filtered.length} brand{filtered.length !== 1 ? "s" : ""}</span>
                   </div>
+
+                  {/* Filter bar */}
+                  <div className="flex flex-col sm:flex-row sm:items-stretch divide-y sm:divide-y-0 sm:divide-x divide-slate-100 border-b border-border bg-slate-50/50">
+                    {/* ① Brand search */}
+                    <div className="flex flex-col gap-1.5 px-5 py-3 sm:w-56 sm:shrink-0">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Brand</span>
+                      <div className="relative">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input
+                          type="text"
+                          placeholder="Search brand…"
+                          value={brandSearch}
+                          onChange={e => setBrandSearch(e.target.value)}
+                          className="w-full pl-8 pr-8 py-1.5 text-sm bg-white border border-slate-200 rounded-lg text-foreground placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-amber-400 transition-all"
+                        />
+                        {brandSearch && (
+                          <button onClick={() => setBrandSearch("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    {/* ② Sort by */}
+                    <div className="flex flex-col gap-1.5 px-5 py-3 flex-1">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Sort by</span>
+                      <div className="flex gap-1.5 flex-wrap">
+                        {([
+                          { label: "Brand",      value: "brand" },
+                          { label: "Target",     value: "target" },
+                          { label: "MTD Sales",  value: "mtd" },
+                          { label: "% Achieved", value: "pct" },
+                        ] as const).map(col => (
+                          <button
+                            key={col.value}
+                            onClick={() => {
+                              if (brandSortCol === col.value) setBrandSortDir(d => d === "asc" ? "desc" : "asc");
+                              else { setBrandSortCol(col.value); setBrandSortDir("asc"); }
+                            }}
+                            className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all flex items-center gap-1 border ${
+                              brandSortCol === col.value
+                                ? "text-white border-transparent shadow-sm"
+                                : "bg-white text-slate-500 border-slate-200 hover:border-amber-300 hover:text-amber-700"
+                            }`}
+                            style={brandSortCol === col.value ? { background: "linear-gradient(135deg,#f0a000,#c04020)" } : undefined}
+                          >
+                            {col.label}
+                            {brandSortCol === col.value && <span className="font-bold">{brandSortDir === "asc" ? "↑" : "↓"}</span>}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    {/* ③ Achievement filter */}
+                    <div className="flex flex-col gap-1.5 px-5 py-3 flex-1">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Achievement</span>
+                      <div className="flex gap-1.5 flex-wrap">
+                        {[
+                          { label: "All",                                                          value: "All",    color: "from-slate-600 to-slate-700" },
+                          { label: `On pace ≥${timeGonePct}%`,                                    value: "onpace", color: "from-emerald-500 to-green-600" },
+                          { label: `Lagging ${Math.round(timeGonePct * 0.5)}–${timeGonePct}%`,    value: "mid",    color: "from-amber-500 to-orange-500" },
+                          { label: `Critical <${Math.round(timeGonePct * 0.5)}%`,                 value: "low",    color: "from-red-500 to-rose-600" },
+                          { label: "No target",                                                    value: "none",   color: "from-slate-400 to-slate-500" },
+                        ].map(opt => (
+                          <button
+                            key={opt.value}
+                            onClick={() => setBrandAchievement(opt.value)}
+                            className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition-all border ${
+                              brandAchievement === opt.value
+                                ? `bg-gradient-to-r ${opt.color} text-white border-transparent shadow-sm`
+                                : "bg-white text-slate-500 border-slate-200 hover:border-slate-300 hover:text-slate-700"
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="table-scroll-wrap">
                     <table className="w-full text-sm" style={{ minWidth: "540px" }}>
                       <colgroup>
